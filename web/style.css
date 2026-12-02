@@ -141,3 +141,5 @@ noscript { display: block; margin-bottom: 1rem; }
 .price-guide tbody th { font-weight: 500; }
 
 .survey-controls{display:flex;flex-wrap:wrap;gap:.8rem}.survey-controls label{flex:1 1 12rem}.survey-controls select{width:100%}.survey-table{overflow-x:auto}.survey-table table{min-width:31rem}
+
+.hero .receipt-feature{display:flex;align-items:center;gap:.8rem;flex-wrap:wrap;margin:1rem 0}.hero .receipt-feature a{background:var(--signal);color:#10241a;font-weight:750;text-decoration:none;border-radius:.25rem;padding:.55rem .9rem}.hero .receipt-feature span{font-size:.88rem;max-width:34ch}.hero .receipt-feature a:focus-visible{outline:3px solid white;outline-offset:3px}

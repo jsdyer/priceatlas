@@ -3,6 +3,7 @@ from html import escape
 
 from grocery_guides import write_guides
 from nunavut_guides import write_nunavut
+from receipt import write_receipt
 import argparse
 from collections import defaultdict
 import csv
@@ -170,18 +171,18 @@ def version_assets(stage):
             digest.update(path.read_bytes())
     version = digest.hexdigest()[:16]
 
-    def local_reference(match):
+    def local_reference(match, parent):
         quote, relative = match.group(1), match.group(2)
-        target = stage / relative.removeprefix("./")
+        target = parent / relative
         if target.is_file() and target.suffix in {".mjs", ".css", ".json"}:
             return f"{quote}{relative}?v={version}{quote}"
         return match.group(0)
 
     # Version imports and config fetches together, so an updated app never imports
     # a still-fresh cached module from the previous release.
-    references = re.compile(r"([\"'])(\./[^\"'?]+)\1")
-    for path in [stage / "index.html", *stage.glob("*.mjs")]:
-        path.write_text(references.sub(local_reference, path.read_text(encoding="utf-8")), encoding="utf-8")
+    references = re.compile(r"([\"'])((?:\.\./|\./)[^\"'?]+)\1")
+    for path in [stage / "index.html", *stage.glob("*.mjs"), *stage.glob("receipt-time-machine/*.mjs"), stage / "receipt-time-machine/index.html"]:
+        path.write_text(references.sub(lambda match: local_reference(match, path.parent), path.read_text(encoding="utf-8")), encoding="utf-8")
     return version
 
 
@@ -224,7 +225,7 @@ def main():
         staging = Path(temporary) / "dist"
         shutil.copytree(ROOT / "web", staging)
         survey_urls = write_nunavut(staging)
-        snapshot["price_guides"] = write_guides(staging, snapshot, survey_urls)
+        snapshot["price_guides"] = write_guides(staging, snapshot, [*survey_urls, write_receipt(staging, snapshot)])
         (staging / "snapshot.json").write_text(json.dumps(snapshot, separators=(",", ":")), encoding="utf-8")
         write_default_overview(staging, snapshot)
         version_assets(staging)

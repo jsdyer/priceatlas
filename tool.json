@@ -1,7 +1,7 @@
 {
   "id": "priceatlas",
   "title": "Canadian Grocery Price Comparison",
-  "description": "Compare monthly grocery prices across Canada or explore the March 2025 Nunavut food basket in all 25 communities.",
+  "description": "Ring up an itemized grocery receipt across Canadian areas and months, or compare the March 2025 Nunavut community food basket.",
   "category": "money",
   "tags": [
     "statcan",
@@ -13,7 +13,9 @@
     "inflation",
     "retail",
     "prices",
-    "Canadian Price Atlas"
+    "Canadian Price Atlas",
+    "grocery basket",
+    "receipt time machine"
   ],
   "icon": "shopping-basket",
   "url": "/priceatlas/",
@@ -27,6 +29,10 @@
   },
   "result_directory": {
     "path": "records/",
-    "title": "Grocery prices by product and province"
+    "title": "Grocery prices by product and province",
+    "additional_paths": [
+      "nunavut-food-price-survey/",
+      "receipt-time-machine/"
+    ]
   }
 }

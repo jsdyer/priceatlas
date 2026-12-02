@@ -1,19 +1,114 @@
 """Exercise the real built snapshot at the Pages subpath with all geographies."""
+from decimal import Decimal
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from urllib.parse import parse_qs, urlsplit
 import json
 import os
 import shutil
 import tempfile
 import threading
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import expect, sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
 
 class QuietHandler(SimpleHTTPRequestHandler):
     def log_message(self, *args):
         pass
+
+
+def check_receipt(page, reader, base, snapshot, screenshots):
+    products = {item['name']: item for item in snapshot['products']}
+    starting_names = ('Eggs, 1 dozen', 'Milk, 4 litres', 'White bread, 675 grams', 'Butter, 454 grams')
+    basket = [(products[name], 1) for name in starting_names]
+    months = snapshot['months']
+
+    def check_total(view, selector, area, index, purchases):
+        values = [(product['regions'][area][index], quantity) for product, quantity in purchases]
+        if any(price is None for price, _ in values):
+            expected = '—'
+        else:
+            total = sum(Decimal(str(price)) * quantity for price, quantity in values)
+            expected = f'${total:,.2f}'
+        expect(view.locator(selector)).to_have_text(expected)
+
+    reader.goto(base)
+    reader.get_by_role('link', name='Receipt time machine', exact=True).click()
+    assert urlsplit(reader.url).path == '/priceatlas/receipt-time-machine/'
+    assert reader.locator('link[rel="canonical"]').get_attribute('href') == 'https://coolcode.ca/priceatlas/receipt-time-machine/'
+    check_total(reader, '#rt-total-left', 'BC', -1, basket)
+    check_total(reader, '#rt-total-right', 'NS', -1, basket)
+
+    page.set_viewport_size({'width': 1280, 'height': 1000})
+    page.goto(base)
+    page.get_by_role('link', name='Receipt time machine', exact=True).click()
+    slider = page.locator('#rt-month')
+    expect(page.locator('#rt-left')).to_have_value('BC')
+    expect(page.locator('#rt-right')).to_have_value('NS')
+    expect(slider).to_have_value(str(len(months) - 1))
+    check_total(page, '#rt-total-left', 'BC', -1, basket)
+    check_total(page, '#rt-total-right', 'NS', -1, basket)
+    if all(item['regions'][area][-1] is not None for item, _ in basket for area in ('BC', 'NS')):
+        differences = {
+            item['name']: (Decimal(str(item['regions']['NS'][-1])) - Decimal(str(item['regions']['BC'][-1]))) * quantity
+            for item, quantity in basket
+        }
+        gap = sum(differences.values())
+        if gap:
+            expect(page.locator('#rt-delta')).to_contain_text(f'${abs(gap):,.2f}')
+            largest = max(abs(value) for value in differences.values())
+            leaders = [name.split(',')[0] for name, value in differences.items() if abs(value) == largest]
+            assert any(name in page.locator('#rt-driver').inner_text() for name in leaders)
+    page.screenshot(path=str(screenshots / 'receipt-desktop.png'), full_page=True)
+
+    slider.focus()
+    slider.press('Home')
+    expect(slider).to_have_value('0')
+    slider.press('ArrowRight')
+    expect(slider).to_have_value('1')
+    check_total(page, '#rt-total-left', 'BC', 1, basket)
+    plus = page.get_by_role('button', name='Add one Eggs, 1 dozen', exact=True)
+    plus.click()
+    check_total(page, '#rt-total-right', 'NS', 1, basket + [basket[0]])
+    page.get_by_role('button', name='Remove one Eggs, 1 dozen', exact=True).click()
+
+    extra = next(item for item in snapshot['products']
+                 if item['name'] not in starting_names and item['regions']['ON'][1] is not None
+                 and item['regions']['BC'][1] is not None)
+    page.locator('#rt-right').select_option('ON')
+    page.locator('#rt-catalogue').select_option(extra['id'])
+    page.locator('#rt-ring').click()
+    basket.append((extra, 1))
+    check_total(page, '#rt-total-left', 'BC', 1, basket)
+    check_total(page, '#rt-total-right', 'ON', 1, basket)
+    query = parse_qs(urlsplit(page.url).query)
+    assert query['month'] == [months[1]] and query['right'] == ['ON']
+    assert extra['id'] in query['basket'][0]
+    page.reload()
+    expect(slider).to_have_value('1')
+    expect(page.locator('#rt-right')).to_have_value('ON')
+    check_total(page, '#rt-total-right', 'ON', 1, basket)
+    page.set_viewport_size({'width': 360, 'height': 780})
+    assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+    page.screenshot(path=str(screenshots / 'receipt-mobile.png'), full_page=True)
+
+    gap_month = next(index for index in range(len(months))
+                     if all(item['regions']['BC'][index] is not None for item, _ in basket)
+                     and any(item['regions']['YT'][index] is None for item, _ in basket))
+    page.locator('#rt-right').select_option('YT')
+    slider.fill(str(gap_month))
+    check_total(page, '#rt-total-right', 'YT', gap_month, basket)
+    check_total(page, '#rt-total-left', 'BC', gap_month, basket)
+    assert '$' not in page.locator('#rt-delta').inner_text()
+    assert 'Whitehorse' in page.locator('#rt-right option:checked').inner_text()
+    for item, _ in basket:
+        page.get_by_role('button', name='Remove one ' + item['name'], exact=True).click()
+    expect(page.locator('#rt-total-left')).to_have_text('$0.00')
+    expect(page.locator('#rt-total-right')).to_have_text('$0.00')
+    page.reload()
+    expect(page.locator('#rt-right')).to_have_value('YT')
+    expect(page.locator('#rt-total-left')).to_have_text('$0.00')
 
 
 def main():
@@ -120,9 +215,11 @@ def main():
                 assert reader.locator('#survey-items tr').count() == 24
                 assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
                 assert reader.evaluate("document.documentElement.scrollWidth <= innerWidth")
+                check_receipt(page, reader, base, snapshot, screenshots)
+                assert not errors, errors
                 plain.close()
                 browser.close()
-            print('Browser checks passed: all regions, city labels, missing observations, shared indexes, basket, CSV, URL restore, product search and mobile layout')
+            print('Browser checks passed: all regions, city labels, missing observations, shared indexes, basket, CSV, URL restore, product search, receipt totals and mobile layout')
         finally:
             server.shutdown()
 

@@ -92,6 +92,11 @@ class NormalizationTests(unittest.TestCase):
             version = version_assets(stage)
             self.assertIn(f'app.mjs?v={version}', (stage / 'index.html').read_text())
             self.assertIn(f'style.css?v={version}', (stage / 'index.html').read_text())
+            receipt = stage / 'receipt-time-machine'
+            for asset in ('receipt.mjs', 'receipt.css'):
+                self.assertIn(f'{asset}?v={version}', (receipt / 'index.html').read_text())
+            for asset in ('../basket.mjs', '../snapshot.json'):
+                self.assertIn(f'{asset}?v={version}', (receipt / 'receipt.mjs').read_text())
             app = (stage / 'app.mjs').read_text()
             for asset in ['basket.mjs', 'coverage.mjs', 'series.mjs', 'snapshot.json']:
                 self.assertIn(f'{asset}?v={version}', app)

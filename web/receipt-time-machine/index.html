@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en-CA"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#101b22">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Grocery Receipt Time Machine · Canadian Price Atlas</title><meta name="description" content="Compare an itemized grocery basket across Canadian provinces and northern cities. Change the month and see which grocery item contributes most to the difference.">
+<link rel="canonical" href="https://coolcode.ca/priceatlas/receipt-time-machine/">
+<meta property="og:title" content="Grocery Receipt Time Machine · Canadian Price Atlas"><meta property="og:url" content="https://coolcode.ca/priceatlas/receipt-time-machine/"><meta property="og:type" content="website">
+<link rel="stylesheet" href="./receipt.css"><script type="module" src="./receipt.mjs"></script><script defer src="/assets/tool-metrics.js" referrerpolicy="no-referrer"></script></head><body data-tool-id="priceatlas">
+<nav class="rt-nav" aria-label="Main navigation"><a href="../">← Canadian Price Atlas</a><a href="https://coolcode.ca/">CoolCode</a></nav>
+<main id="receipt">
+  <header class="rt-heading"><div><p class="rt-kicker">Canadian grocery prices</p><h1>Receipt time machine</h1></div><p>Ring up the same basket in two places, then move the till back a month or a year. Each line uses the published price for the package you choose.</p></header>
+  <div class="rt-machine">
+    <div class="rt-printer">
+      <div class="rt-printer-lip" aria-hidden="true"><span></span></div>
+      <article class="rt-paper" aria-label="Itemized grocery receipt">
+        <div class="rt-paper-title"><span class="rt-wheat" aria-hidden="true">✳︎</span><strong>CANADIAN<br>GROCERY</strong><span class="rt-wheat" aria-hidden="true">✳︎</span></div>
+        <div class="rt-slip-meta"><time id="rt-slip-date" datetime="@@MONTH@@">@@MONTH_LABEL@@</time><span>CAD</span></div>
+        <table class="rt-lines"><caption>Monthly average prices for your basket</caption><thead><tr><th scope="col">Item / Qty</th><th scope="col"><abbr id="rt-area-left" title="British Columbia">BC</abbr></th><th scope="col"><abbr id="rt-area-right" title="Nova Scotia">NS</abbr></th></tr></thead><tbody id="rt-items">@@LINES@@</tbody><tfoot><tr><th scope="row">Total</th><td id="rt-total-left">@@LEFT@@</td><td id="rt-total-right">@@RIGHT@@</td></tr></tfoot></table>
+        <p id="rt-receipt-note">British Columbia and Nova Scotia · @@MONTH_LABEL@@</p><div class="rt-barcode" aria-hidden="true"></div>
+      </article>
+    </div>
+    <div class="rt-console"><p id="rt-state" role="status" hidden>Monthly comparison for British Columbia and Nova Scotia. Loading the till controls…</p><div id="rt-controls" hidden>
+      <div class="rt-areas"><label>First area<select id="rt-left"></select></label><label>Second area<select id="rt-right"></select></label></div>
+      <div class="rt-time-title"><label for="rt-month">Purchase month</label><output id="rt-display" for="rt-month"></output></div>
+      <div class="rt-slider"><button type="button" id="rt-prev" aria-label="Previous month">‹</button><input id="rt-month" type="range" min="0" step="1"><button type="button" id="rt-next" aria-label="Next month">›</button></div>
+      <div class="rt-ends"><span id="rt-first"></span><span id="rt-last"></span></div>
+      <fieldset class="rt-stock"><legend>Ring up staples</legend><div id="rt-keys">@@KEYS@@</div></fieldset>
+      <div class="rt-catalogue"><label for="rt-catalogue">Other published packages</label><div><select id="rt-catalogue"></select><button type="button" id="rt-ring">Add item</button></div></div>
+      </div>
+      <div class="rt-readout" aria-live="polite" aria-atomic="true"><span class="rt-kicker">Basket difference</span><strong id="rt-delta">@@DELTA@@</strong><p id="rt-driver">@@DRIVER@@</p></div>
+    </div>
+  </div>
+  <noscript><p>The receipt uses the latest month in this edition. Enable JavaScript to change its month, basket or areas.</p></noscript>
+  <p class="rt-method">Monthly averages in Canadian dollars. Quantities use the units printed on the receipt. An unpublished price withholds that area’s total. Whitehorse and Yellowknife cover those cities only. For Nunavut, see the <a href="../nunavut-food-price-survey/">March 2025 community survey</a>. <a href="https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1810024501">Statistics Canada table 18-10-0245-01</a> · <a href="../">Price Atlas chart and CSV exports</a></p>
+</main>
+</body></html>
