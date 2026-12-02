@@ -186,6 +186,44 @@ def version_assets(stage):
     return version
 
 
+def opening_chart(snapshot, product):
+    """Draw the default 36-month view before the full comparison data loads."""
+    months = snapshot["months"][-36:]
+    areas = [code for code in snapshot["groups"] if code in {"CA", "BC", "NS"}]
+    tracks = [product["regions"][code][-len(months):] for code in areas]
+    prices = [v for track in tracks for v in track if v is not None]
+    if not prices:
+        return ""
+    low, high = min(prices), max(prices)
+    padding = (high - low or high * .12 or 1) * .12
+    low, high = low - padding, high + padding
+    svg = []
+    for row in range(5):
+        y = 18 + row * 38
+        label = high - (high - low) * row / 4
+        svg.append(f'<path class="gridline" d="M62 {y}H590"/><text x="54" y="{y+4}" text-anchor="end">${label:.2f}</text>')
+    for index, track in enumerate(tracks):
+        line, points = [], []
+        move = True
+        for month, value in enumerate(track):
+            if value is None:
+                move = True
+                continue
+            x = 62 + 528 * month / max(1, len(months) - 1)
+            y = 18 + 152 * (high - value) / (high - low)
+            line.append(f'{"M" if move else "L"}{x:.1f},{y:.1f}')
+            points.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="2"/>')
+            move = False
+        svg.append(f'<g class="track-{index}"><path d="{" ".join(line)}"/>{"".join(points)}</g>')
+    labels = "".join(f'<li class="series-{index}">{escape(snapshot["groups"][code])}</li>' for index, code in enumerate(areas))
+    span = f'{months[0]} to {months[-1]}'
+    return (f'<article class="frame" id="opening-observation"><div class="head"><h2>{escape(product["name"])}</h2>'
+            f'<a href="{TABLE}">Statistics Canada ↗</a></div><p class="support">Canadian dollars per published package · {span}</p>'
+            f'<svg class="opening-lines" viewBox="0 0 605 205" role="img" aria-label="Monthly average price trends for {escape(product["name"], quote=True)}, {span}">'
+            f'{"".join(svg)}<text x="62" y="196">{months[0]}</text><text x="590" y="196" text-anchor="end">{months[-1]}</text></svg>'
+            f'<ul class="legend">{labels}</ul></article>')
+
+
 def write_default_overview(stage, snapshot):
     """Put the existing initial comparison in the first HTML response as well."""
     product = next((row for row in snapshot["products"] if row["name"] == "Eggs, 1 dozen"), snapshot["products"][0])
@@ -198,13 +236,12 @@ def write_default_overview(stage, snapshot):
         items.append(f"<div><dt>{escape(snapshot['groups'][code])}</dt><dd>{price}</dd></div>")
     page = stage / "index.html"
     source = page.read_text(encoding="utf-8")
+    source = source.replace("<!-- opening-history -->", opening_chart(snapshot, product))
     source = source.replace('id="overview-product">Latest published observation', 'id="overview-product">' + escape(product["name"]))
     source = source.replace('<dl id="overview-values"></dl>', '<dl id="overview-values">' + "".join(items) + '</dl>')
     source = source.replace('Loading the Statistics Canada snapshot…', 'Published month ' + escape(snapshot["months"][-1]) + ' · Statistics Canada')
-    if product["name"] != "Eggs, 1 dozen":
-        source = source.replace("the price of a dozen eggs", "the published price for " + escape(product["name"]))
     guide = '<a href="./records/">Browse grocery price guides</a>'
-    source = source.replace("<!-- grocery-guides -->", " · " + guide if snapshot.get("price_guides") else "")
+    source = source.replace("<!-- grocery-guides -->", guide if snapshot.get("price_guides") else "")
     page.write_text(source, encoding="utf-8")
 
 

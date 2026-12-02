@@ -134,6 +134,20 @@ def main():
                 assert page.locator('h1').inner_text() == 'Compare grocery price history across Canada'
                 assert page.locator('#overview-product').inner_text() == 'Eggs, 1 dozen'
                 assert page.locator('#overview-values dt').all_text_contents() == [snapshot['groups'][code] for code in snapshot['groups'] if code in {'CA', 'BC', 'NS'}]
+                for width, height in ((1280, 800), (360, 780)):
+                    page.set_viewport_size({'width': width, 'height': height})
+                    chart_box = page.locator('#chart').bounding_box()
+                    assert chart_box['y'] + chart_box['height'] < height
+                    slider = page.get_by_role('slider', name='Inspect a month')
+                    assert slider.bounding_box()['y'] + slider.bounding_box()['height'] < height
+                    assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+                page.locator('#comparison').select_option('CA,ON')
+                expect(page.locator('#legend li')).to_have_text([snapshot['groups']['CA'], snapshot['groups']['ON']])
+                slider.press('Home')
+                assert page.locator('#from').input_value() in page.locator('#selection').inner_text()
+                page.locator('[value=BC]').check()
+                expect(page.locator('#comparison')).to_have_value('custom')
+                page.set_viewport_size({'width': 1280, 'height': 1000})
                 page.goto(f'http://127.0.0.1:{server.server_port}/priceatlas/?product={common["id"]}&areas=CA,ON,AB,YT,NT')
                 page.locator('#controls').wait_for(state='visible')
                 assert page.locator('[name=area]').count() == 14
@@ -184,6 +198,8 @@ def main():
                 plain = browser.new_context(java_script_enabled=False, viewport={'width': 320, 'height': 640})
                 reader = plain.new_page()
                 reader.goto(base)
+                expect(reader.locator('#opening-observation svg')).to_be_visible()
+                assert reader.locator('#opening-observation svg circle').count() > 0
                 reader.get_by_role('link', name='Browse grocery price guides').click()
                 reader.locator('#eggs').get_by_role('link', name='Ontario', exact=True).click()
                 assert reader.locator('h1').inner_text() == 'Price of eggs in Ontario'

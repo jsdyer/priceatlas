@@ -40,6 +40,15 @@ function setupAreas(requested) {
     return label;
   }));
   areaBoxes = [...get('areas').querySelectorAll('input')];
+  const published = areaBoxes.filter(box => !box.disabled).map(box => box.value);
+  const starting = published.filter(code => ['CA', 'BC', 'NS'].includes(code));
+  const choices = [[starting.join(','), starting.map(code => data.groups[code]).join(' / ')]];
+  for (const code of published) {
+    const areas = code === 'CA' ? ['CA'] : ['CA', code];
+    choices.push([areas.join(','), code === 'CA' ? 'Canada only' : 'Canada / ' + data.groups[code]]);
+  }
+  setOptions(get('comparison'), [...choices, ['custom', 'Custom areas']], starting.join(','));
+  get('comparison').querySelector('[value="custom"]').disabled = true;
   get('area-coverage').replaceChildren(...geographyCodes.map(code => {
     const area = data.coverage[code];
     const row = element('tr');
@@ -109,6 +118,9 @@ function updateRangeButtons() {
 function render() {
   const product = data.products.find(row => row.id === fields.product.value);
   const areas = areaBoxes.filter(box => box.checked).map(box => box.value);
+  const compare = get('comparison');
+  const areaKey = areas.join(',');
+  compare.value = [...compare.options].some(option => option.value === areaKey) ? areaKey : 'custom';
   const min = fields.from.value;
   const max = fields.through.value;
   const badRange = !validMonth(min) || !validMonth(max) || min > max;
@@ -122,6 +134,7 @@ function render() {
   if (fields.unit.value === 'standard' && !product?.unit) fields.unit.value = 'package';
   if (!product || !areas.length || badRange || !covered) {
     get('plot').hidden = true;
+    get('price-breakdown').hidden = true;
     get('export').disabled = true;
     showStatus(!product ? 'No products match that search.' : !areas.length ? 'Select at least one area.'
       : badRange ? 'Enter a valid start and end month in order.' : 'No observations for these areas and months.');
@@ -131,11 +144,13 @@ function render() {
   const shared = sharedIndexes(product, areas, indexes);
   if (unit === 'index' && !shared.length) {
     get('plot').hidden = true;
+    get('price-breakdown').hidden = true;
     get('export').disabled = true;
     showStatus('No shared observation month to use as an index baseline. Choose another date range or area.');
     return;
   }
   get('plot').hidden = false;
+  get('price-breakdown').hidden = false;
   get('export').disabled = false;
   const absent = areas.filter(code => !indexes.some(index => Number.isFinite(product.regions[code][index])));
   showStatus(absent.length ? 'No published prices in this selection for ' + absent.map(code => data.groups[code]).join(', ') + '. Their rows remain missing in the table and CSV.' : '');
@@ -258,6 +273,11 @@ get('basket-export').addEventListener('click', () => csvDownload('price-atlas-ba
   ['month', 'area', 'product', 'packages', 'published package price (CAD)', 'StatCan vector'], basketExport));
 
 fields.search.addEventListener('input', () => { setupProducts(fields.product.value); render(); });
+get('comparison').addEventListener('change', event => {
+  const areas = event.target.value.split(',');
+  areaBoxes.forEach(box => { box.checked = !box.disabled && areas.includes(box.value); });
+  render();
+});
 [fields.product, fields.unit, fields.from, fields.through].forEach(field => field.addEventListener('change', render));
 days.forEach(button => button.addEventListener('click', () => { range(Number(button.dataset.months)); render(); }));
 get('areas-all').addEventListener('click', () => { areaBoxes.forEach(box => { box.checked = !box.disabled; }); render(); });
@@ -288,7 +308,10 @@ async function load() {
       if (validMonth(month) && month >= fields[key].min && month <= fields[key].max) fields[key].value = month;
     }
     get('controls').hidden = false;
+    get('product-pickers').hidden = false;
     render();
+    const initial = get('opening-observation');
+    if (initial) initial.hidden = true;
   } catch (error) {
     get('snapshot').textContent = 'Data unavailable';
     showStatus('Could not open the data snapshot. Retry, or use the official source links below.', true);
