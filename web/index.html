@@ -26,7 +26,7 @@
   </nav>
   <div class="wrap hero">
     <div><small>Canadian Price Atlas</small><h1>Compare grocery price history across Canada</h1><p>Start with the price of a dozen eggs in Canada, British Columbia and Nova Scotia. Choose another product or province to change the comparison.</p>
-      <p class="start-links"><a href="#explore">Choose a product</a> · <a href="#plot">View the price chart</a><!-- grocery-guides --></p></div>
+      <p class="start-links"><a href="#explore">Choose a product</a> · <a href="#plot">View the price chart</a><!-- grocery-guides --> · <a href="./nunavut-food-price-survey/">Compare Nunavut communities</a></p></div>
     <aside class="overview">
       <h2 id="overview-product">Latest published observation</h2>
       <dl id="overview-values"></dl>
@@ -61,7 +61,7 @@
           <button type="button" data-months="0">All dates</button>
         </div>
       </div>
-      <p class="coverage-note">Northern coverage: Yukon uses <strong>Whitehorse only</strong>; Northwest Territories uses <strong>Yellowknife only</strong>. Their available dates and product counts are shown below; coverage is smaller there. Nunavut is not in this monthly table; <a href="#northern-coverage">see its separate survey</a>.</p>
+      <p class="coverage-note">Northern coverage: Yukon uses <strong>Whitehorse only</strong>; Northwest Territories uses <strong>Yellowknife only</strong>. Their available dates and product counts are shown below; coverage is smaller there. Nunavut is not in this monthly table; <a href="./nunavut-food-price-survey/">compare 25 communities in the March 2025 survey</a>.</p>
       <details class="coverage-details"><summary>Published dates and products by area</summary>
         <div class="table-scroll"><table><thead><tr><th scope="col">Area</th><th scope="col">Published dates</th><th scope="col">Products</th><th scope="col">Coverage</th></tr></thead><tbody id="area-coverage"></tbody></table></div>
       </details>
@@ -98,7 +98,7 @@
     <h2 id="sources-heading">Data &amp; methodology</h2>
     <p>These are monthly averages from Statistics Canada’s selected-products table, based on retail transactions. Product descriptions specify package sizes or price units. The series are published in Canadian dollars and don’t represent quotes from a particular retailer.</p>
     <p>Per kg or per litre divides the average by the published pack size, where it specifies a weight or volume. An index of 100 represents the first shared observed month in the selected area and date filters. A dash means the source lacked an observation. Price changes use months with published observations in all selected areas.</p>
-    <p id="northern-coverage">The northern series cover Whitehorse and Yellowknife, not whole territories. Not every product is available there, and earlier months remain missing. Nunavut has no series in this Statistics Canada table. Its separate <a href="https://www.gov.nu.ca/en/nunavummit-kiglisiniartiit-nunavut-bureau-statistics/prices-and-cost-living-statistics">Nunavut Food Price Survey</a> uses its own collection dates, product definitions and community coverage, so those prices are not spliced into these monthly comparisons. The chart’s optional price index is calculated from the selected product; it is not the Consumer Price Index.</p>
+    <p id="northern-coverage">The northern series cover Whitehorse and Yellowknife, not whole territories. Not every product is available there, and earlier months remain missing. Nunavut has no series in this Statistics Canada table. Its separate <a href="./nunavut-food-price-survey/">March 2025 Nunavut Food Price Survey explorer</a> uses its own collection dates, product definitions and community coverage, so those prices are not spliced into these monthly comparisons. The chart’s optional price index is calculated from the selected product; it is not the Consumer Price Index.</p>
     <ul class="source-list">
       <li><a href="https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1810024501">Table 18-10-0245-01, Monthly average retail prices for selected products</a></li>
       <li><a href="https://www.statcan.gc.ca/en/terms-conditions/open-licence">Statistics Canada Open Licence</a></li>

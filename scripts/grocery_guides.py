@@ -134,9 +134,9 @@ def detail(snapshot, product, spec, code, paths):
     return record_shell(title, lead, paths[code], content)
 
 
-def write_guides(stage, snapshot):
+def write_guides(stage, snapshot, extra_urls=()):
     products = {product["name"]: product for product in snapshot["products"]}
-    locations = []
+    locations = list(extra_urls)
     directory = []
     mapping = {}
 
@@ -169,8 +169,10 @@ def write_guides(stage, snapshot):
         jump = [link("#" + item[1], item[2]) for item in STAPLES if products.get(item[0], {}).get("id") in mapping]
         content = (f'<h1>{title}</h1><p>{description}</p><ul class="guide-areas">'
                    + "".join(f'<li>{item}</li>' for item in jump) + '</ul>' + "".join(directory)
+                   + ('<p><a href="../nunavut-food-price-survey/">March 2025 Nunavut community survey</a></p>' if extra_urls else "")
                    + f'<p>{link(snapshot["source"], "Source: Statistics Canada monthly retail prices")}</p>')
         publish("records/", record_shell(title, description, "records/", content))
+    if locations:
         sitemap = ET.Element("urlset", xmlns="http://www.sitemaps.org/schemas/sitemap/0.9")
         for url in sorted(locations):
             ET.SubElement(ET.SubElement(sitemap, "url"), "loc").text = url

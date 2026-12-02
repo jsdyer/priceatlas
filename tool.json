@@ -1,7 +1,7 @@
 {
   "id": "priceatlas",
   "title": "Canadian Grocery Price Comparison",
-  "description": "Compare monthly grocery prices for Canada and all ten provinces, plus Whitehorse and Yellowknife where Statistics Canada publishes city observations.",
+  "description": "Compare monthly grocery prices across Canada or explore the March 2025 Nunavut food basket in all 25 communities.",
   "category": "money",
   "tags": [
     "statcan",
@@ -22,7 +22,7 @@
   "access": "browser",
   "data_info": {
     "mode": "snapshot",
-    "detail": "Statistics Canada monthly retail prices for Canada, all 10 provinces, Whitehorse and Yellowknife. City-only northern coverage; Nunavut is explicitly unavailable with its separate survey linked.",
+    "detail": "Statistics Canada monthly retail prices for Canada, ten provinces, Whitehorse and Yellowknife. A separate March 2025 Government of Nunavut survey covers 25 communities.",
     "cadence": "Weekly"
   },
   "result_directory": {

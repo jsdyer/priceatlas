@@ -2,6 +2,7 @@
 from html import escape
 
 from grocery_guides import write_guides
+from nunavut_guides import write_nunavut
 import argparse
 from collections import defaultdict
 import csv
@@ -222,7 +223,8 @@ def main():
     with TemporaryDirectory(dir=ROOT) as temporary:
         staging = Path(temporary) / "dist"
         shutil.copytree(ROOT / "web", staging)
-        snapshot["price_guides"] = write_guides(staging, snapshot)
+        survey_urls = write_nunavut(staging)
+        snapshot["price_guides"] = write_guides(staging, snapshot, survey_urls)
         (staging / "snapshot.json").write_text(json.dumps(snapshot, separators=(",", ":")), encoding="utf-8")
         write_default_overview(staging, snapshot)
         version_assets(staging)

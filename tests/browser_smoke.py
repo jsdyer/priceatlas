@@ -95,13 +95,32 @@ def main():
                 assert '18 eggs' in reader.locator('.guide-card').inner_text()
                 assert reader.evaluate('document.documentElement.scrollWidth <= innerWidth')
                 chart_url = reader.get_by_role('link', name='Open this item in the price chart and basket').get_attribute('href')
-                plain.close()
                 page.goto(f'http://127.0.0.1:{server.server_port}' + chart_url)
                 page.locator('#price-guide').wait_for(state='visible')
                 assert page.locator('#price-guide').get_attribute('href') == './records/eggs/ontario/'
                 assert page.locator('[name=area]:checked').count() == 2
                 assert page.locator('[value=ON]').is_checked()
                 assert not errors, errors
+                page.goto(base)
+                page.get_by_role('link',name='Compare Nunavut communities').click()
+                page.locator('#survey-controls').wait_for(state='visible')
+                assert '+$27.98' in page.locator('#survey-result').inner_text()
+                page.locator('#survey-a').select_option('Clyde River')
+                page.locator('#survey-b').select_option('Resolute')
+                assert '+$71.85' in page.locator('#survey-result').inner_text()
+                page.reload()
+                assert page.locator('#survey-a').input_value() == 'Clyde River'
+                page.locator('#survey-b').select_option('Nunavut')
+                assert '$197.95' in page.locator('#survey-result').inner_text()
+                assert 'Clyde River' in page.locator('#survey-first').inner_text()
+                reader.goto(base+'nunavut-food-price-survey/')
+                reader.get_by_role('link',name='Iqaluit',exact=True).click()
+                assert '$200.43' in reader.locator('#survey-result').inner_text()
+                assert '$7.42' in reader.locator('#survey-items').inner_text()
+                assert reader.locator('#survey-items tr').count() == 24
+                assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+                assert reader.evaluate("document.documentElement.scrollWidth <= innerWidth")
+                plain.close()
                 browser.close()
             print('Browser checks passed: all regions, city labels, missing observations, shared indexes, basket, CSV, URL restore, product search and mobile layout')
         finally:
