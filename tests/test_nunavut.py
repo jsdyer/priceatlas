@@ -29,6 +29,9 @@ class NunavutTests(unittest.TestCase):
             for name in communities:
                 url = "https://coolcode.ca/priceatlas/"+ROUTE+slug(name)+"/"
                 html = (out/ROUTE/slug(name)/"index.html").read_text()
+                if name == "Iqaluit":
+                    self.assertIn("$2.48 above the Nunavut figure", html)
+                    self.assertIn("../#community-baskets", html)
                 self.assertIn(url, locations)
                 self.assertIn(f'rel="canonical" href="{url}"',html)
                 self.assertIn(f'${data["places"][name]["basket"]/100:.2f}',html)

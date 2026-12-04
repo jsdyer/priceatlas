@@ -26,12 +26,25 @@ class GroceryGuidesTest(unittest.TestCase):
                           "vectors": {"YT": "v321", "CA": "v123", "ON": "v333"}}]
         }
 
+    def test_per_pound_and_matching_year_comparison(self):
+        self.snapshot["months"] = ["2025-01", "2025-10", "2026-10"]
+        product = self.snapshot["products"][0]
+        product["name"] = "Ground beef, per kilogram"
+        product["regions"]["ON"] = [12.00, 15.82, 17.03]
+        with TemporaryDirectory() as temp:
+            write_guides(Path(temp), self.snapshot)
+            page = (Path(temp) / "records/ground-beef/ontario/index.html").read_text()
+            self.assertIn("Ontario per kg and per lb", page)
+            self.assertIn("about $7.72 per lb", page)
+            self.assertIn("October 2026 average was $1.21 higher", page)
+
     def test_dated_package_conversion_and_actual_same_month(self):
         with TemporaryDirectory() as temp:
             base = Path(temp)
             mapping = write_guides(base, self.snapshot)
             self.assertEqual(set(mapping["v123"]), {"CA", "YT", "ON"})
             yt = (base / "records/eggs/whitehorse/index.html").read_text()
+            self.assertIn("That works out to $7.55 for 18 eggs", yt)
             self.assertIn("18 eggs works out to $7.55", yt)
             self.assertIn("city of Whitehorse only", yt)
             self.assertIn("last price published for this item here is from February 2026", yt)

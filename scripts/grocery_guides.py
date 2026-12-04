@@ -86,6 +86,13 @@ def detail(snapshot, product, spec, code, paths):
         content += f'<p>This figure covers the city of {escape(name.split(",")[0])} only.</p>'
 
     equivalent = amount(Decimal(str(price)) * ratio)
+    search_title = title
+    if quantity == "1 lb":
+        search_title = f"{label} price in {name} per kg and per lb"
+        lead = (f"{label} averaged {amount(price)} per kg in {name} in {period}, or about {equivalent} per lb. "
+                "Check a shelf price against Statistics Canada’s monthly figures.")
+    else:
+        lead += f" That works out to {equivalent} for {quantity}. See monthly prices from Statistics Canada."
     areas = code + ",CA" if code != "CA" else "CA,BC,ON,NS"
     areas = ",".join(a for a in areas.split(",") if snapshot["coverage"][a]["status"] == "published")
     query = urlencode({"product": product["id"], "areas": areas, "from": snapshot["months"][max(0, latest - 35)], "through": key})
@@ -93,6 +100,15 @@ def detail(snapshot, product, spec, code, paths):
                 f'<strong>{escape(quantity)} works out to {equivalent}</strong>. Compare a shelf or flyer price for the same quantity. '
                 'A different package size or brand can have a different unit price.</p>'
                 f'<p>{link("/priceatlas/?" + query, "Open this item in the price chart and basket")}</p></section>')
+
+    prior_key = str(int(key[:4]) - 1) + key[4:]
+    if prior_key in snapshot["months"]:
+        prior = series[snapshot["months"].index(prior_key)]
+        if prior is not None:
+            change = Decimal(str(price)) - Decimal(str(prior))
+            comparison = (f'{amount(abs(change))} {"higher" if change > 0 else "lower"}' if change else 'unchanged')
+            content += (f'<p>One year earlier, in {month(prior_key)}, the average {escape(basis)} was {amount(prior)}. '
+                        f'The {period} average was {comparison}. The mix of products can change.</p>')
 
     if slug == "eggs":
         content += f'<p>{link("/field-notes/comparing-egg-carton-prices/", "When is an 18-pack cheaper than a dozen?")} Compare the prices on two shelf labels.</p>'
@@ -131,7 +147,7 @@ def detail(snapshot, product, spec, code, paths):
                 f'{link(METHODOLOGY, "How Statistics Canada calculates the average")}.</p>'
                 f'<p>{link("/priceatlas/records/", "Browse more grocery prices")} · '
                 f'{link("/pantryprices/", "Compare grocery baskets in Pantry Prices")}</p></section>')
-    return record_shell(title, lead, paths[code], content)
+    return record_shell(search_title, lead, paths[code], content)
 
 
 def write_guides(stage, snapshot, extra_urls=()):
