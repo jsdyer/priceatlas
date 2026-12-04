@@ -73,7 +73,7 @@ export function createTable() {
   };
 }
 
-export function createChart() {
+export function createChart(onMonthChange) {
   const canvas = get('chart');
   const selected = get('selection');
   const slider = get('inspect');
@@ -197,6 +197,9 @@ export function createChart() {
     draw();
   }
   slider.addEventListener('input', () => select(Number(slider.value)));
+  // Commit once at the end of a drag. Replacing history on every pointer
+  // move can exceed a browser's history update limit.
+  slider.addEventListener('change', () => onMonthChange(model.dates[index]));
   canvas.addEventListener('click', event => {
     if (!model || !layout) return;
     const x = event.clientX - canvas.getBoundingClientRect().left;
@@ -208,6 +211,7 @@ export function createChart() {
       if (distance < min) { nearest = n; min = distance; }
     });
     select(nearest);
+    onMonthChange(model.dates[nearest]);
   });
   new ResizeObserver(draw).observe(canvas);
   return data => {
@@ -218,6 +222,7 @@ export function createChart() {
       return row;
     }));
     slider.max = String(model.dates.length - 1);
-    select(model.dates.length - 1);
+    const requested = model.dates.indexOf(model.inspectedMonth);
+    select(requested < 0 ? model.dates.length - 1 : requested);
   };
 }

@@ -145,7 +145,18 @@ def main():
                 expect(page.locator('#legend li')).to_have_text([snapshot['groups']['CA'], snapshot['groups']['ON']])
                 slider.press('Home')
                 assert page.locator('#from').input_value() in page.locator('#selection').inner_text()
+                month = page.locator('#from').input_value()
+                assert parse_qs(urlsplit(page.url).query)['month'] == [month]
+                page.reload()
+                expect(slider).to_have_attribute('aria-valuetext',month)
                 page.locator('[value=BC]').check()
+                expect(slider).to_have_attribute('aria-valuetext',month)
+                page.locator('[data-months="12"]').click()
+                expect(slider).to_have_attribute('aria-valuetext',snapshot['months'][-1])
+                page.fill('#through','2099-01')
+                page.locator('#through').dispatch_event('change')
+                expect(page.locator('#export')).to_be_disabled()
+                expect(page.locator('#status')).to_contain_text(snapshot['months'][-1])
                 expect(page.locator('#comparison')).to_have_value('custom')
                 page.set_viewport_size({'width': 1280, 'height': 1000})
                 page.goto(f'http://127.0.0.1:{server.server_port}/priceatlas/?product={common["id"]}&areas=CA,ON,AB,YT,NT')
@@ -194,6 +205,8 @@ def main():
                 assert page.locator('[name=area]:checked').count() == 1
                 page.locator('#search').fill('no matching grocery product qqqqq')
                 assert 'No products match' in page.locator('#status').inner_text()
+                expect(page.locator('#basket-add')).to_be_disabled()
+                expect(page.locator('#overview-product')).to_contain_text('Choose a matching product')
                 base = f'http://127.0.0.1:{server.server_port}/priceatlas/'
                 plain = browser.new_context(java_script_enabled=False, viewport={'width': 320, 'height': 640})
                 reader = plain.new_page()

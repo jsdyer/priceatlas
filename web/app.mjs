@@ -5,7 +5,13 @@ import { createChart, createTable, csvDownload, element, get, setOptions, subtra
 const fields = Object.fromEntries(['search', 'product', 'unit', 'from', 'through'].map(id => [id, get(id)]));
 let areaBoxes = [];
 const days = [...document.querySelectorAll('[data-months]')];
-const chart = createChart();
+let inspectedMonth = new URLSearchParams(location.search).get('month');
+const chart = createChart(month => {
+  inspectedMonth = month;
+  const url = new URL(location.href);
+  url.searchParams.set('month', month);
+  history.replaceState(null, '', url);
+});
 const table = createTable();
 const currency = new Intl.NumberFormat('en-CA', { style: 'currency', currency: 'CAD' });
 const fmt = value => currency.format(value);
@@ -123,13 +129,14 @@ function render() {
   compare.value = [...compare.options].some(option => option.value === areaKey) ? areaKey : 'custom';
   const min = fields.from.value;
   const max = fields.through.value;
-  const badRange = !validMonth(min) || !validMonth(max) || min > max;
+  const badRange = !validMonth(min) || !validMonth(max) || min > max ||
+    min < data.months[0] || max > data.months.at(-1);
   const indexes = data.months.map((_, n) => n).filter(n => data.months[n] >= min && data.months[n] <= max);
   const covered = product && indexes.some(index => areas.some(code => Number.isFinite(product.regions[code][index])));
   updateRangeButtons();
   renderBasket();
   if (product) renderOverview(product, areas);
-  else { get('price-guide').hidden = true; get('overview-values').replaceChildren(); get('product-coverage').replaceChildren(); }
+  else { get('overview-product').textContent = 'Choose a matching product'; get('price-guide').hidden = true; get('overview-values').replaceChildren(); get('product-coverage').replaceChildren(); }
   fields.unit.querySelector('[value="standard"]').disabled = !product?.unit;
   if (fields.unit.value === 'standard' && !product?.unit) fields.unit.value = 'package';
   if (!product || !areas.length || badRange || !covered) {
@@ -137,7 +144,7 @@ function render() {
     get('price-breakdown').hidden = true;
     get('export').disabled = true;
     showStatus(!product ? 'No products match that search.' : !areas.length ? 'Select at least one area.'
-      : badRange ? 'Enter a valid start and end month in order.' : 'No observations for these areas and months.');
+      : badRange ? 'Choose months in order from ' + data.months[0] + ' through ' + data.months.at(-1) + '.' : 'No observations for these areas and months.');
     return;
   }
   const unit = fields.unit.value;
@@ -167,7 +174,8 @@ function render() {
       change: shared.length > 1 ? 100 * (source[shared.at(-1)] / source[shared[0]] - 1) : null,
     };
   });
-  chart({ dates, tracks, format, breakGaps: true });
+  if (!dates.includes(inspectedMonth)) inspectedMonth = dates.at(-1);
+  chart({ dates, tracks, format, breakGaps: true, inspectedMonth });
   get('chart-title').textContent = product.name;
   const unitLabel = unit === 'index' ? 'Index · ' + data.months[shared[0]] + ' = 100'
     : unit === 'standard' ? 'CAD per ' + product.unit.unit : 'CAD per published package or price unit';
@@ -193,11 +201,13 @@ function render() {
       unitLabel,
     ])),
   };
-  history.replaceState(null, '', '?' + new URLSearchParams({ product: product.id, areas: areas.join(','), unit, from: min, through: max }));
+  history.replaceState(null, '', '?' + new URLSearchParams({ product: product.id, areas: areas.join(','), unit, from: min, through: max, month: inspectedMonth }) + location.hash);
 }
 
 
 function renderBasket() {
+  get('basket-add').disabled = !fields.product.value;
+  get('basket-add').textContent = basket.has(fields.product.value) ? 'View in basket' : 'Add to basket';
   const section = get('basket');
   section.hidden = basket.size === 0;
   if (!basket.size) return;
