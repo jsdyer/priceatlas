@@ -161,6 +161,21 @@ def normalize(table, historical=False):
     }
 
 
+def quick_prices(snapshot):
+    """Expose the same exact month and product IDs as the full comparison."""
+    groups = {code: label for code, label in snapshot["groups"].items()
+              if snapshot["coverage"][code]["status"] == "published"}
+    return {
+        "month": snapshot["months"][-1],
+        "groups": groups,
+        "products": [
+            {"id": row["id"], "name": row["name"],
+             "prices": {code: row["regions"][code][-1] for code in groups}}
+            for row in snapshot["products"]
+        ],
+    }
+
+
 def version_assets(stage):
     """Give the whole local asset graph one deterministic cache version."""
     digest = hashlib.sha256()
@@ -242,6 +257,15 @@ def write_default_overview(stage, snapshot):
     source = source.replace('Loading the Statistics Canada snapshot…', 'Published month ' + escape(snapshot["months"][-1]) + ' · Statistics Canada')
     guide = '<a href="./records/">Browse grocery price guides</a>'
     source = source.replace("<!-- grocery-guides -->", guide if snapshot.get("price_guides") else "")
+    staples = []
+    for row in snapshot["products"]:
+        route = snapshot.get("price_guides", {}).get(row["id"], {}).get("CA")
+        if route:
+            staples.append(f'<li><a href="./{escape(route)}">{escape(row["name"])}</a></li>')
+    links = ('<section class="section"><h2>Grocery prices by product</h2>'
+             '<p>Open a guide to compare the same package across provinces and check a price from a flyer.</p>'
+             '<ul class="guide-areas">' + "".join(staples) + '</ul></section>') if staples else ""
+    source = source.replace("<!-- staple-links -->", links)
     page.write_text(source, encoding="utf-8")
 
 
@@ -264,6 +288,7 @@ def main():
         survey_urls = write_nunavut(staging)
         snapshot["price_guides"] = write_guides(staging, snapshot, [*survey_urls, write_receipt(staging, snapshot)])
         (staging / "snapshot.json").write_text(json.dumps(snapshot, separators=(",", ":")), encoding="utf-8")
+        (staging / "quick.json").write_text(json.dumps(quick_prices(snapshot), separators=(",", ":")), encoding="utf-8")
         write_default_overview(staging, snapshot)
         version_assets(staging)
         (staging / ".nojekyll").touch()

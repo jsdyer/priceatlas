@@ -1,4 +1,5 @@
 """Publish shopping-size comparisons for staple foods from the existing StatCan snapshot."""
+import json
 from datetime import date
 from decimal import Decimal, ROUND_HALF_UP
 from html import escape
@@ -53,17 +54,32 @@ def path_for(slug, name, code):
     return f"records/{slug}/{city_or_province.lower().replace(' ', '-')}/"
 
 
-def record_shell(title, description, path, content):
+def record_shell(title, description, path, content, product_label=None):
     url = BASE + path
+    trail = [("Canadian Price Atlas", BASE)]
+    parts = path.strip("/").split("/")
+    if len(parts) > 1:
+        section = "Grocery price guides" if parts[0] == "records" else "Nunavut food price survey"
+        trail.append((section, BASE + parts[0] + "/"))
+    if len(parts) > 2 and product_label:
+        trail.append((product_label, BASE + "/".join(parts[:2]) + "/"))
+    trail.append((title, url))
+    crumbs = " / ".join(link(href, label) for label, href in trail[:-1])
+    schema = json.dumps({"@context": "https://schema.org", "@type": "BreadcrumbList",
+                         "itemListElement": [{"@type": "ListItem", "position": n, "name": label, "item": href}
+                                             for n, (label, href) in enumerate(trail, 1)]}).replace("<", r"\u003c")
     return f"""<!doctype html>
 <html lang="en-CA"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{escape(title)} · Canadian Price Atlas</title><meta name="description" content="{escape(description, quote=True)}">
 <link rel="canonical" href="{url}"><meta property="og:title" content="{escape(title, quote=True)}">
 <meta property="og:description" content="{escape(description, quote=True)}"><meta property="og:url" content="{url}">
+<link rel="icon" href="/priceatlas/basket.png">
+<meta property="og:type" content="article"><meta property="og:image" content="{BASE}basket.webp">
+<script type="application/ld+json">{schema}</script>
 <link rel="stylesheet" href="/priceatlas/style.css"><script defer src="/assets/tool-metrics.js" referrerpolicy="no-referrer"></script></head>
-<body><header class="dark"><nav class="wrap" aria-label="Main"><a class="brand" href="/priceatlas/">Canadian Price Atlas</a>
+<body><header class="dark"><nav class="wrap" aria-label="Main"><a class="brand" href="/priceatlas/"><img class="mini-basket" src="/priceatlas/basket.webp" width="40" height="40" alt="">Canadian Price Atlas</a>
 <a href="/priceatlas/records/">Grocery price guides</a><a href="/">CoolCode.ca</a></nav></header>
-<main class="wrap price-guide">{content}</main></body></html>"""
+<main class="wrap price-guide"><nav class="crumbs" aria-label="Breadcrumb">{crumbs}</nav>{content}</main></body></html>"""
 
 
 def detail(snapshot, product, spec, code, paths):
@@ -147,7 +163,7 @@ def detail(snapshot, product, spec, code, paths):
                 f'{link(METHODOLOGY, "How Statistics Canada calculates the average")}.</p>'
                 f'<p>{link("/priceatlas/records/", "Browse more grocery prices")} · '
                 f'{link("/pantryprices/", "Compare grocery baskets in Pantry Prices")}</p></section>')
-    return record_shell(search_title, lead, paths[code], content)
+    return record_shell(search_title, lead, paths[code], content, label if "CA" in paths else None)
 
 
 def write_guides(stage, snapshot, extra_urls=()):

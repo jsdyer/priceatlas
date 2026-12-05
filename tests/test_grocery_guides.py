@@ -1,3 +1,4 @@
+import json
 from pathlib import Path
 import sys
 from tempfile import TemporaryDirectory
@@ -52,6 +53,10 @@ class GroceryGuidesTest(unittest.TestCase):
             self.assertNotIn("<strong>$5.00</strong>", yt)
             self.assertIn("through=2026-02", yt)
             self.assertIn("v321", yt)
+            schema = json.loads(yt.split('type="application/ld+json">')[1].split('</script>')[0])
+            self.assertEqual([x["item"] for x in schema["itemListElement"]], [
+                "https://coolcode.ca/priceatlas/" + path for path in
+                ("", "records/", "records/eggs/", "records/eggs/whitehorse/")])
             overview = (base / "records/eggs/index.html").read_text()
             self.assertIn("Whitehorse, Yukon</a></th><td>Unpublished", overview)
             self.assertNotIn("Yellowknife", overview)

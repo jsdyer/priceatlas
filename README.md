@@ -14,6 +14,19 @@ The chart and exports run against a static JSON snapshot. Price averages describ
 
 The weekly build also produces permanent [grocery price guides](https://coolcode.ca/priceatlas/records/) for selected staples and areas with published values. Where both months have a value, a guide also compares its latest published price with the same month one year earlier. The mix of products can change. Each guide identifies its package, reference month and source vector, converts the published amount to a practical shopping quantity, and links to the preselected chart. National pages compare one month across places. The latest available observation is explicitly dated when a local series lags. Egg guides link to a [worked carton comparison](https://coolcode.ca/field-notes/comparing-egg-carton-prices/) that shows the break-even price for an 18-pack and the checkout cost for the quantity you need.
 
+## Homepage price lookup
+
+The weekly build writes `quick.json` alongside the full snapshot. It gives one common
+reference month, published area labels and each package’s latest-month CAD prices.
+A missing observation stays null even when an earlier month has a price.
+Use the product ID and comma-separated area codes to open the full chart, for
+example [a dozen eggs in Canada and BC](https://coolcode.ca/priceatlas/?product=v1353834290&areas=CA,BC).
+Add `month=YYYY-MM` to highlight the widget month. The main page links directly
+to available national guides. Their visible navigation and structured breadcrumbs
+are built from the same routes as the sitemap. The generated basket illustration
+is stored in two web sizes. Run the regular build and tests below and publish
+changes to main through the existing Pages workflow.
+
 ## Receipt time machine
 
 [Open the itemized receipt](https://coolcode.ca/priceatlas/receipt-time-machine/). Start with eggs, milk, white bread and butter in BC and Nova Scotia. The till also has banana and coffee keys. Add any published package, compare two areas and move through the entire monthly snapshot. A quantity of one uses the exact unit printed on the receipt, including one kilogram where the source publishes a per-kilogram price. The editable URL records both areas, the exact month and all item quantities.

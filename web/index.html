@@ -3,10 +3,13 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#17211c">
-  <meta name="description" content="Compare monthly grocery prices for Canada and all ten provinces, plus Whitehorse and Yellowknife where Statistics Canada publishes city observations.">
+  <meta name="theme-color" content="#382039">
+  <meta name="description" content="Compare monthly prices for eggs, milk and other groceries by province. Chart Statistics Canada averages, build a basket or check Whitehorse and Yellowknife prices.">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
   <title>Canadian Grocery Price History by Province · CoolCode</title>
+  <link rel="icon" href="./basket.png">
+  <meta property="og:image" content="https://coolcode.ca/priceatlas/basket.webp">
+  <meta property="og:image:alt" content="Canadian Price Atlas grocery basket">
   <link rel="stylesheet" href="./style.css">
   <script src="./app.mjs" type="module"></script>
 <script defer src="/assets/tool-metrics.js" referrerpolicy="no-referrer"></script>
@@ -14,9 +17,9 @@
   <link rel="canonical" href="https://coolcode.ca/priceatlas/">
   <meta property="og:url" content="https://coolcode.ca/priceatlas/">
   <meta property="og:title" content="Canadian Grocery Price History by Province · CoolCode">
-  <meta property="og:description" content="Compare monthly grocery prices for Canada and all ten provinces, plus Whitehorse and Yellowknife where Statistics Canada publishes city observations.">
+  <meta property="og:description" content="Compare monthly prices for eggs, milk and other groceries by province. Chart Statistics Canada averages, build a basket or check Whitehorse and Yellowknife prices.">
   <meta property="og:type" content="website">
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Canadian Grocery Price History by Province", "alternateName": "Canadian Price Atlas", "description": "Compare monthly grocery prices for Canada and all ten provinces, plus Whitehorse and Yellowknife where Statistics Canada publishes city observations.", "url": "https://coolcode.ca/priceatlas/", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Any", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "CAD"}}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Canadian Grocery Price History by Province", "alternateName": ["Canadian Price Atlas", "Canadian Grocery Price Comparison"], "image": "https://coolcode.ca/priceatlas/basket.webp", "inLanguage": "en-CA", "description": "Compare monthly prices for eggs, milk and other groceries by province. Chart Statistics Canada averages, build a basket or check Whitehorse and Yellowknife prices.", "url": "https://coolcode.ca/priceatlas/", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Any", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "CAD"}}</script>
 </head>
 <body>
 <header class="dark">
@@ -29,8 +32,9 @@
   <section id="explore" class="price-stage" aria-labelledby="price-heading">
     <div class="wrap price-stage-layout">
       <div class="price-intro">
+        <div class="market-name"><img src="./basket.webp" width="80" height="79" alt="">Canadian Price Atlas</div>
         <h1 id="price-heading">Compare grocery price history across Canada</h1>
-        <p>Slide through monthly prices. Copy the page link to share the exact month and areas.</p>
+        <p>Pick a package and compare monthly averages in Canadian dollars. Move the slider to see what it cost that month.</p>
         <div id="product-pickers" hidden>
           <label>Find a product<input id="search" type="search" placeholder="Coffee, eggs, milk…"></label>
           <label>Product<select id="product"></select></label>
@@ -110,6 +114,7 @@
     <div class="table-scroll"><table aria-label="Basket totals"><thead><tr><th scope="col">Area</th><th scope="col">From</th><th scope="col">Through</th><th scope="col">Change</th></tr></thead><tbody id="basket-totals"></tbody></table></div>
     <p class="support">A total appears only when every item has a published price in that area and month. Missing prices are listed above. These illustrative totals use monthly averages, not a store quote.</p>
   </section>
+  <!-- staple-links -->
   <section id="sources" class="section" aria-labelledby="sources-heading">
     <h2 id="sources-heading">Data &amp; methodology</h2>
     <p>These are monthly averages from Statistics Canada’s selected-products table, based on retail transactions. Product descriptions specify package sizes or price units. The series are published in Canadian dollars and don’t represent quotes from a particular retailer.</p>

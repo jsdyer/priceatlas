@@ -129,7 +129,17 @@ def main():
                 errors = []
                 page.on('pageerror', lambda e: errors.append(str(e)))
                 page.route('**/assets/tool-metrics.js', lambda route: route.fulfill(body=''))
-                page.goto(f'http://127.0.0.1:{server.server_port}/priceatlas/')
+                home = f'http://127.0.0.1:{server.server_port}/priceatlas/'
+                quick = page.request.get(home + 'quick.json').json()
+                assert quick['month'] == snapshot['months'][-1]
+                coffee = next(item for item in quick['products'] if item['name'] == 'Roasted or ground coffee, 340 grams')
+                page.goto(home + '?product=' + coffee['id'] + '&areas=CA,BC&month=' + quick['month'])
+                expect(page.locator('#chart-title')).to_have_text(coffee['name'])
+                expect(page.locator('#legend li')).to_have_text(['Canada', 'British Columbia'])
+                if coffee['prices']['BC'] is not None:
+                    expect(page.locator('#selection')).to_contain_text(f"${coffee['prices']['BC']:.2f}")
+                assert page.locator('.market-name img').evaluate('el => el.naturalWidth > 0')
+                page.goto(home)
                 page.locator('#plot').wait_for(state='visible')
                 assert page.locator('h1').inner_text() == 'Compare grocery price history across Canada'
                 assert page.locator('#overview-product').inner_text() == 'Eggs, 1 dozen'

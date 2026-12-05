@@ -7,7 +7,7 @@ import tempfile
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
-from build import AREAS, GEOGRAPHIES, ROOT, month_range, normalize, unit_size, version_assets
+from build import AREAS, GEOGRAPHIES, ROOT, month_range, normalize, quick_prices, unit_size, version_assets
 
 FIELDS = ['REF_DATE', 'GEO', 'Products', 'UOM', 'SCALAR_FACTOR', 'VECTOR', 'VALUE', 'STATUS']
 
@@ -49,6 +49,18 @@ class NormalizationTests(unittest.TestCase):
         self.assertEqual(product['id'], 'v1000')
         self.assertEqual(product['unit'], {'quantity': 2, 'unit': 'L'})
         self.assertEqual(product['regions']['ON'][0], 8)
+
+    def test_quick_prices_match_latest_month_without_backfill(self):
+        data = normalize(table(fixture()))
+        data["products"][0]["regions"]["YT"][-1] = None
+        quick = quick_prices(data)
+        self.assertEqual(quick["month"], data["months"][-1])
+        self.assertNotIn("NU", quick["groups"])
+        self.assertEqual(len(quick["products"]), len(data["products"]))
+        for source, row in zip(data["products"], quick["products"]):
+            self.assertEqual((source["id"], source["name"]), (row["id"], row["name"]))
+            self.assertEqual(row["prices"], {c: source["regions"][c][-1] for c in quick["groups"]})
+        self.assertIsNone(quick["products"][0]["prices"]["YT"])
 
     def test_historical_source_remains_importable_but_is_not_accepted_as_current(self):
         rows = fixture({'CA', 'BC', 'NS'})
