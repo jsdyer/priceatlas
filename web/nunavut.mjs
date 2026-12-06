@@ -10,6 +10,37 @@ function difference(a, b) {
   return (a>b ? '+' : a<b ? '−' : '') + price(Math.abs(a-b));
 }
 
+function showGaps(products, a, b) {
+  const chart = document.querySelector('#gaps');
+  const entries = products.flatMap((item, i) => {
+    const x = a.prices[i], y = b.prices[i];
+    return x == null || y == null || x === y ? [] : [{item, delta:x-y}];
+  }).sort((x,y) => Math.abs(y.delta) - Math.abs(x.delta));
+  chart.hidden = !entries.length;
+  if (!entries.length) return;
+  document.querySelector('#gap-note').textContent =
+    'Each bar shows how much more one package cost in the named place. Ties at fifth place are included.';
+  const cutoff = Math.abs(entries[Math.min(4, entries.length - 1)].delta);
+  const list = chart.querySelector('ol');
+  list.replaceChildren();
+  for (const {item, delta} of entries) {
+    if (Math.abs(delta) < cutoff) break;
+    const row = document.createElement('li');
+    row.textContent = item.name + ' · ' + item.unit;
+    const detail = document.createElement('strong');
+    detail.textContent = price(Math.abs(delta)) + ' more in ' + (delta > 0 ? first.value : second.value);
+    const bar = document.createElement('span');
+    bar.className = 'survey-bar';
+    bar.setAttribute('aria-hidden','true');
+    const fill = document.createElement('i');
+    fill.className = delta > 0 ? 'first' : 'second';
+    fill.style.width = Math.abs(100 * delta / entries[0].delta) + '%';
+    bar.append(fill);
+    row.append(detail,bar);
+    list.append(row);
+  }
+}
+
 async function start() {
   const response = await fetch(controls.dataset.source);
   if (!response.ok) throw Error('Survey data unavailable');
@@ -23,6 +54,11 @@ async function start() {
     const a = places[first.value], b = places[second.value];
     result.textContent = first.value+' '+price(a.basket)+' · '+second.value+' '+price(b.basket)
       +' · difference '+difference(a.basket,b.basket)+'.';
+    showGaps(products,a,b);
+    const shared = new URL(location.href);
+    shared.search = new URLSearchParams({a:first.value,b:second.value});
+    shared.hash = 'compare';
+    document.querySelector('#survey-link').href = shared.href;
     document.querySelector('#survey-first').textContent = first.value;
     document.querySelector('#survey-second').textContent = second.value;
     const rows = document.createDocumentFragment();
@@ -39,7 +75,7 @@ async function start() {
     });
     document.querySelector('#survey-items').replaceChildren(rows);
   }
-  controls.addEventListener('change', () => {
+  function update() {
     const url = new URL(location.href);
     for (const [index,[key,select]] of [['a',first],['b',second]].entries()) {
       if (select.value === initial[index]) url.searchParams.delete(key);
@@ -47,7 +83,14 @@ async function start() {
     }
     history.replaceState(null, '', url);
     render();
-  });
+  }
+  controls.addEventListener('change', update);
+  document.querySelector('#survey-swap').onclick = () => {
+    const old = first.value;
+    first.value = second.value;
+    second.value = old;
+    update();
+  };
   render();
   controls.hidden = false;
 }

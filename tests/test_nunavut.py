@@ -26,9 +26,18 @@ class NunavutTests(unittest.TestCase):
             write_guides(out, {"products":[]}, urls)
             locations = [v.text for v in ET.parse(out/"sitemap.xml").findall(".//{*}loc")]
             self.assertEqual(len(set(locations)), 26)
+            directory = (out/ROUTE/"index.html").read_text()
+            self.assertIn("Nunavut Food Price Survey", directory)
+            self.assertIn("$71.85 more", directory)
+            self.assertIn("?a=Clyde+River&amp;b=Resolute#compare", directory)
+            self.assertEqual(directory.count('class="survey-bar"'), len(communities))
             for name in communities:
                 url = "https://coolcode.ca/priceatlas/"+ROUTE+slug(name)+"/"
                 html = (out/ROUTE/slug(name)/"index.html").read_text()
+                if name == "Arctic Bay":
+                    self.assertIn("8 cost less", html)
+                    self.assertIn("16 cost more", html)
+                    self.assertIn("$199.44", html)
                 if name == "Iqaluit":
                     self.assertIn("$2.48 above the Nunavut figure", html)
                     self.assertIn("../#community-baskets", html)

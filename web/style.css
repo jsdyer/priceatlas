@@ -212,3 +212,30 @@ main:has(.price-stage) { padding-block: 0; }
   .price-intro h1 { font-size:clamp(1.65rem,6vw,2.5rem); }
   .price-intro p { font-size:.85rem; }
 }
+
+/* Keep the dated Nunavut survey separate from the monthly price series. */
+.basket-context,#survey-result{padding:.85rem 1rem;border-left:4px solid #883757;background:#faf0e8;line-height:1.55}
+.survey-actions{flex:1 1 100%;display:flex;align-items:center;flex-wrap:wrap;gap:1rem}
+#survey-controls select{min-height:44px}
+#community-baskets table{table-layout:fixed}
+#community-baskets th,#community-baskets td{overflow-wrap:anywhere;white-space:normal;text-align:left}
+#community-baskets tbody a{display:inline-block;padding-block:.4rem}
+.survey-bar{display:block;height:.55rem;background:#e8e1dd;border-radius:.2rem;overflow:hidden;margin:.4rem 0}
+.survey-bar i{display:block;height:100%;background:#883757}
+.survey-bar i.second{background:#176b6f}
+#gaps ol{padding:0;list-style:none}
+#gaps li{display:grid;grid-template-columns:1fr auto;gap:.15rem 1rem;margin:.65rem 0}
+#gaps .survey-bar{grid-column:1/-1}
+@media(max-width:38rem){
+  #gaps li{grid-template-columns:1fr}
+  .survey-table table{min-width:0;table-layout:fixed}
+  .survey-table th,.survey-table td{white-space:normal;overflow-wrap:anywhere;padding:.48rem .14rem;text-align:right;font-size:.79rem}
+  .survey-table th:first-child{width:33%;text-align:left}
+  .survey-table th:last-child{width:25%}
+  #community-baskets th,#community-baskets td{padding:.35rem .15rem}
+}
+@media screen{
+  .survey-table{overflow:visible}
+  .survey-table table{min-width:0}
+  .survey-table thead th{position:sticky;top:0;background:#382039;color:white}
+}
