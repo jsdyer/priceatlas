@@ -2,6 +2,8 @@
 
 <!-- coolcode:guide -->
 Compare federal Nutrition North subsidies for a shipment to two of 124 communities, then check separately dated Nunavut shelf prices. Try the grocery checkout. Drag a box of cereal over the scanner or tap it, then compare your receipt with another place or a year earlier. When a price is missing, compare subtotals for the packages priced on both sides. Look up individual staples in the grocery price guides. Each guide gives the monthly average for its published package and a conversion you can compare with a flyer. Compare all ten provinces and Canada, plus Whitehorse and Yellowknife where monthly prices are published. The northern series cover those cities only. For Nunavut, compare the March 2025 survey basket and its 24 package prices across 25 communities, three regions and the territory. See which packages have the largest price differences between two places. Add package quantities to a basket and compare exact endpoint months. Ring up the same basket in two places, scrub through the monthly receipt and see which item accounts for the largest line difference. Missing prices remain missing, and CSV exports retain Statistics Canada vector identifiers.
+
+Set From and Through to the same month to rank the selected areas by price. Step through adjacent months with the arrows or open the history ending in that month. On a history chart, inspect any month and choose Compare this month by area.
 <!-- /coolcode:guide -->
 
 The Canadian Grocery Price History by Province page starts with a dozen eggs across Canada, British Columbia and Nova Scotia. The first screen shows actual published prices and their month even before JavaScript loads.
@@ -13,6 +15,12 @@ Add products to a basket with package quantities to compare complete totals for 
 The chart and exports run against a static JSON snapshot. Price averages describe published products over a month and geographic area. The site labels missing observations, retains published package prices in exports and distinguishes the chart’s units from source units. A package comparison uses the product’s published unit or size, and range comparisons use the first and last month with data in every selected area.
 
 The weekly build also produces permanent [grocery price guides](https://coolcode.ca/priceatlas/records/) for selected staples and areas with published values. Where both months have a value, a guide also compares its latest published price with the same month one year earlier. The mix of products can change. Each guide identifies its package, reference month and source vector, converts the published amount to a practical shopping quantity, and links to the preselected chart. National pages compare one month across places. The latest available observation is explicitly dated when a local series lags. Egg guides link to a [worked carton comparison](https://coolcode.ca/field-notes/comparing-egg-carton-prices/) that shows the break-even price for an 18-pack and the checkout cost for the quantity you need.
+
+## Compare one month
+
+[Compare October 2026 potato prices in ten provinces](https://coolcode.ca/priceatlas/?product=v1353834300&areas=BC,AB,SK,MB,ON,QC,NB,NS,PE,NL&unit=package&from=2026-10&through=2026-10#plot). Equal From and Through dates open horizontal bars starting at zero. The comparison uses displayed cents, including for ties and the percentage above the lowest price. Areas with no price stay visible at the end and never count as zero. The comparison covers the selected areas only. Canada is a national average when included.
+
+Use the arrows to step through months or see up to 12 months ending on the displayed date. The product, areas and package or standard unit stay selected. An index needs multiple months, so switching from an index to one month shows package prices. The table, CSV and shareable address follow the selection. The CSV preserves the published package price alongside the chart value. Adding just `month` to a history link still highlights a point. Add `#plot` to land on the result.
 
 ## Homepage price lookup
 

@@ -37,7 +37,7 @@
       <div class="price-intro">
         <div class="market-name"><img src="./basket.webp" width="80" height="79" alt="">Canadian Price Atlas</div>
         <h1 id="price-heading">Compare grocery price history across Canada</h1>
-        <p>Pick a package and compare monthly averages in Canadian dollars. Move the slider to see what it cost that month.</p>
+        <p>Pick a package and compare monthly averages in Canadian dollars. Compare places in one month or follow prices over time.</p>
         <div id="product-pickers" hidden>
           <label>Find a product<input id="search" type="search" placeholder="Coffee, eggs, milk…"></label>
           <label>Product · gaps marked<select id="product" aria-describedby="product-stock"></select></label>
@@ -49,14 +49,27 @@
         <button type="button" id="retry" hidden>Retry loading</button>
         <!-- opening-history -->
         <article class="frame" id="plot" hidden>
-          <div class="head"><h2 id="chart-title">Monthly averages</h2><a href="https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1810024501">Statistics Canada ↗</a></div>
+          <div class="head"><h2 id="chart-title" tabindex="-1">Monthly averages</h2><a href="https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1810024501">Statistics Canada ↗</a></div>
           <p id="chart-description" class="support"></p>
-          <canvas id="chart" class="chart" aria-hidden="true"></canvas>
-          <ul id="legend" class="legend" aria-label="Areas in display order"></ul>
-          <div class="inspector">
-            <label for="inspect">Inspect a month</label>
-            <input type="range" id="inspect" min="0" max="0" value="0">
-            <output id="selection" for="inspect"></output>
+          <div id="single-month" hidden>
+            <div class="month-step">
+              <button type="button" id="previous-month" aria-label="Previous month">←</button>
+              <h3 id="single-date" aria-live="polite"></h3>
+              <button type="button" id="next-month" aria-label="Next month">→</button>
+            </div>
+            <p id="month-summary" aria-live="polite" aria-atomic="true"></p>
+            <div class="month-actions"><button type="button" id="show-history">See 12 months of history</button><a href="#filters">Change areas or dates</a></div>
+            <ol id="price-order" role="list" aria-label="Monthly averages from lowest to highest"></ol>
+          </div>
+          <div id="history-view">
+            <canvas id="chart" class="chart" aria-hidden="true"></canvas>
+            <ul id="legend" class="legend" aria-label="Areas in display order"></ul>
+            <div class="inspector">
+              <label for="inspect">Inspect a month</label>
+              <input type="range" id="inspect" min="0" max="0" value="0">
+              <output id="selection" for="inspect"></output>
+            </div>
+            <button type="button" id="compare-month">Compare this month by area</button>
           </div>
         </article>
       </div>

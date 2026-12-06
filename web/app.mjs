@@ -1,3 +1,4 @@
+import { showMonth } from './month-view.mjs';
 import { openCheckout } from './checkout.mjs';
 import { observationRange, sharedIndexes } from './coverage.mjs';
 import { basketTotal } from './basket.mjs';
@@ -144,8 +145,9 @@ function render() {
       shared<indexes.length ? ' · '+shared+'/'+indexes.length+' months' : '');
   }
   get('product-stock').textContent=areas.length && !badRange ?
-    complete+' of '+fields.product.options.length+' listed products have prices in every selected area for all '+indexes.length+
-    ' selected months. The menu flags partial or missing coverage.' : 'Choose areas and dates to see coverage.';
+    complete+' of '+fields.product.options.length+' listed products have prices in every selected area '+
+    (indexes.length === 1 ? 'this month.' : 'for all '+indexes.length+' selected months.')+
+    ' The menu flags partial or missing coverage.' : 'Choose areas and dates to see coverage.';
   const covered = product && indexes.some(index => areas.some(code => Number.isFinite(product.regions[code][index])));
   updateRangeButtons();
   renderBasket();
@@ -153,7 +155,14 @@ function render() {
   else { get('overview-product').textContent = 'Choose a matching product'; get('price-guide').hidden = true; get('overview-values').replaceChildren(); get('product-coverage').replaceChildren(); }
   fields.unit.querySelector('[value="standard"]').disabled = !product?.unit;
   if (fields.unit.value === 'standard' && !product?.unit) fields.unit.value = 'package';
-  if (!product || !areas.length || badRange || !covered) {
+  const single = indexes.length === 1 && !badRange;
+  // An index has no change to show at its baseline. Keep the table and
+  // export in the same dollar units as the ranking.
+  const indexOption = fields.unit.querySelector('[value="index"]');
+  indexOption.disabled = single;
+  indexOption.textContent = single ? 'Index needs multiple months' : 'Indexed to 100';
+  if (single && fields.unit.value === 'index') fields.unit.value = 'package';
+  if (!product || !areas.length || badRange || (!covered && !single)) {
     get('plot').hidden = true;
     get('price-breakdown').hidden = true;
     get('export').disabled = true;
@@ -174,7 +183,7 @@ function render() {
   get('price-breakdown').hidden = false;
   get('export').disabled = false;
   const absent = areas.filter(code => !indexes.some(index => Number.isFinite(product.regions[code][index])));
-  showStatus(absent.length ? 'No published prices in this selection for ' + absent.map(code => data.groups[code]).join(', ') + '. Their rows remain missing in the table and CSV.' : '');
+  showStatus(!single && absent.length ? 'No published prices in this selection for ' + absent.map(code => data.groups[code]).join(', ') + '. Their rows remain missing in the table and CSV.' : '');
   const dates = indexes.map(index => data.months[index]);
   const format = unit === 'index' ? value => value.toFixed(1) : fmt;
   const tracks = areas.map(code => {
@@ -189,12 +198,23 @@ function render() {
     };
   });
   if (!dates.includes(inspectedMonth)) inspectedMonth = dates.at(-1);
-  chart({ dates, tracks, format, breakGaps: true, inspectedMonth });
+  get('single-month').hidden = !single;
+  get('history-view').hidden = single;
+  if (single) {
+    const end = indexes[0];
+    const available = areas.some(code => product.regions[code].slice(Math.max(0, end - 11), end + 1).some(Number.isFinite));
+    showMonth(tracks, data.months, end, available);
+  } else {
+    get('compare-month').textContent = unit === 'index' ? 'Compare package prices this month' : 'Compare this month by area';
+    chart({ dates, tracks, format, breakGaps: true, inspectedMonth });
+  }
   get('chart-title').textContent = product.name;
   const unitLabel = unit === 'index' ? 'Index · ' + data.months[shared[0]] + ' = 100'
     : unit === 'standard' ? 'CAD per ' + product.unit.unit : 'CAD per published package or price unit';
   const comparison = shared.length > 1 ? ' · Change from ' + data.months[shared[0]] + ' through ' + data.months[shared.at(-1)] : '';
-  get('chart-description').textContent = unitLabel + comparison;
+  get('chart-description').textContent = single
+    ? unitLabel + ' · Monthly averages from lowest to highest'
+    : unitLabel + comparison;
   const changes = get('changes');
   changes.hidden = shared.length < 2;
   changes.replaceChildren(...tracks.map(track => {
@@ -299,6 +319,27 @@ get('basket-add').addEventListener('click', () => {
 get('basket-export').addEventListener('click', () => csvDownload('price-atlas-basket.csv',
   ['month', 'area', 'product', 'packages', 'published package price (CAD)', 'StatCan vector'], basketExport));
 
+function setView(first, last, focusTitle = false) {
+  fields.from.value = first;
+  fields.through.value = last;
+  inspectedMonth = last;
+  render();
+  if (focusTitle) get('chart-title').focus();
+}
+
+for (const [id, step] of [['previous-month', -1], ['next-month', 1]]) {
+  get(id).addEventListener('click', () => {
+    const month = data.months[data.months.indexOf(fields.through.value) + step];
+    if (month) setView(month, month);
+  });
+}
+get('show-history').addEventListener('click', () => {
+  const last = fields.through.value;
+  const first = data.months[Math.max(0, data.months.indexOf(last) - 11)];
+  setView(first, last, true);
+});
+get('compare-month').addEventListener('click', () => setView(inspectedMonth, inspectedMonth, true));
+
 fields.search.addEventListener('input', () => { setupProducts(fields.product.value); render(); });
 get('comparison').addEventListener('change', event => {
   const areas = event.target.value.split(',');
@@ -346,6 +387,7 @@ async function load() {
     render();
     const initial = get('opening-observation');
     if (initial) initial.hidden = true;
+    if (location.hash === '#plot') get('plot').scrollIntoView();
   } catch (error) {
     get('till-loading').textContent = 'The prices could not load. Reload this page to try again.';
     get('snapshot').textContent = 'Data unavailable';

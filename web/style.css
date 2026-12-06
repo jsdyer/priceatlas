@@ -239,3 +239,32 @@ main:has(.price-stage) { padding-block: 0; }
   .survey-table table{min-width:0}
   .survey-table thead th{position:sticky;top:0;background:#382039;color:white}
 }
+
+/* A single month has a price axis only. The label and number stay together
+   above each zero-based bar on narrow screens. */
+.month-step,.month-actions { display:flex; align-items:center; gap:.7rem; }
+.month-step { margin-top:.9rem; }
+.month-step h3 { min-width:9rem; text-align:center; }
+.month-step button { width:2.75rem; min-height:2.75rem; padding:.35rem; font-size:1.25rem; }
+.month-actions { flex-wrap:wrap; margin:.75rem 0 1rem; font-size:.92rem; }
+.month-actions a { color:var(--accent); }
+#month-summary { font-weight:650; margin-top:.75rem; }
+#price-order { list-style:none; padding:0; margin:0; }
+#price-order li { display:grid; grid-template-columns:minmax(9rem,1fr) minmax(4rem,1.3fr) 5.4rem; align-items:center; gap:.7rem; padding:.42rem 0; border-top:1px solid var(--line); font-size:.93rem; }
+#price-order strong { text-align:right; font:700 1rem/1.35 var(--mono); }
+#price-order small { color:var(--accent); font-weight:700; }
+.price-track { background:#eee6ec; height:.68rem; border-radius:0 .2rem .2rem 0; overflow:hidden; }
+.price-track span { display:block; height:100%; background:var(--accent); }
+#price-order .unpriced { color:var(--muted); }
+#price-order .unpriced strong { font:inherit; grid-column:2/-1; }
+.unpriced .price-track { display:none; }
+#compare-month { margin-top:.7rem; }
+#chart-title { scroll-margin-top:1rem; }
+@media (max-width:980px) {
+  #price-order li { grid-template-columns:minmax(0,1fr) auto; gap:.3rem .55rem; }
+  .price-track { grid-column:1/-1; grid-row:2; }
+  #price-order .unpriced strong { max-width:7rem; }
+}
+#show-history { background:var(--accent); color:white; border-color:var(--accent); min-height:2.75rem; }
+#show-history:enabled:hover { background:var(--coal); }
+#plot { scroll-margin-top:.75rem; }

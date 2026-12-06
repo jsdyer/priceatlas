@@ -1,0 +1,47 @@
+from urllib.parse import parse_qs, urlsplit
+from playwright.sync_api import expect
+
+def check_month(page,home):
+    areas='BC,AB,SK,MB,ON,QC,NB,NS,PE,NL'
+    base=home+'?product=v1353834300&areas='+areas.replace(',','%2C')+'&unit=package&from=2026-10&through=2026-10'
+    page.goto(base+'#plot')
+    expect(page.locator('#single-date')).to_have_text('October 2026')
+    expect(page.locator('#chart')).to_be_hidden()
+    expect(page.locator('#inspect')).to_be_hidden()
+    expect(page.locator('#price-order li')).to_have_count(10)
+    values=[float(s[1:]) for s in page.locator('#price-order strong').all_text_contents()]
+    assert values==sorted(values)
+    expect(page.locator('#month-summary')).to_contain_text(f'${values[-1]-values[0]:.2f}')
+    assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+    page.locator('#previous-month').press('Enter')
+    expect(page.locator('#single-date')).to_have_text('September 2026')
+    page.locator('#show-history').click()
+    expect(page.locator('#inspect')).to_have_attribute('aria-valuetext','2026-09')
+    expect(page.locator('#chart')).to_be_visible()
+    expect(page.locator('#from')).to_have_value('2025-10')
+    query=parse_qs(urlsplit(page.url).query)
+    assert set(query['areas'][0].split(','))==set(areas.split(','))
+    assert query['product']==['v1353834300'] and query['through']==['2026-09']
+    page.locator('#inspect').press('ArrowLeft')
+    page.locator('#compare-month').click()
+    page.reload()
+    expect(page.locator('#single-date')).to_have_text('August 2026')
+    page.locator('#next-month').click()
+    expect(page.locator('#through')).to_have_value('2026-09')
+    page.locator('#unit').select_option('standard')
+    expect(page.locator('#chart-description')).to_contain_text('CAD per kg')
+    page.locator('#show-history').click()
+    expect(page.locator('#unit')).to_have_value('standard')
+    page.locator('#unit').select_option('index')
+    page.locator('#compare-month').click()
+    expect(page.locator('#unit')).to_have_value('package')
+    page.goto(base.replace(areas.replace(',','%2C'),'ON%2CYT'))
+    expect(page.locator('#price-order .unpriced')).to_contain_text('Not published')
+    page.locator('#areas input[value=ON]').uncheck()
+    expect(page.locator('#month-summary')).to_contain_text('No selected area')
+    expect(page.locator('#show-history')).to_be_disabled()
+    page.goto(base.replace('2026-10','2017-01'))
+    expect(page.locator('#previous-month')).to_be_disabled()
+    expect(page.locator('#show-history')).to_be_disabled()
+    page.locator('#next-month').click()
+    expect(page.locator('#show-history')).to_contain_text('2 months')
