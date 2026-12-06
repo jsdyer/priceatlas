@@ -111,6 +111,57 @@ def check_receipt(page, reader, base, snapshot, screenshots):
     expect(page.locator('#rt-total-left')).to_have_text('$0.00')
 
 
+def check_checkout(page, base, snapshot, screenshots):
+    page.set_viewport_size({'width': 1280, 'height': 950})
+    page.goto(base + '#play')
+    shelf = page.locator('#till-shelf button')
+    expect(shelf).to_have_count(6)
+    expect(page.locator('#till-sound')).to_have_attribute('aria-pressed', 'false')
+    page.locator('#till-sound').click()
+    expect(page.locator('#till-sound')).to_have_attribute('aria-pressed', 'true')
+    page.locator('#till-sound').click()
+    shelf.first.drag_to(page.locator('#till-scanner'))
+    expect(page.locator('#till-count')).to_contain_text('1 ITEM')
+    shelf.first.press('Enter')
+    expect(page.locator('#till-count')).to_contain_text('2 ITEMS')
+    eggs = next(p for p in snapshot['products'] if p['name'] == 'Eggs, 1 dozen')
+    def check_eggs(side, code, index, quantity):
+        price = eggs['regions'][code][index]
+        expected = '—' if price is None else f'${Decimal(str(price)) * quantity:,.2f}'
+        expect(page.locator('#till-total-' + side)).to_have_text(expected)
+    check_eggs('a','BC',-1,2)
+    check_eggs('b','NS',-1,2)
+    page.locator('#till-lines button').click()
+    page.locator('#till-year').click()
+    check_eggs('b','BC',-13,1)
+    page.reload()
+    check_eggs('b','BC',-13,1)
+    page.locator('#till-right').select_option('YT')
+    page.locator('#till-second').select_option(snapshot['months'][0])
+    check_eggs('a','BC',-1,1)
+    check_eggs('b','YT',0,1)
+    expect(page.locator('#till-delta')).to_contain_text('unpublished')
+    page.locator('#till-linked').check()
+    page.locator('#till-right').select_option('NS')
+    page.locator('#till-clear').click()
+    page.locator('#till-six').click()
+    expect(page.locator('#till-lines li')).to_have_count(6)
+    page.locator('#play').screenshot(path=str(screenshots / 'checkout.png'))
+    page.locator('#till-receipt').click()
+    expect(page.locator('#rt-items tr')).to_have_count(6)
+    page.set_viewport_size({'width':320,'height':820})
+    page.goto(base + '?embed=1#play')
+    expect(page.locator('#explore')).to_be_hidden()
+    shelf.first.click()
+    check_eggs('a','BC',-1,1)
+    assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+    link = page.locator('#till-share').get_attribute('href')
+    assert 'embed=' not in link
+    page.goto(link)
+    expect(page.locator('#explore')).to_be_visible()
+    check_eggs('a','BC',-1,1)
+
+
 def main():
     snapshot = json.loads((ROOT / 'dist/snapshot.json').read_text())
     published = [code for code, area in snapshot['coverage'].items() if area['status'] == 'published']
@@ -159,7 +210,7 @@ def main():
                 assert parse_qs(urlsplit(page.url).query)['month'] == [month]
                 page.reload()
                 expect(slider).to_have_attribute('aria-valuetext',month)
-                page.locator('[value=BC]').check()
+                page.locator('#areas input[value=BC]').check()
                 expect(slider).to_have_attribute('aria-valuetext',month)
                 page.locator('[data-months="12"]').click()
                 expect(slider).to_have_attribute('aria-valuetext',snapshot['months'][-1])
@@ -173,7 +224,7 @@ def main():
                 page.locator('#controls').wait_for(state='visible')
                 assert page.locator('[name=area]').count() == 14
                 assert page.locator('[name=area]:checked').count() == 5
-                assert page.locator('[value=NU]').is_disabled()
+                assert page.locator('#areas input[value=NU]').is_disabled()
                 assert 'Nunavut' in page.locator('#areas').inner_text()
                 assert page.locator('#plot').is_visible()
                 page.locator('#areas-all').click()
@@ -207,11 +258,11 @@ def main():
                 assert 'No shared observation' in page.locator('#status').inner_text()
                 page.locator('#areas-clear').click()
                 assert 'Select at least one area' in page.locator('#status').inner_text()
-                page.locator('[value=ON]').check()
+                page.locator('#areas input[value=ON]').check()
                 assert page.locator('#plot').is_visible()
                 page.reload()
                 page.locator('#controls').wait_for(state='visible')
-                assert page.locator('[value=ON]').is_checked()
+                assert page.locator('#areas input[value=ON]').is_checked()
                 assert page.locator('[name=area]:checked').count() == 1
                 page.locator('#search').fill('no matching grocery product qqqqq')
                 assert 'No products match' in page.locator('#status').inner_text()
@@ -233,7 +284,7 @@ def main():
                 page.locator('#price-guide').wait_for(state='visible')
                 assert page.locator('#price-guide').get_attribute('href') == './records/eggs/ontario/'
                 assert page.locator('[name=area]:checked').count() == 2
-                assert page.locator('[value=ON]').is_checked()
+                assert page.locator('#areas input[value=ON]').is_checked()
                 assert not errors, errors
                 page.goto(base)
                 page.get_by_role('link',name='Compare Nunavut communities').click()
@@ -265,6 +316,7 @@ def main():
                 assert reader.locator('#survey-items tr').count() == 24
                 assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
                 assert reader.evaluate("document.documentElement.scrollWidth <= innerWidth")
+                check_checkout(page, base, snapshot, screenshots)
                 check_receipt(page, reader, base, snapshot, screenshots)
                 assert not errors, errors
                 plain.close()

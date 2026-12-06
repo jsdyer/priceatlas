@@ -4,27 +4,30 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#382039">
-  <meta name="description" content="Compare monthly prices for eggs, milk and other groceries by province. Chart Statistics Canada averages, build a basket or check Whitehorse and Yellowknife prices.">
+  <meta name="description" content="Scan groceries at a virtual checkout. Compare monthly Statistics Canada prices across all ten provinces, Whitehorse and Yellowknife, or see what the same basket cost last year.">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
   <title>Canadian Grocery Price History by Province · CoolCode</title>
   <link rel="icon" href="./basket.png">
   <meta property="og:image" content="https://coolcode.ca/priceatlas/basket.webp">
   <meta property="og:image:alt" content="Canadian Price Atlas grocery basket">
   <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="./checkout.css">
+  <script src="./display.mjs" type="module"></script>
   <script src="./app.mjs" type="module"></script>
 <script defer src="/assets/tool-metrics.js" referrerpolicy="no-referrer"></script>
 
   <link rel="canonical" href="https://coolcode.ca/priceatlas/">
   <meta property="og:url" content="https://coolcode.ca/priceatlas/">
   <meta property="og:title" content="Canadian Grocery Price History by Province · CoolCode">
-  <meta property="og:description" content="Compare monthly prices for eggs, milk and other groceries by province. Chart Statistics Canada averages, build a basket or check Whitehorse and Yellowknife prices.">
+  <meta property="og:description" content="Scan groceries at a virtual checkout. Compare monthly Statistics Canada prices across all ten provinces, Whitehorse and Yellowknife, or see what the same basket cost last year.">
   <meta property="og:type" content="website">
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Canadian Grocery Price History by Province", "alternateName": ["Canadian Price Atlas", "Canadian Grocery Price Comparison"], "image": "https://coolcode.ca/priceatlas/basket.webp", "inLanguage": "en-CA", "description": "Compare monthly prices for eggs, milk and other groceries by province. Chart Statistics Canada averages, build a basket or check Whitehorse and Yellowknife prices.", "url": "https://coolcode.ca/priceatlas/", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Any", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "CAD"}}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Canadian Grocery Price History by Province", "alternateName": ["Canadian Price Atlas", "Canadian Grocery Price Comparison"], "image": "https://coolcode.ca/priceatlas/basket.webp", "inLanguage": "en-CA", "description": "Scan groceries at a virtual checkout. Compare monthly Statistics Canada prices across all ten provinces, Whitehorse and Yellowknife, or see what the same basket cost last year.", "url": "https://coolcode.ca/priceatlas/", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Any", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "CAD"}}</script>
 </head>
 <body>
 <header class="dark">
   <nav class="wrap" aria-label="Main">
     <a href="https://coolcode.ca/" class="brand"><b aria-hidden="true">&gt;_</b>CoolCode.ca</a>
+    <a class="play-link" href="#play">▥ Play grocery checkout ↓</a>
     <a href="#sources">Data &amp; methodology</a>
   </nav>
 </header>
@@ -58,6 +61,50 @@
         </article>
       </div>
       <nav class="price-views" aria-label="Price Atlas views"><a href="#filters">All area and date filters</a><a href="./receipt-time-machine/">Receipt time machine</a><a href="./nunavut-food-price-survey/">Compare Nunavut communities</a></nav>
+    </div>
+  </section>
+  <section id="play" class="wrap till" aria-labelledby="till-title">
+    <div class="till-head">
+      <div><small>PRICE ATLAS &nbsp; / &nbsp; LANE 01</small>
+        <h2 id="till-title">Grocery checkout</h2></div>
+      <button type="button" id="till-sound" aria-pressed="false" hidden>Sound off</button>
+    </div>
+    <p id="till-loading" role="status">Scan illustrated groceries and compare the same basket across places or years.</p>
+    <noscript>Enable JavaScript to scan groceries, or <a href="./receipt-time-machine/">read a sample receipt</a>.</noscript>
+    <div id="till-body" hidden>
+      <div class="till-layout">
+        <div class="till-lane">
+          <p>Tap a grocery or drag it over the red beam.</p>
+          <div id="till-shelf" role="group" aria-label="Groceries to scan"></div>
+          <div id="till-scanner" aria-hidden="true"><div class="till-glass"></div><span>SCAN HERE</span></div>
+          <div class="till-actions"><button type="button" id="till-six">Scan the shelf</button><button type="button" id="till-clear">Empty basket</button></div>
+          <details id="till-more"><summary>Scan another product</summary>
+            <label>All published products<select id="till-catalogue"></select></label>
+            <button type="button" id="till-add">Scan selected product</button>
+          </details>
+        </div>
+        <div class="till-machine">
+          <div class="till-screen"><small id="till-count"></small><strong id="till-display"></strong></div>
+          <div class="till-paper">
+            <div class="till-places">
+              <label>Shop A<select id="till-left"></select></label>
+              <label>Shop B<select id="till-right"></select></label>
+              <label>Month A<select id="till-first"></select></label>
+              <label>Month B<select id="till-second"></select></label>
+            </div>
+            <label class="till-link-months"><input type="checkbox" id="till-linked" checked> Use the same month</label>
+            <button type="button" id="till-year">Compare A with a year earlier</button>
+            <div class="till-slip till-headings"><span>Items · CAD</span><span id="till-a"></span><span id="till-b"></span></div>
+            <ul id="till-lines" aria-label="Scanned items"></ul>
+            <div class="till-slip till-totals"><strong>Total</strong><strong id="till-total-a"></strong><strong id="till-total-b"></strong></div>
+            <p id="till-delta"></p>
+            <div class="till-barcode" aria-hidden="true"></div>
+          </div>
+        </div>
+      </div>
+      <p id="till-status" class="till-sr" role="status" aria-live="polite" aria-atomic="true"></p>
+      <p class="till-source"><a href="https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1810024501">Statistics Canada monthly averages</a> in Canadian dollars. Actual store prices vary. A dash means a price is missing, so that basket has no total. Whitehorse and Yellowknife cover those cities only.</p>
+      <div class="till-links"><a id="till-share" href="#play">Link to this checkout</a><a id="till-receipt" href="./receipt-time-machine/">Open the monthly receipt →</a></div>
     </div>
   </section>
   <div class="wrap price-details">

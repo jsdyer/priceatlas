@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 96" fill="none" stroke="#2b2633" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">
+  <!-- Six original shelf icons share a 120 by 96 viewport and a common baseline. -->
+  <g transform="translate(0 0)">
+    <path fill="#85b5a4" d="M16 51 25 19Q27 15 32 15H89Q95 15 96 21L104 51Z"/>
+    <path fill="#d7e7d8" d="m26 44 5-22h58l5 22Z"/>
+    <g fill="#f9c188">
+      <path d="M19 59C17 42 25 34 30 34s13 8 11 25M49 59C47 39 56 31 61 31s13 9 11 28M79 59C77 42 85 34 90 34s13 8 11 25"/>
+    </g>
+    <path fill="#6ca390" d="M12 54h96l-4 9-6 16H80l-5-13-5 13H51l-6-13-5 13H22l-6-16Z"/>
+    <path fill="#b4d5b3" d="M12 54h96v8H12Z"/>
+    <path d="M25 44q0-3 4-5m26 3q1-4 5-6m25 8q0-3 4-5" stroke="#fff3d0"/>
+  </g>
+  <g transform="translate(120)">
+    <path fill="#fcf9e9" fill-rule="evenodd" d="M44 9h22v9h14q7 0 8 9l4 47q0 9-8 9H35q-7 0-7-8V34q0-6 5-9l11-7Zm21 17v18h16l-2-14q0-4-4-4Z"/>
+    <path fill="#5ba9d5" d="M42 8h26v9H42zM29 48h60l2 27H29Z"/>
+    <path fill="#effcff" d="M59 51c3 6 9 10 9 14a9 9 0 0 1-18 0c0-4 6-8 9-14Z"/>
+    <path d="M34 34q0-3 4-5m36 49h10" stroke="#bddfe8"/>
+  </g>
+  <g transform="translate(240)">
+    <path fill="#e2edeb" d="m43 30 13-13-7-10 13 2 6-4 10 4-12 14 12 13Z"/>
+    <path fill="#d3934f" d="M17 53q-4-11 7-17l33-10q18-5 34 3 14 7 12 19l-2 18-39 13H24Z"/>
+    <path fill="#ffe0a2" d="M23 76 21 59q-9-10 3-17 16-7 34 0 10 6 3 16l1 21H28Z"/>
+    <path d="m36 48 3-1m9 9 2 1m-18 9 3 1m12 2h2M59 27l10-3M74 37l2 29m8-32 2 26" stroke="#bb7942"/>
+    <path fill="#ea7351" d="m68 43 34-11 2 17-34 11Z"/>
+    <path d="m75 49 21-7" stroke="#ffedc4" stroke-width="4"/>
+    <path d="M52 21h18" stroke="#ce5c42" stroke-width="5"/>
+  </g>
+  <g transform="translate(360)">
+    <path fill="#ffcd5c" d="m12 43 26-17 70 8v30L82 80 12 72Z"/>
+    <path fill="#fff2b5" d="m12 43 26-17 70 8-26 17Z"/>
+    <path fill="#eda453" d="M82 51l26-17v30L82 80Z"/>
+    <path d="m108 34-14 25-12-8m12 8 13 5"/>
+    <path fill="#be513d" d="m23 49 47 5v18l-47-5Z"/>
+    <path d="m31 56 31 3m-26 4 19 2" stroke="#fff3bd" stroke-width="3"/>
+    <path d="m44 32-14 9m59-6-13 9" stroke="#d7992e"/>
+  </g>
+  <g transform="translate(480)">
+    <path fill="#f5b837" d="M72 22 69 9l9-2 6 16q22 45-50 52L20 69q59-9 52-47Z"/>
+    <path fill="#ffdd62" d="M74 22q-1 45-59 28l-5-1 1 7q37 47 78-12 6-12-5-21Z"/>
+    <path fill="#ffcf3c" d="M82 22q17 45-48 54l-4 1 7 4q61 6 65-37 0-15-18-22Z"/>
+    <path d="m72 11 6-1m-65 41 1 4m18 23 4 1" stroke="#704327" stroke-width="5"/>
+    <path d="M93 36q5 23-17 32M75 38q-13 28-45 21" stroke="#fff29c" stroke-width="3"/>
+  </g>
+  <g transform="translate(600)">
+    <path fill="#994d44" d="M30 11h60l-3 11 4 58-5 4H29l3-62Z"/>
+    <path fill="#ce6953" d="M30 11h60v9H30zm3 12h45l2 55H30Z"/>
+    <path fill="#ffebbc" d="M33 32h45l1 35H32Z"/>
+    <path fill="#5d382b" d="M46 53c-5-10 9-21 17-13 9 10-10 26-17 13Z"/>
+    <path d="M60 39c2 10-11 8-10 17" stroke="#f9c88a"/>
+    <path d="M43 62h25m-34 12h40"/>
+    <path d="M36 15h47" stroke="#ffb68a"/>
+  </g>
+</svg>

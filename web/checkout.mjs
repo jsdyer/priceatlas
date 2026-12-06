@@ -1,0 +1,288 @@
+// Match the exact package name. Never turn a different pack into a shelf substitute.
+const shelf = [
+  ['Eggs, 1 dozen', 'Eggs', '1 dozen'],
+  ['Milk, 4 litres', 'Milk', '4 L'],
+  ['White bread, 675 grams', 'Bread', '675 g'],
+  ['Butter, 454 grams', 'Butter', '454 g'],
+  ['Bananas, per kilogram', 'Bananas', '1 kg'],
+  ['Roasted or ground coffee, 340 grams', 'Coffee', '340 g'],
+];
+const currency = new Intl.NumberFormat('en-CA',{style:'currency', currency:'CAD',currencyDisplay:'narrowSymbol'});
+const monthFormat = new Intl.DateTimeFormat('en-CA',{year:'numeric',month:'short',timeZone:'UTC'});
+const money = cents => cents === null ? '—' : currency.format(cents / 100);
+const shortArea = code => ({YT:'WH',NT:'YK'})[code] || code;
+const el = id => document.getElementById('till-' + id);
+function child(parent, tag, text, cls) {
+  const node = document.createElement(tag);
+  if (text !== undefined) node.textContent = text;
+  if (cls) node.className = cls;
+  parent.append(node);
+  return node;
+}
+
+export function receipt(items, byId, code, monthIndex) {
+  const lines = new Map();
+  let total = 0;
+  for (const [id, count] of items) {
+    const price = byId.get(id).regions[code]?.[monthIndex];
+    const cents = Number.isFinite(price) ? Math.round(price * 100) * count : null;
+    lines.set(id,cents);
+    total = total === null || cents === null ? null : total + cents;
+  }
+  return {lines,total};
+}
+
+export function readTill(raw, codes, months, products) {
+  if (!raw) return null;
+  try {
+    const [a,b,first,second,linked,items] = JSON.parse(raw);
+    if (!codes.includes(a) || !codes.includes(b) || !months.includes(first) || !months.includes(second) ||
+        typeof linked !== 'boolean' || (linked && first !== second) || !Array.isArray(items)) return null;
+    const basket = new Map();
+    for (const [id,n] of items) {
+      if (!products.has(id) || basket.has(id) || !Number.isInteger(n) || n < 1 || n > 99) return null;
+      basket.set(id,n);
+    }
+    return {a,b,first,second,linked,basket};
+  } catch { return null; }
+}
+
+// A click (including keyboard activation) flies the item across the glass.
+// A pointer drag must reach the scanner. Releasing elsewhere cancels the scan.
+function makeDraggable(button, icon, scan) {
+  const scanner = el('scanner');
+  const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const offset = (x,y) => 'translate(' + (x-38) + 'px,' + (y-31) + 'px)';
+  function floating() {
+    const copy = icon.cloneNode(true);
+    copy.classList.add('till-flying');
+    document.body.append(copy);
+    return copy;
+  }
+  let start, ghost, dragged = false;
+  function over(x,y) {
+    const r = scanner.getBoundingClientRect();
+    return x >= r.left && x <= r.right && y >= r.top && y <= r.bottom;
+  }
+  button.addEventListener('pointerdown', event => {
+    if (!event.isPrimary || event.button !== 0) return;
+    dragged = false;
+    start = {x:event.clientX,y:event.clientY,id:event.pointerId};
+    button.setPointerCapture(event.pointerId);
+  });
+  button.addEventListener('pointermove', event => {
+    if (start?.id !== event.pointerId) return;
+    const {clientX:x,clientY:y} = event;
+    if (!dragged && Math.hypot(x-start.x,y-start.y) < 7) return;
+    dragged = true;
+    ghost ||= floating();
+    ghost.style.transform = offset(x,y);
+    scanner.toggleAttribute('data-over',over(x,y));
+  });
+  function finish(event) {
+    if (start?.id !== event.pointerId) return;
+    start = null;
+    ghost?.remove();
+    ghost = null;
+    scanner.removeAttribute('data-over');
+    if (event.type === 'pointerup' && dragged && over(event.clientX,event.clientY)) scan();
+  }
+  for (const type of ['pointerup','pointercancel','lostpointercapture']) button.addEventListener(type,finish);
+  button.addEventListener('click', event => {
+    if (dragged && event.detail) return;
+    if (!reduced() && icon.animate) {
+      const a = icon.getBoundingClientRect(), b = scanner.querySelector('.till-glass').getBoundingClientRect();
+      const copy = floating();
+      const motion = copy.animate([
+        {transform:offset(a.left+a.width/2,a.top+a.height/2)},
+        {transform:offset(b.left+b.width/2,b.top+b.height/2),offset:.8},
+        {transform:offset(b.left+b.width/2,b.top+b.height/2)+' scale(.65)',opacity:0},
+      ],{duration:320,easing:'ease-in-out'});
+      motion.onfinish = motion.oncancel = () => copy.remove();
+    }
+    scan();
+  });
+}
+
+export function openCheckout(data, query) {
+  const {months,products,coverage,groups} = data;
+  const byId = new Map(products.map(p=>[p.id,p]));
+  const codes = Object.keys(coverage).filter(code=>coverage[code].status === 'published');
+  const area = code => ({YT:'Whitehorse',NT:'Yellowknife'})[code] || groups[code];
+  const saved = readTill(query.get('till'),codes,months,byId);
+  const items = saved?.basket || new Map();
+  const a = el('left'), b = el('right'), first = el('first'), second = el('second'), linked = el('linked');
+  const catalogue = el('catalogue'), sound = el('sound'), scanner = el('scanner');
+  for (const select of [a,b]) {
+    for (const code of codes) select.add(new Option(area(code),code));
+  }
+  a.value = saved?.a || (codes.includes('BC') ? 'BC' : codes[0]);
+  b.value = saved?.b || (codes.includes('NS') ? 'NS' : codes.at(-1));
+  for (const select of [first,second]) {
+    for (const month of [...months].reverse()) select.add(new Option(monthFormat.format(new Date(month+'-15T12:00Z')),month));
+  }
+  first.value = saved?.first || months.at(-1);
+  second.value = saved?.second || first.value;
+  linked.checked = saved?.linked ?? true;
+  for (const product of products) catalogue.add(new Option(product.name,product.id));
+  let audio, enabled = false, timer;
+  function toggleSound(on) {
+    enabled = on;
+    sound.textContent = on ? 'Sound on' : 'Sound off';
+    sound.setAttribute('aria-pressed',String(on));
+  }
+  function beep() {
+    if (!enabled || !audio) return;
+    const tone = audio.createOscillator(), volume = audio.createGain(), now = audio.currentTime;
+    tone.frequency.value = 1100;
+    volume.gain.setValueAtTime(.001,now);
+    volume.gain.exponentialRampToValueAtTime(.065,now+.006);
+    volume.gain.exponentialRampToValueAtTime(.001,now+.095);
+    tone.connect(volume).connect(audio.destination);
+    tone.start(now);
+    tone.stop(now+.1);
+  }
+  sound.hidden = !window.AudioContext;
+  sound.onclick = async () => {
+    if (enabled) return toggleSound(false);
+    try {
+      audio ||= new AudioContext();
+      await audio.resume();
+      toggleSound(true);
+      beep();
+    } catch {
+      toggleSound(false);
+      sound.textContent = 'Sound unavailable';
+      sound.disabled = true;
+    }
+  };
+  const keys = new Map();
+  function scan(ids) {
+    let added = 0;
+    for (const id of ids) {
+      const n = items.get(id) || 0;
+      if (n < 99) { items.set(id,n+1); added++; }
+    }
+    if (!added) return;
+    scanner.setAttribute('data-lit','');
+    clearTimeout(timer);
+    timer = setTimeout(()=>scanner.removeAttribute('data-lit'),460);
+    beep();
+    update(added===1 && ids.length===1 ? byId.get(ids[0]).name+' scanned.' : added+' items scanned.');
+  }
+  shelf.forEach(([name,title,unit],index)=>{
+    const product = products.find(p=>p.name===name);
+    if (!product) return;
+    const key = child(el('shelf'),'button',undefined,'package');
+    key.type = 'button';
+    key.setAttribute('aria-label','Scan '+name);
+    const icon = child(key,'span',undefined,'till-goods');
+    icon.dataset.art = index;
+    icon.setAttribute('aria-hidden','true');
+    child(key,'span',title);
+    child(key,'small',unit);
+    const badge = child(key,'b');
+    keys.set(product.id,{key,badge,title,unit});
+    makeDraggable(key,icon,()=>scan([product.id]));
+  });
+  el('six').hidden = !keys.size;
+  if (!keys.size) el('more').open = true;
+  el('six').onclick = () => scan([...keys.keys()]);
+  el('clear').onclick = () => {
+    items.clear();
+    update('Basket emptied.');
+    (keys.values().next().value?.key || catalogue).focus({preventScroll:true});
+  };
+  el('add').onclick = () => scan([catalogue.value]);
+  catalogue.onchange = () => { el('add').disabled = items.get(catalogue.value)===99; };
+  for (const input of [a,b,first,second,linked]) input.onchange = () => update('Prices updated.');
+
+  const previousYear = () => String(Number(first.value.slice(0,4))-1)+first.value.slice(4);
+  el('year').onclick = () => {
+    if (!months.includes(previousYear())) return;
+    linked.checked = false;
+    b.value = a.value;
+    second.value = previousYear();
+    update('Comparing the same place one year earlier.');
+  };
+
+  function update(message) {
+    el('year').disabled = !months.includes(previousYear());
+    second.disabled = linked.checked;
+    if (linked.checked) second.value = first.value;
+    const left = receipt(items,byId,a.value,months.indexOf(first.value));
+    const right = receipt(items,byId,b.value,months.indexOf(second.value));
+    const count = [...items.values()].reduce((total,n)=>total+n,0);
+    const where = [a,b].map((select,i)=>shortArea(select.value)+' '+[first,second][i].selectedOptions[0].text);
+    for (const [id,{key,badge}] of keys) {
+      const n = items.get(id) || 0;
+      badge.textContent = n ? '×'+n : '';
+      key.disabled = n===99;
+    }
+    el('six').disabled = [...keys.keys()].every(id=>items.get(id)===99);
+    el('clear').disabled = !count;
+    catalogue.onchange();
+    el('a').textContent = shortArea(a.value);
+    el('b').textContent = shortArea(b.value);
+    el('count').textContent = count+' ITEM'+(count===1?'':'S')+'   /   CAD';
+    el('display').textContent = count ? shortArea(a.value)+' '+money(left.total)+'  ·  '+shortArea(b.value)+' '+money(right.total) : 'Ready to scan';
+    const lines = el('lines');
+    lines.replaceChildren();
+    if (!count) child(lines,'li','Your items will print here.');
+    for (const [id,n] of items) {
+      const row = child(lines,'li',undefined,'till-slip');
+      const label = child(row,'div',undefined,'till-entry');
+      const remove = child(label,'button','−');
+      remove.type = 'button';
+      remove.setAttribute('aria-label','Remove one '+byId.get(id).name);
+      remove.onclick = () => {
+        const next = [...lines.children].indexOf(row);
+        if (n===1) items.delete(id); else items.set(id,n-1);
+        update('Removed one '+byId.get(id).name+'.');
+        (lines.children[Math.min(next,items.size-1)]?.querySelector('button') || keys.get(id)?.key || catalogue).focus({preventScroll:true});
+      };
+      const key = keys.get(id);
+      const name = child(label,'span',n+' × '+(key?.title || byId.get(id).name));
+      if (key) child(name,'small',key.unit);
+      for (const side of [left,right]) child(row,'span',money(side.lines.get(id)));
+    }
+    el('total-a').textContent = money(left.total);
+    el('total-b').textContent = money(right.total);
+    let delta = 'Scan one item or try the whole shelf.';
+    if (count) {
+      if (left.total===null || right.total===null) delta = 'A dash marks an unpublished price. Only complete baskets have totals.';
+      else {
+        const gap = right.total-left.total;
+        delta = gap ? where[gap>0?1:0]+' costs '+money(Math.abs(gap))+' more.' : 'Both totals match.';
+      }
+    }
+    el('delta').textContent = delta;
+    el('status').textContent = [message,el('display').textContent,delta].filter(Boolean).join(' ');
+    const state = JSON.stringify([a.value,b.value,first.value,second.value,linked.checked,[...items]]);
+    const share = new URL('./',location.href);
+    share.searchParams.set('till',state);
+    share.hash = 'play';
+    el('share').href = share.href;
+    const wideReceipt = el('receipt');
+    wideReceipt.hidden = first.value!==second.value || a.value===b.value;
+    wideReceipt.href = './receipt-time-machine/?'+new URLSearchParams({
+      left:a.value,right:b.value,month:first.value,
+      basket:[...items].map(([id,n])=>id+':'+n).join(','),
+    });
+    if (message && query.get('embed')!=='1') {
+      const current = new URL(location.href);
+      current.searchParams.set('till',state);
+      current.hash = 'play';
+      history.replaceState(null,'',current);
+    }
+  }
+  update();
+  el('body').hidden = false;
+  el('loading').hidden = true;
+  if (query.has('till') && !saved) {
+    el('loading').textContent = 'This checkout link contains an unavailable selection. The basket has been reset.';
+    el('loading').hidden = false;
+  }
+  // The chart above grows as its snapshot arrives. Keep a direct checkout link in view.
+  if (location.hash==='#play' && query.get('embed')!=='1') requestAnimationFrame(()=>document.getElementById('play').scrollIntoView());
+}

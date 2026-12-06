@@ -1,0 +1,88 @@
+.play-link { margin-left:auto; color:var(--signal); font-weight:bold }
+.till-embed body> :not(main),.till-embed main> :not(#play) {display:none!important}
+.till-embed body,.till-embed main {padding:0;background:#e6eddf}
+.till-embed #play {width:100%;margin:0;border:0;border-radius:0;padding:clamp(.5rem,2vw,1rem);box-shadow:none}
+.till-embed .till-head small {display:none}
+.till-embed .till-head h2 {font-size:1.35rem}
+#play {margin:1.6rem auto 2rem;background:#e6eddf;border:1px solid #a0b09e;border-radius:1rem;padding:clamp(.75rem,3vw,2rem);box-shadow:0 4px 0 #adbcac;color:#203834;scroll-margin-top:8px}
+.till p {margin:.4rem 0}
+.till-head,.till-actions,.till-links {display:flex;align-items:center;justify-content:space-between;gap:.6rem;flex-wrap:wrap}
+.till-head {margin-bottom:.7rem}
+.till-head small,.till-screen small,#till-scanner {font:700 .72rem/1.35 var(--mono);letter-spacing:.12em}
+.till-head h2 {margin:.2rem 0}
+.till-layout {display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:clamp(1rem,3vw,2.5rem);align-items:start}
+.till button,.till select {min-height:42px;border-radius:.4rem;border-color:#9ead99}
+.till button:focus-visible,.till select:focus-visible,.till input:focus-visible {outline:3px solid #6b4496;outline-offset:2px}
+.till-lane {min-width:0}
+.till-lane>p {margin-top:0;font-weight:650;line-height:1.3}
+#till-shelf {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.5rem;margin:.75rem 0}
+.till .package {position:relative;display:flex;flex-direction:column;align-items:center;gap:.08rem;padding:.28rem .1rem .38rem;background:#fffcf1;color:#2e2332;border:1px solid #a5ab95;box-shadow:0 3px 0 #91a28c;line-height:1.12;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
+.till .package:enabled:hover {background:#fff1bb}
+.till .package:active {cursor:grabbing;box-shadow:0 1px 0 #91a28c}
+.package small {font-size:.73rem;font-weight:500}
+.package b {position:absolute;right:3px;top:3px;background:#204942;color:#fff;padding:.17rem .33rem;border-radius:2rem;font:.73rem var(--mono)}
+.package b:empty {display:none}
+.till-goods {display:block;width:min(90%,96px);aspect-ratio:5/4;background:url('./packages.svg') no-repeat;background-size:600% 100%;pointer-events:none}
+.till-goods[data-art="1"] {background-position:20%}
+.till-goods[data-art="2"] {background-position:40%}
+.till-goods[data-art="3"] {background-position:60%}
+.till-goods[data-art="4"] {background-position:80%}
+.till-goods[data-art="5"] {background-position:100%}
+.till-flying {position:fixed;top:0;left:0;width:76px;height:61px;z-index:20;filter:drop-shadow(0 5px 4px #0005)}
+#till-scanner {display:flex;align-items:center;justify-content:center;gap:.8rem;color:#e5eee5;background:repeating-linear-gradient(90deg,#34443e 0 9px,#3e4c46 9px 11px);border:6px solid #9ba6a1;border-block-color:#b8bfba #76857d;border-radius:.55rem;padding:.42rem;box-shadow:0 2px 0 #34443e}
+.till-glass {position:relative;width:42%;height:44px;border:3px solid #152720;border-radius:.25rem;background:linear-gradient(115deg,#172533 15%,#426273 16% 27%,#172533 28% 35%,#314b56 36% 42%,#172533 43%);box-shadow:inset 0 0 6px #000}
+.till-glass::after {content:"";position:absolute;top:47%;left:2%;width:96%;height:3px;background:#ffb0a8;box-shadow:0 0 3px 2px red,0 0 8px 4px #ff2818}
+#till-scanner[data-lit] .till-glass::after {background:#dcffca;box-shadow:0 0 4px 2px lime,0 0 9px 4px #04af49}
+#till-scanner[data-over] {outline:3px dashed #146149;outline-offset:2px}
+.till-actions {margin:.8rem 0;justify-content:start}
+#till-six,#till-add {background:#244b42;color:white;border-color:#244b42}
+#till-six:enabled:hover,#till-add:enabled:hover {background:#12352e}
+.till summary {cursor:pointer;font-size:.93rem;font-weight:600;text-decoration:underline}
+.till details {margin:0;border:0;padding:0}
+.till details select {margin:.3rem 0}
+.till-machine {border-radius:.6rem;background:#35584e;padding:.55rem .6rem .8rem;min-width:0;box-shadow:0 4px 0 #1c352f}
+.till-screen {background:#132926;padding:.48rem .7rem;color:#c7ffab;border:2px inset #678076;border-radius:.25rem;font:700 1.12rem/1.3 var(--mono);overflow-wrap:anywhere}
+.till-screen small {display:block;letter-spacing:.09em}
+.till-screen strong {display:block}
+.till-paper {position:relative;background:#fffcf0;color:#2b2725;margin:.8rem .42rem .15rem;padding:.7rem .95rem .8rem;border-top:5px solid #152925;box-shadow:0 3px 8px #10201970}
+.till-paper::after {content:"";position:absolute;bottom:-6px;left:0;right:0;height:6px;background:linear-gradient(135deg,#fffcf0 50%,transparent 51%) 0 0/12px 12px,linear-gradient(225deg,#fffcf0 50%,transparent 51%) 0 0/12px 12px}
+.till-places {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.35rem .5rem}
+.till-places label,.till-link-months {font-size:.77rem;font-weight:650}
+.till-places select {display:block;padding:.18rem .15rem;min-height:36px;font-size:.87rem}
+.till-link-months {display:flex;align-items:center;gap:.45rem;min-height:36px;cursor:pointer}
+#till-linked {width:1.15rem;height:1.15rem;min-height:0;margin:0;accent-color:#235443}
+.till-slip {display:grid;grid-template-columns:minmax(0,1fr) minmax(3.8em,auto) minmax(3.8em,auto);gap:.35rem;align-items:center;font:.86rem/1.3 var(--mono);overflow-wrap:anywhere}
+.till-slip>:not(:first-child) {text-align:right}
+.till-headings,.till-totals {border-block:1px dashed #62645d;padding:.4rem 0;font-weight:bold}
+#till-lines {list-style:none;margin:.3rem 0;padding:0}
+#till-lines li {padding:.12rem 0}
+#till-lines small {display:block;line-height:1.3;font-family:var(--sans);font-size:.76rem}
+.till-entry {display:flex;align-items:center;gap:.35rem;min-width:0}
+.till-entry button {padding:.1rem .4rem;min-width:34px;min-height:36px;font-size:1.04rem}
+#till-delta {font-size:.88rem;font-weight:bold;line-height:1.35}
+.till-barcode {margin:.7rem auto 0;width:112px;height:21px;background:repeating-linear-gradient(90deg,#282621 0 2px,transparent 2px 3px,#282621 3px 4px,transparent 4px 7px,#282621 7px 11px,transparent 11px 13px,#282621 13px 14px,transparent 14px 16px)}
+.till .till-source,.till-links {margin-top:1rem;font-size:.85rem;line-height:1.45}
+.till-links {font-weight:650}
+.till-sr {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media(max-width:800px) {
+  .till-layout {gap:.72rem}
+  .till-paper {margin-inline:0;padding:.55rem}
+  .till-slip {font-size:.78rem}
+  #till-shelf {gap:.35rem}
+  .till-goods {width:min(85%,67px)}
+  .till .package {font-size:.77rem}
+  .till-machine {padding:.36rem .36rem .7rem}
+}
+@media(max-width:610px) {
+  .till-layout {grid-template-columns:minmax(0,1fr)}
+  .till-goods {width:57px}
+  .till-head h2 {font-size:1.35rem}
+  .till .till-head button {font-size:.75rem;padding-inline:.4rem}
+  #till-shelf {margin:.45rem 0 .65rem}
+  .till-glass {height:30px}
+  .till-actions {margin:.5rem 0}
+  .till-lane>p {font-size:.86rem}
+  .play-link {margin-left:0}
+}
+#till-year {background:transparent;min-height:34px;padding:.15rem 0 .4rem;border:0;text-decoration:underline;color:#215346;text-align:left;font-size:.82rem}
+#till-year:hover {color:#73331a}

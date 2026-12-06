@@ -1,3 +1,4 @@
+import { openCheckout } from './checkout.mjs';
 import { observationRange, sharedIndexes } from './coverage.mjs';
 import { basketTotal } from './basket.mjs';
 import { createChart, createTable, csvDownload, element, get, setOptions, subtractMonths } from './series.mjs';
@@ -201,7 +202,10 @@ function render() {
       unitLabel,
     ])),
   };
-  history.replaceState(null, '', '?' + new URLSearchParams({ product: product.id, areas: areas.join(','), unit, from: min, through: max, month: inspectedMonth }) + location.hash);
+  const query = new URLSearchParams({ product: product.id, areas: areas.join(','), unit, from: min, through: max, month: inspectedMonth });
+  const till = new URLSearchParams(location.search).get('till');
+  if (till) query.set('till',till);
+  history.replaceState(null, '', '?' + query + location.hash);
 }
 
 
@@ -304,6 +308,13 @@ async function load() {
     if (!data.months?.length || !data.products?.length || !data.groups || !data.coverage) throw new Error('Invalid snapshot');
     get('reference-month').textContent = data.months[0] + ' to ' + data.months.at(-1);
     const query = new URLSearchParams(location.search);
+    try {
+      openCheckout(data, query);
+    } catch {
+      get('till-loading').hidden = false;
+      get('till-loading').textContent = 'The checkout could not open. Reload to try again or use the monthly receipt.';
+    }
+    if (query.get('embed') === '1') return;
     setupAreas(query.get('areas')?.split(',').filter(code => code in data.groups));
     setupProducts(query.get('product') ?? data.products.find(row => row.name === 'Eggs, 1 dozen')?.id);
     const unit = query.get('unit');
@@ -323,6 +334,7 @@ async function load() {
     const initial = get('opening-observation');
     if (initial) initial.hidden = true;
   } catch (error) {
+    get('till-loading').textContent = 'The prices could not load. Reload this page to try again.';
     get('snapshot').textContent = 'Data unavailable';
     showStatus('Could not open the data snapshot. Retry, or use the official source links below.', true);
     get('retry').hidden = false;
