@@ -37,7 +37,7 @@
       <div class="price-intro">
         <div class="market-name"><img src="./basket.webp" width="80" height="79" alt="">Canadian Price Atlas</div>
         <h1 id="price-heading">Compare grocery price history across Canada</h1>
-        <p>Pick a product to compare monthly averages in Canadian dollars.</p>
+        <p>Compare monthly averages in Canadian dollars. <a href="#sale-prices">Sale prices count</a> when shoppers pay them.</p>
         <div id="product-pickers" hidden>
           <label>Find a product<input id="search" type="search" placeholder="Coffee, eggs, milk…"></label>
           <label>Product · gaps marked<select id="product" aria-describedby="product-stock"></select></label>
@@ -46,16 +46,17 @@
       </div>
       <div class="price-visual">
         <p id="status" role="status">Loading monthly averages…</p>
-        <button type="button" id="recover-history" hidden></button>
+        <div id="history-range" hidden>
+          <span id="history-span" class="support"></span>
+          <button type="button" id="back-history" title="Restore the earlier dates and keep the current product and areas" hidden></button>
+          <button type="button" id="full-history" hidden></button>
+          <button type="button" id="recover-history" hidden></button>
+        </div>
         <button type="button" id="retry" hidden>Retry loading</button>
         <!-- opening-history -->
         <article class="frame" id="plot" hidden>
           <div class="head"><h2 id="chart-title" tabindex="-1">Monthly averages</h2><a href="https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1810024501">Statistics Canada ↗</a></div>
           <p id="chart-description" class="support"></p>
-          <div id="history-range" title="First and last published prices across the selected areas. Individual areas can have shorter histories or gaps." hidden>
-            <span id="history-span" class="support"></span>
-            <button type="button" id="full-history"></button>
-          </div>
           <div id="single-month" hidden>
             <div class="month-step">
               <button type="button" id="previous-month" aria-label="Previous month">←</button>
@@ -138,6 +139,10 @@
   <!-- staple-links -->
   <section id="sources" class="section" aria-labelledby="sources-heading">
     <h2 id="sources-heading">Data &amp; methodology</h2>
+    <h3 id="sale-prices">Do sale prices count?</h3>
+    <p>Yes. Participating retailers report checkout transactions. When shoppers buy a product on promotion, the price they pay goes into the monthly average. Prices are weighted by how many units sell. A popular sale can move the average even if the regular shelf price stays the same.</p>
+    <p>For example, if the same package sells three times at $4 and once at $6, those four purchases average $4.50. The published table combines regular and discounted purchases. It cannot tell you which stores ran a sale or what you would pay today. This explanation applies to the Statistics Canada series. The Nunavut shelf survey has its own method.</p>
+    <p>Read Statistics Canada’s <a href="https://www150.statcan.gc.ca/n1/pub/62f0014m/62f0014m2022007-eng.htm">monthly average price calculation</a> and <a href="https://www150.statcan.gc.ca/n1/pub/62f0014m/62f0014m2024003-eng.htm">explanation of how checkout data capture promotions</a>.</p>
     <p>These are monthly averages from Statistics Canada’s selected-products table, based on retail transactions. Product descriptions specify package sizes or price units. The series are published in Canadian dollars and don’t represent quotes from a particular retailer.</p>
     <p>Per kg or per litre divides the average by the published pack size, where it specifies a weight or volume. An index of 100 represents the first shared observed month in the selected area and date filters. A dash means the source lacked an observation. Price changes use months with published observations in all selected areas.</p>
     <p id="northern-coverage">The northern series cover Whitehorse and Yellowknife, not whole territories. Not every product is available there, and earlier months remain missing. Nunavut has no series in this Statistics Canada table. Its separate <a href="./nunavut-food-price-survey/">March 2025 Nunavut Food Price Survey explorer</a> uses its own collection dates, product definitions and community coverage, so those prices are not spliced into these monthly comparisons. The chart’s optional price index is calculated from the selected product; it is not the Consumer Price Index.</p>
@@ -154,7 +159,7 @@
         <h2 id="till-title">Grocery checkout game</h2></div>
       <button type="button" id="till-sound" aria-pressed="false" hidden>Sound off</button>
     </div>
-    <p class="till-separate">This game uses a separate basket, shops and dates. Your comparison above stays unchanged.<br>
+    <p class="till-separate">The game uses monthly averages that <a href="#sale-prices">include sale purchases</a>. It has its own basket, places and dates. Your comparison above stays unchanged.<br>
       <a href="#explore">Back to the price chart</a> <a id="return-basket" href="#basket" hidden>Back to your comparison basket</a>
     </p>
     <p id="till-loading" role="status">Scan illustrated groceries and compare the same basket across places or years.</p>

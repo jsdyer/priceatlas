@@ -132,41 +132,55 @@ function dateLabel(first, last) {
 let previousView = null;
 let availableSpan = null;
 
-function updateHistory(product, areas, min, max, covered, badRange) {
-  availableSpan = historySpan(product, areas, data.months);
-  const key = [product?.id, ...areas].join(',');
-  const full = availableSpan && min === availableSpan.first && max === availableSpan.last;
-  if (!full || previousView?.key !== key) previousView = null;
-  get('history-range').hidden = !availableSpan;
-  get('recover-history').hidden = !availableSpan || covered || badRange || min === max;
-  if (!availableSpan) return;
-  const {first, last} = availableSpan;
-  const dates = dateLabel(first, last);
-  const action = first === last ? 'See the only published month' : 'Show full history';
-  get('recover-history').textContent = action + ' · ' + dates;
-  const button = get('full-history');
-  button.hidden = full && !previousView;
-  button.textContent = previousView ? 'Back to ' + dateLabel(previousView.first, previousView.last) : action + ' · ' + dates;
-  get('history-span').textContent = full ? 'All available dates · ' + dates : '';
-  button.onclick = () => {
-    if (previousView) {
-      fields.from.value = previousView.first;
-      fields.through.value = previousView.last;
-      inspectedMonth = previousView.month;
-      previousView = null;
-    } else {
-      previousView = {key, first:min, last:max, month:inspectedMonth};
-      fields.from.value = first;
-      fields.through.value = last;
-    }
-    render();
-    get('chart-title').focus();
-  };
+// Remember the dates independently of the places. Changing areas can change
+// the available span, but should never discard the visitor's bookmarked dates.
+function rememberDates() {
+  const first=fields.from.value, last=fields.through.value;
+  if (!previousView && data.months.includes(first) && data.months.includes(last) && first<=last) {
+    previousView={first,last,month:inspectedMonth};
+  }
 }
 
-get('recover-history').addEventListener('click', () => {
-  if (availableSpan) setView(availableSpan.first, availableSpan.last, true);
-});
+function updateHistory(product, areas, min, max, covered, badRange) {
+  availableSpan = historySpan(product, areas, data.months);
+  const back=get('back-history');
+  back.hidden=!previousView || (previousView.first===min && previousView.last===max);
+  if (!back.hidden) back.textContent='Back to '+dateLabel(previousView.first,previousView.last);
+  get('history-range').hidden = !availableSpan && back.hidden;
+  const recover=get('recover-history'), fullButton=get('full-history');
+  recover.hidden=fullButton.hidden=true;
+  get('history-span').textContent='';
+  if (!availableSpan) return;
+  const {first,last}=availableSpan;
+  const full=min===first && max===last;
+  const dates=dateLabel(first,last);
+  const action=first===last ? 'See the only published month' : 'Show full history';
+  const button=!covered && min!==max && !badRange ? recover : fullButton;
+  button.hidden=full || (!back.hidden && previousView.first===first && previousView.last===last);
+  button.textContent=action+' · '+dates;
+  get('history-span').textContent=full ? 'All available dates · '+dates : '';
+}
+
+function openFullHistory() {
+  if (!availableSpan) return;
+  rememberDates();
+  fields.from.value=availableSpan.first;
+  fields.through.value=availableSpan.last;
+  render();
+  if (!get('plot').hidden) get('chart-title').focus();
+}
+get('full-history').onclick=openFullHistory;
+get('recover-history').onclick=openFullHistory;
+get('back-history').onclick=()=>{
+  if (!previousView) return;
+  fields.from.value=previousView.first;
+  fields.through.value=previousView.last;
+  inspectedMonth=previousView.month;
+  previousView=null;
+  render();
+  if (!get('plot').hidden) get('chart-title').focus();
+  else get('comparison').focus();
+};
 
 function render() {
   const product = data.products.find(row => row.id === fields.product.value);
@@ -282,6 +296,11 @@ function render() {
     ])),
   };
   const query = new URLSearchParams({ product: product.id, areas: areas.join(','), unit, from: min, through: max, month: inspectedMonth });
+  if (previousView) {
+    query.set('backFrom',previousView.first);
+    query.set('backThrough',previousView.last);
+    if (previousView.month) query.set('backMonth',previousView.month);
+  }
   const game = new URLSearchParams(location.search);
   for (const key of ['till', 'shelf']) if (game.has(key)) query.set(key, game.get(key));
   history.replaceState(null, '', '?' + query + location.hash);
@@ -385,7 +404,10 @@ get('show-history').addEventListener('click', () => {
   const first = data.months[Math.max(0, data.months.indexOf(last) - 11)];
   setView(first, last, true);
 });
-get('compare-month').addEventListener('click', () => setView(inspectedMonth, inspectedMonth, true));
+get('compare-month').addEventListener('click', () => {
+  rememberDates();
+  setView(inspectedMonth, inspectedMonth, true);
+});
 
 fields.search.addEventListener('input', () => { setupProducts(fields.product.value); render(); });
 get('comparison').addEventListener('change', event => {
@@ -424,6 +446,9 @@ async function load() {
       fields[key].min = data.months[0];
       fields[key].max = data.months.at(-1);
     }
+    const first=query.get('backFrom'), last=query.get('backThrough'), month=query.get('backMonth');
+    previousView=data.months.includes(first) && data.months.includes(last) && first<=last
+      ? {first,last,month:data.months.includes(month) && month>=first && month<=last ? month : last} : null;
     range(36);
     for (const key of ['from', 'through']) {
       const month = query.get(key);
@@ -434,7 +459,7 @@ async function load() {
     render();
     const initial = get('opening-observation');
     if (initial) initial.hidden = true;
-    if (location.hash === '#plot') get('plot').scrollIntoView();
+    if (location.hash === '#plot') get(get('history-range').hidden ? 'plot' : 'history-range').scrollIntoView();
   } catch (error) {
     get('till-loading').textContent = 'The prices could not load. Reload this page to try again.';
     get('snapshot').textContent = 'Data unavailable';
