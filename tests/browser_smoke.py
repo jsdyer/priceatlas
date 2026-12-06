@@ -137,6 +137,52 @@ def check_receipt(page, reader, base, snapshot, screenshots):
     expect(page.locator('#rt-total-left')).to_have_text('$0.00')
 
 
+def check_history_and_game(page, home, snapshot):
+    pizza = next(p for p in snapshot['products'] if p['name'] == 'Frozen pizza, 390 grams')
+    url = home + '?product=' + pizza['id'] + '&areas=CA,BC&from=2023-11&through=2026-10&month=2025-02'
+    page.goto(url)
+    expect(page.locator('#chart-title')).to_have_text(pizza['name'])
+    assert page.evaluate("['filters','basket','sources'].every(id => document.getElementById(id).compareDocumentPosition(document.getElementById('play')) & Node.DOCUMENT_POSITION_FOLLOWING)")
+    expect(page.locator('#full-history')).to_contain_text('2017')
+    page.locator('#full-history').click()
+    expect(page.locator('#from')).to_have_value('2017-01')
+    end = next(m for m, ca, bc in reversed(list(zip(snapshot['months'], pizza['regions']['CA'], pizza['regions']['BC'])))
+               if ca is not None or bc is not None)
+    expect(page.locator('#through')).to_have_value(end)
+    assert parse_qs(urlsplit(page.url).query)['from'] == ['2017-01']
+    expect(page.locator('#inspect')).to_have_attribute('aria-valuetext', '2025-02')
+    page.locator('#inspect').press('Home')
+    expect(page.locator('#selection')).to_contain_text('2017-01')
+    page.locator('#full-history').click()
+    expect(page.locator('#from')).to_have_value('2023-11')
+    expect(page.locator('#through')).to_have_value('2026-10')
+    expect(page.locator('#inspect')).to_have_attribute('aria-valuetext', '2025-02')
+    page.locator('#basket-add').click()
+    expect(page.locator('#basket-items')).to_contain_text(pizza['name'])
+    before = page.locator('#basket-totals').inner_text()
+    page.locator('.play-link').click()
+    page.locator('#till-classic').click()
+    page.locator('#till-shelf button').first.click()
+    page.locator('#till-clear').click()
+    page.locator('#return-basket').click()
+    expect(page.locator('#basket-items')).to_contain_text(pizza['name'])
+    assert page.locator('#basket-totals').inner_text() == before
+    page.locator('#full-history').click()
+    assert parse_qs(urlsplit(page.url).query)['shelf'] == ['classic']
+    assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+    page.reload()
+    expect(page.locator('#from')).to_have_value('2017-01')
+    expect(page.locator('#till-classic')).to_have_attribute('aria-pressed', 'true')
+    expect(page.locator('#return-basket')).to_be_hidden()
+    # A Whitehorse-only selection can have much shorter coverage than Canada.
+    dates = [m for m, price in zip(snapshot['months'], pizza['regions']['YT']) if price is not None]
+    if dates and dates[0] > '2017-02':
+        page.goto(home + '?product=' + pizza['id'] + '&areas=YT&from=2017-01&through=2017-02')
+        page.locator('#recover-history').click()
+        expect(page.locator('#from')).to_have_value(dates[0])
+        expect(page.locator('#through')).to_have_value(dates[-1])
+
+
 def check_checkout(page, base, snapshot, screenshots):
     page.set_viewport_size({'width': 1280, 'height': 950})
     page.goto(base + '#play')
@@ -272,6 +318,7 @@ def main():
                 for width in (320,1200):
                     page.set_viewport_size({"width":width,"height":900})
                     check_month(page,home)
+                    check_history_and_game(page, home, snapshot)
                 page.set_viewport_size({"width":1280,"height":1000})
                 quick = page.request.get(home + 'quick.json').json()
                 assert quick['month'] == snapshot['months'][-1]

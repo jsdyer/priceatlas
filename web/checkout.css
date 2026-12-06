@@ -103,3 +103,7 @@
 .till-tabs [aria-pressed="true"] {background:#244b42;color:#fff;border-color:#244b42}
 .till #till-stock,.till #till-range {font-size:.86rem;line-height:1.4;font-weight:450}
 .till-scope {display:block;margin-top:.35rem;font-size:.76rem;line-height:1.3}
+
+.till-separate {margin:.6rem 0 1rem;max-width:75ch}
+.till-separate a {display:inline-block;margin-right:.75rem;font-weight:650}
+.till-embed .till-separate {display:none}

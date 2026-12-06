@@ -268,3 +268,15 @@ main:has(.price-stage) { padding-block: 0; }
 #show-history { background:var(--accent); color:white; border-color:var(--accent); min-height:2.75rem; }
 #show-history:enabled:hover { background:var(--coal); }
 #plot { scroll-margin-top:.75rem; }
+
+#history-range {display:flex;align-items:center;flex-wrap:wrap;gap:.25rem .65rem;margin:.25rem 0}
+#history-range button {color:var(--accent);border-color:currentColor;line-height:1.25;min-height:2.25rem}
+#history-range button:hover {color:var(--ink)}
+#chart-description {margin-bottom:.25rem}
+#recover-history {margin-bottom:.6rem}
+#history-span:empty {display:none}
+@media(max-width:720px) {
+  header.dark nav {padding-block:.65rem;gap:.4rem}
+  .price-intro p {margin:.4rem 0}
+  #product-pickers {margin-top:.6rem}
+}

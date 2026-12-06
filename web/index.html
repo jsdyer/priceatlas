@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#382039">
-  <meta name="description" content="Scan groceries at a virtual checkout. Compare monthly Statistics Canada prices across all ten provinces, Whitehorse and Yellowknife, or see what the same basket cost last year.">
+  <meta name="description" content="Compare monthly Statistics Canada prices across all ten provinces, Whitehorse and Yellowknife, or see what the same basket cost last year.">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
   <title>Canadian Grocery Price History by Province · CoolCode</title>
   <link rel="icon" href="./basket.png">
@@ -19,16 +19,16 @@
   <link rel="canonical" href="https://coolcode.ca/priceatlas/">
   <meta property="og:url" content="https://coolcode.ca/priceatlas/">
   <meta property="og:title" content="Canadian Grocery Price History by Province · CoolCode">
-  <meta property="og:description" content="Scan groceries at a virtual checkout. Compare monthly Statistics Canada prices across all ten provinces, Whitehorse and Yellowknife, or see what the same basket cost last year.">
+  <meta property="og:description" content="Compare monthly Statistics Canada prices across all ten provinces, Whitehorse and Yellowknife, or see what the same basket cost last year.">
   <meta property="og:type" content="website">
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Canadian Grocery Price History by Province", "alternateName": ["Canadian Price Atlas", "Canadian Grocery Price Comparison"], "image": "https://coolcode.ca/priceatlas/basket.webp", "inLanguage": "en-CA", "description": "Scan groceries at a virtual checkout. Compare monthly Statistics Canada prices across all ten provinces, Whitehorse and Yellowknife, or see what the same basket cost last year.", "url": "https://coolcode.ca/priceatlas/", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Any", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "CAD"}}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Canadian Grocery Price History by Province", "alternateName": ["Canadian Price Atlas", "Canadian Grocery Price Comparison"], "image": "https://coolcode.ca/priceatlas/basket.webp", "inLanguage": "en-CA", "description": "Compare monthly Statistics Canada prices across all ten provinces, Whitehorse and Yellowknife, or see what the same basket cost last year.", "url": "https://coolcode.ca/priceatlas/", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Any", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "CAD"}}</script>
 </head>
 <body>
 <header class="dark">
   <nav class="wrap" aria-label="Main">
     <a href="https://coolcode.ca/" class="brand"><b aria-hidden="true">&gt;_</b>CoolCode.ca</a>
-    <a class="play-link" href="#play">▥ Play grocery checkout ↓</a>
-    <a href="#sources">Data &amp; methodology</a>
+    <a class="play-link" href="#play">Checkout game ↓</a>
+    <a href="#sources">Sources</a>
   </nav>
 </header>
 <main>
@@ -37,7 +37,7 @@
       <div class="price-intro">
         <div class="market-name"><img src="./basket.webp" width="80" height="79" alt="">Canadian Price Atlas</div>
         <h1 id="price-heading">Compare grocery price history across Canada</h1>
-        <p>Pick a package and compare monthly averages in Canadian dollars. Compare places in one month or follow prices over time.</p>
+        <p>Pick a product to compare monthly averages in Canadian dollars.</p>
         <div id="product-pickers" hidden>
           <label>Find a product<input id="search" type="search" placeholder="Coffee, eggs, milk…"></label>
           <label>Product · gaps marked<select id="product" aria-describedby="product-stock"></select></label>
@@ -46,11 +46,16 @@
       </div>
       <div class="price-visual">
         <p id="status" role="status">Loading monthly averages…</p>
+        <button type="button" id="recover-history" hidden></button>
         <button type="button" id="retry" hidden>Retry loading</button>
         <!-- opening-history -->
         <article class="frame" id="plot" hidden>
           <div class="head"><h2 id="chart-title" tabindex="-1">Monthly averages</h2><a href="https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1810024501">Statistics Canada ↗</a></div>
           <p id="chart-description" class="support"></p>
+          <div id="history-range" title="First and last published prices across the selected areas. Individual areas can have shorter histories or gaps." hidden>
+            <span id="history-span" class="support"></span>
+            <button type="button" id="full-history"></button>
+          </div>
           <div id="single-month" hidden>
             <div class="month-step">
               <button type="button" id="previous-month" aria-label="Previous month">←</button>
@@ -73,15 +78,85 @@
           </div>
         </article>
       </div>
-      <nav class="price-views" aria-label="Price Atlas views"><small id="product-stock"></small><a href="#filters">All area and date filters</a><a href="./receipt-time-machine/">Receipt time machine</a><a href="./nunavut-food-price-survey/">Compare Nunavut communities</a><a href="./nutrition-north/">Northern grocery subsidies</a></nav>
+      <nav class="price-views" aria-label="Price Atlas views"><small id="product-stock"></small><a href="#filters">Areas, dates and comparison basket</a><a href="./receipt-time-machine/">Receipt time machine</a><a href="./nunavut-food-price-survey/">Compare Nunavut communities</a><a href="./nutrition-north/">Northern grocery subsidies</a></nav>
     </div>
   </section>
+  <div class="wrap price-details">
+  <noscript>Enable JavaScript to change the comparison, or browse the published price guides and Statistics Canada source below.</noscript>
+  <section id="filters" aria-labelledby="filters-heading">
+    <div class="head"><h2 id="filters-heading">Compare areas and dates</h2><button type="button" id="export" disabled>Download CSV ↓</button></div>
+    <div id="controls" hidden>
+      <div class="controls">
+        <label>Units<select id="unit"><option value="package">Published package</option><option value="standard">Per kg or L</option><option value="index">Indexed to 100</option></select></label>
+        <label>From<input id="from" type="month" inputmode="numeric" placeholder="YYYY-MM"></label>
+        <label>Through<input id="through" type="month" inputmode="numeric" placeholder="YYYY-MM"></label>
+        <button type="button" id="basket-add">Add to basket</button>
+      </div>
+      <div class="toolbar">
+        <fieldset class="areas-fieldset"><legend>Canada, provinces &amp; northern cities</legend>
+          <div class="area-actions"><button type="button" id="areas-all">All published areas</button><button type="button" id="areas-clear">Clear areas</button></div>
+          <div id="areas"></div>
+        </fieldset>
+        <div class="quick" aria-label="Quick date ranges">
+          <button type="button" data-months="12">1 year</button>
+          <button type="button" data-months="36">3 years</button>
+          <button type="button" data-months="60">5 years</button>
+          <button type="button" data-months="0">All table dates</button>
+          <a href="#explore">Return to price chart ↑</a>
+        </div>
+      </div>
+      <p class="coverage-note">Northern coverage: Yukon uses <strong>Whitehorse only</strong>; Northwest Territories uses <strong>Yellowknife only</strong>. Their available dates and product counts are shown below; coverage is smaller there. Nunavut is not in this monthly table; <a href="./nunavut-food-price-survey/">compare 25 communities in the March 2025 survey</a>.</p>
+      <details class="coverage-details"><summary>Published dates and products by area</summary>
+        <div class="table-scroll"><table><thead><tr><th scope="col">Area</th><th scope="col">Published dates</th><th scope="col">Products</th><th scope="col">Coverage</th></tr></thead><tbody id="area-coverage"></tbody></table></div>
+      </details>
+      <details class="coverage-details"><summary>Coverage for the selected product</summary><ul id="product-coverage"></ul></details>
+    </div>
+    <div id="price-breakdown" hidden>
+      <dl class="changes" id="changes" aria-label="Price change within the selected dates"></dl>
+      <details><summary>View monthly prices in a table</summary>
+        <div class="table-scroll">
+          <table aria-label="Prices for the selected product and dates"><thead><tr id="table-head"></tr></thead><tbody id="table-body"></tbody></table>
+        </div>
+        <div class="page-controls"><button id="newer" type="button">Newer</button><span id="page"></span><button id="older" type="button">Older</button></div>
+      </details>
+    </div>
+    <aside class="overview">
+      <h2 id="overview-product">Latest published observation</h2>
+      <dl id="overview-values"></dl>
+      <p id="snapshot">Loading the Statistics Canada snapshot…</p>
+    </aside>
+    <p class="guide-links"><a id="price-guide" hidden></a> <!-- grocery-guides --></p>
+  </section>
+  <section class="section" id="basket" aria-labelledby="basket-heading" hidden>
+    <div class="head"><h2 id="basket-heading">Your comparison basket</h2><button type="button" id="basket-export" disabled>Download basket CSV ↓</button></div>
+    <p><a href="#explore">Choose another product</a> to add to this basket. Compare published package prices for the selected areas and exact From and Through months. Quantities count published packages.</p>
+    <div id="basket-items"></div>
+    <p id="basket-status" role="status"></p>
+    <div class="table-scroll"><table aria-label="Basket totals"><thead><tr><th scope="col">Area</th><th scope="col">From</th><th scope="col">Through</th><th scope="col">Change</th></tr></thead><tbody id="basket-totals"></tbody></table></div>
+    <p class="support">A total appears only when every item has a published price in that area and month. Missing prices are listed above. These illustrative totals use monthly averages, not a store quote.</p>
+  </section>
+  <!-- staple-links -->
+  <section id="sources" class="section" aria-labelledby="sources-heading">
+    <h2 id="sources-heading">Data &amp; methodology</h2>
+    <p>These are monthly averages from Statistics Canada’s selected-products table, based on retail transactions. Product descriptions specify package sizes or price units. The series are published in Canadian dollars and don’t represent quotes from a particular retailer.</p>
+    <p>Per kg or per litre divides the average by the published pack size, where it specifies a weight or volume. An index of 100 represents the first shared observed month in the selected area and date filters. A dash means the source lacked an observation. Price changes use months with published observations in all selected areas.</p>
+    <p id="northern-coverage">The northern series cover Whitehorse and Yellowknife, not whole territories. Not every product is available there, and earlier months remain missing. Nunavut has no series in this Statistics Canada table. Its separate <a href="./nunavut-food-price-survey/">March 2025 Nunavut Food Price Survey explorer</a> uses its own collection dates, product definitions and community coverage, so those prices are not spliced into these monthly comparisons. The chart’s optional price index is calculated from the selected product; it is not the Consumer Price Index.</p>
+    <ul class="source-list">
+      <li><a href="https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1810024501">Table 18-10-0245-01, Monthly average retail prices for selected products</a></li>
+      <li><a href="https://www.statcan.gc.ca/en/terms-conditions/open-licence">Statistics Canada Open Licence</a></li>
+    </ul>
+    <p class="support">Adapted from Statistics Canada, Table 18-10-0245-01, <span id="reference-month">monthly observations</span>. This does not constitute an endorsement by Statistics Canada of this product.</p>
+  </section>
+  </div>
   <section id="play" class="wrap till" aria-labelledby="till-title">
     <div class="till-head">
-      <div><small>PRICE ATLAS &nbsp; / &nbsp; LANE 01</small>
-        <h2 id="till-title">Grocery checkout</h2></div>
+      <div><small>PLAY &nbsp; / &nbsp; LANE 01</small>
+        <h2 id="till-title">Grocery checkout game</h2></div>
       <button type="button" id="till-sound" aria-pressed="false" hidden>Sound off</button>
     </div>
+    <p class="till-separate">This game uses a separate basket, shops and dates. Your comparison above stays unchanged.<br>
+      <a href="#explore">Back to the price chart</a> <a id="return-basket" href="#basket" hidden>Back to your comparison basket</a>
+    </p>
     <p id="till-loading" role="status">Scan illustrated groceries and compare the same basket across places or years.</p>
     <noscript>Enable JavaScript to scan groceries, or <a href="./receipt-time-machine/">read a sample receipt</a>.</noscript>
     <div id="till-body" hidden>
@@ -95,7 +170,7 @@
           <p id="till-stock"></p>
           <div id="till-shelf" role="group" aria-label="Groceries to scan"></div>
           <div id="till-scanner" aria-hidden="true"><div class="till-glass"></div><span>SCAN HERE</span></div>
-          <div class="till-actions"><button type="button" id="till-six">Scan the shelf</button><button type="button" id="till-matched" hidden></button><button type="button" id="till-clear">Empty basket</button></div>
+          <div class="till-actions"><button type="button" id="till-six">Scan the shelf</button><button type="button" id="till-matched" hidden></button><button type="button" id="till-clear">Empty game basket</button></div>
           <p id="till-coverage"></p>
           <details id="till-more"><summary>Browse all products</summary>
             <p id="till-range"></p>
@@ -130,73 +205,6 @@
       <div class="till-links"><a id="till-share" href="#play">Link to this checkout</a><a id="till-receipt" href="./receipt-time-machine/">Open the monthly receipt →</a></div>
     </div>
   </section>
-  <div class="wrap price-details">
-  <noscript>Enable JavaScript to change the comparison, or browse the published price guides and Statistics Canada source below.</noscript>
-  <section id="filters" aria-labelledby="filters-heading">
-    <div class="head"><h2 id="filters-heading">Compare areas and dates</h2><button type="button" id="export" disabled>Download CSV ↓</button></div>
-    <div id="controls" hidden>
-      <div class="controls">
-        <label>Units<select id="unit"><option value="package">Published package</option><option value="standard">Per kg or L</option><option value="index">Indexed to 100</option></select></label>
-        <label>From<input id="from" type="month" inputmode="numeric" placeholder="YYYY-MM"></label>
-        <label>Through<input id="through" type="month" inputmode="numeric" placeholder="YYYY-MM"></label>
-        <button type="button" id="basket-add">Add to basket</button>
-      </div>
-      <div class="toolbar">
-        <fieldset class="areas-fieldset"><legend>Canada, provinces &amp; northern cities</legend>
-          <div class="area-actions"><button type="button" id="areas-all">All published areas</button><button type="button" id="areas-clear">Clear areas</button></div>
-          <div id="areas"></div>
-        </fieldset>
-        <div class="quick" aria-label="Quick date ranges">
-          <button type="button" data-months="12">1 year</button>
-          <button type="button" data-months="36">3 years</button>
-          <button type="button" data-months="60">5 years</button>
-          <button type="button" data-months="0">All dates</button>
-          <a href="#explore">Return to price chart ↑</a>
-        </div>
-      </div>
-      <p class="coverage-note">Northern coverage: Yukon uses <strong>Whitehorse only</strong>; Northwest Territories uses <strong>Yellowknife only</strong>. Their available dates and product counts are shown below; coverage is smaller there. Nunavut is not in this monthly table; <a href="./nunavut-food-price-survey/">compare 25 communities in the March 2025 survey</a>.</p>
-      <details class="coverage-details"><summary>Published dates and products by area</summary>
-        <div class="table-scroll"><table><thead><tr><th scope="col">Area</th><th scope="col">Published dates</th><th scope="col">Products</th><th scope="col">Coverage</th></tr></thead><tbody id="area-coverage"></tbody></table></div>
-      </details>
-      <details class="coverage-details"><summary>Coverage for the selected product</summary><ul id="product-coverage"></ul></details>
-    </div>
-    <div id="price-breakdown" hidden>
-      <dl class="changes" id="changes" aria-label="Price change within the selected dates"></dl>
-      <details><summary>View monthly prices in a table</summary>
-        <div class="table-scroll">
-          <table aria-label="Prices for the selected product and dates"><thead><tr id="table-head"></tr></thead><tbody id="table-body"></tbody></table>
-        </div>
-        <div class="page-controls"><button id="newer" type="button">Newer</button><span id="page"></span><button id="older" type="button">Older</button></div>
-      </details>
-    </div>
-    <aside class="overview">
-      <h2 id="overview-product">Latest published observation</h2>
-      <dl id="overview-values"></dl>
-      <p id="snapshot">Loading the Statistics Canada snapshot…</p>
-    </aside>
-    <p class="guide-links"><a id="price-guide" hidden></a> <!-- grocery-guides --></p>
-  </section>
-  <section class="section" id="basket" aria-labelledby="basket-heading" hidden>
-    <div class="head"><h2 id="basket-heading">Your comparison basket</h2><button type="button" id="basket-export" disabled>Download basket CSV ↓</button></div>
-    <p>Choose products above and add them to your basket. Compare published package prices for the selected areas and exact From and Through months. Quantities count published packages.</p>
-    <div id="basket-items"></div>
-    <p id="basket-status" role="status"></p>
-    <div class="table-scroll"><table aria-label="Basket totals"><thead><tr><th scope="col">Area</th><th scope="col">From</th><th scope="col">Through</th><th scope="col">Change</th></tr></thead><tbody id="basket-totals"></tbody></table></div>
-    <p class="support">A total appears only when every item has a published price in that area and month. Missing prices are listed above. These illustrative totals use monthly averages, not a store quote.</p>
-  </section>
-  <!-- staple-links -->
-  <section id="sources" class="section" aria-labelledby="sources-heading">
-    <h2 id="sources-heading">Data &amp; methodology</h2>
-    <p>These are monthly averages from Statistics Canada’s selected-products table, based on retail transactions. Product descriptions specify package sizes or price units. The series are published in Canadian dollars and don’t represent quotes from a particular retailer.</p>
-    <p>Per kg or per litre divides the average by the published pack size, where it specifies a weight or volume. An index of 100 represents the first shared observed month in the selected area and date filters. A dash means the source lacked an observation. Price changes use months with published observations in all selected areas.</p>
-    <p id="northern-coverage">The northern series cover Whitehorse and Yellowknife, not whole territories. Not every product is available there, and earlier months remain missing. Nunavut has no series in this Statistics Canada table. Its separate <a href="./nunavut-food-price-survey/">March 2025 Nunavut Food Price Survey explorer</a> uses its own collection dates, product definitions and community coverage, so those prices are not spliced into these monthly comparisons. The chart’s optional price index is calculated from the selected product; it is not the Consumer Price Index.</p>
-    <ul class="source-list">
-      <li><a href="https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1810024501">Table 18-10-0245-01, Monthly average retail prices for selected products</a></li>
-      <li><a href="https://www.statcan.gc.ca/en/terms-conditions/open-licence">Statistics Canada Open Licence</a></li>
-    </ul>
-    <p class="support">Adapted from Statistics Canada, Table 18-10-0245-01, <span id="reference-month">monthly observations</span>. This does not constitute an endorsement by Statistics Canada of this product.</p>
-  </section>
-  </div>
 </main>
 <footer class="dark"><div class="wrap"><span>Canadian Price Atlas</span><a href="https://github.com/jsdyer/priceatlas">Source on GitHub ↗</a> <a href="https://coolcode.ca/report/?tool=priceatlas" referrerpolicy="no-referrer">Report an issue</a></div></footer>
 </body>

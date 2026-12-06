@@ -16,6 +16,12 @@ The chart and exports run against a static JSON snapshot. Price averages describ
 
 The weekly build also produces permanent [grocery price guides](https://coolcode.ca/priceatlas/records/) for selected staples and areas with published values. Where both months have a value, a guide also compares its latest published price with the same month one year earlier. The mix of products can change. Each guide identifies its package, reference month and source vector, converts the published amount to a practical shopping quantity, and links to the preselected chart. National pages compare one month across places. The latest available observation is explicitly dated when a local series lags. Egg guides link to a [worked carton comparison](https://coolcode.ca/field-notes/comparing-egg-carton-prices/) that shows the break-even price for an 18-pack and the checkout cost for the quantity you need.
 
+## Expand a price history
+
+The opening chart shows 36 months. **Show full history** beside the chart gives the first and last published month for the selected product across the selected places. At least one place must have a price at each endpoint. Each line keeps its own gaps. The button can restore the previous dates and inspected month. Changing the range also updates the comparison basket endpoints, price table, CSV and link. Use **All table dates** in the filters to include months with no price for that selection.
+
+The optional [checkout game](https://coolcode.ca/priceatlas/#play) follows the comparison basket, guides and sources. Its scans, dates and receipt are independent of the comparison basket. A link in the game takes you back to your basket when it contains items.
+
 ## Compare one month
 
 [Compare October 2026 potato prices in ten provinces](https://coolcode.ca/priceatlas/?product=v1353834300&areas=BC,AB,SK,MB,ON,QC,NB,NS,PE,NL&unit=package&from=2026-10&through=2026-10#plot). Equal From and Through dates open horizontal bars starting at zero. The comparison uses displayed cents, including for ties and the percentage above the lowest price. Areas with no price stay visible at the end and never count as zero. The comparison covers the selected areas only. Canada is a national average when included.

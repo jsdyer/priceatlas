@@ -1,6 +1,6 @@
 import { showMonth } from './month-view.mjs';
 import { openCheckout } from './checkout.mjs';
-import { observationRange, sharedIndexes } from './coverage.mjs';
+import { historySpan, observationRange, sharedIndexes } from './coverage.mjs';
 import { basketTotal } from './basket.mjs';
 import { createChart, createTable, csvDownload, element, get, setOptions, subtractMonths } from './series.mjs';
 
@@ -123,6 +123,51 @@ function updateRangeButtons() {
   });
 }
 
+const shortMonth = new Intl.DateTimeFormat('en-CA', {month:'short', year:'numeric', timeZone:'UTC'});
+function dateLabel(first, last) {
+  const label = month => shortMonth.format(new Date(month + '-01T00:00:00Z'));
+  return first === last ? label(first) : label(first) + ' – ' + label(last);
+}
+
+let previousView = null;
+let availableSpan = null;
+
+function updateHistory(product, areas, min, max, covered, badRange) {
+  availableSpan = historySpan(product, areas, data.months);
+  const key = [product?.id, ...areas].join(',');
+  const full = availableSpan && min === availableSpan.first && max === availableSpan.last;
+  if (!full || previousView?.key !== key) previousView = null;
+  get('history-range').hidden = !availableSpan;
+  get('recover-history').hidden = !availableSpan || covered || badRange || min === max;
+  if (!availableSpan) return;
+  const {first, last} = availableSpan;
+  const dates = dateLabel(first, last);
+  const action = first === last ? 'See the only published month' : 'Show full history';
+  get('recover-history').textContent = action + ' · ' + dates;
+  const button = get('full-history');
+  button.hidden = full && !previousView;
+  button.textContent = previousView ? 'Back to ' + dateLabel(previousView.first, previousView.last) : action + ' · ' + dates;
+  get('history-span').textContent = full ? 'All available dates · ' + dates : '';
+  button.onclick = () => {
+    if (previousView) {
+      fields.from.value = previousView.first;
+      fields.through.value = previousView.last;
+      inspectedMonth = previousView.month;
+      previousView = null;
+    } else {
+      previousView = {key, first:min, last:max, month:inspectedMonth};
+      fields.from.value = first;
+      fields.through.value = last;
+    }
+    render();
+    get('chart-title').focus();
+  };
+}
+
+get('recover-history').addEventListener('click', () => {
+  if (availableSpan) setView(availableSpan.first, availableSpan.last, true);
+});
+
 function render() {
   const product = data.products.find(row => row.id === fields.product.value);
   const areas = areaBoxes.filter(box => box.checked).map(box => box.value);
@@ -149,6 +194,7 @@ function render() {
     (indexes.length === 1 ? 'this month.' : 'for all '+indexes.length+' selected months.')+
     ' The menu flags partial or missing coverage.' : 'Choose areas and dates to see coverage.';
   const covered = product && indexes.some(index => areas.some(code => Number.isFinite(product.regions[code][index])));
+  updateHistory(product, areas, min, max, covered, badRange);
   updateRangeButtons();
   renderBasket();
   if (product) renderOverview(product, areas);
@@ -236,8 +282,8 @@ function render() {
     ])),
   };
   const query = new URLSearchParams({ product: product.id, areas: areas.join(','), unit, from: min, through: max, month: inspectedMonth });
-  const till = new URLSearchParams(location.search).get('till');
-  if (till) query.set('till',till);
+  const game = new URLSearchParams(location.search);
+  for (const key of ['till', 'shelf']) if (game.has(key)) query.set(key, game.get(key));
   history.replaceState(null, '', '?' + query + location.hash);
 }
 
@@ -247,6 +293,7 @@ function renderBasket() {
   get('basket-add').textContent = basket.has(fields.product.value) ? 'View in basket' : 'Add to basket';
   const section = get('basket');
   section.hidden = basket.size === 0;
+  get('return-basket').hidden = section.hidden;
   if (!basket.size) return;
   const products = data.products.filter(product => basket.has(product.id));
   get('basket-items').replaceChildren(...products.map(product => {
