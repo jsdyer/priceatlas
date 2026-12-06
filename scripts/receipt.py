@@ -16,7 +16,7 @@ QUICK_KEYS = (
 
 
 def amount(value):
-    return "—" if value is None else f"${value:,.2f}"
+    return "No price" if value is None else f"${value:,.2f}"
 
 
 def write_receipt(stage, snapshot):
@@ -52,7 +52,7 @@ def write_receipt(stage, snapshot):
         drivers = [f'{label} costs {amount(largest)} more in {"NS" if value > 0 else "BC"}' for label, value in gaps if largest and abs(value) == largest]
         driver = ("Largest line difference · " + " · ".join(drivers) + ".") if drivers else "All selected lines have the same price in both areas."
     replacements = {"MONTH":month, "MONTH_LABEL":date.fromisoformat(month + "-01").strftime("%b %Y"),
-                    "LEFT":amount(totals[0]), "RIGHT":amount(totals[1]), "LINES":"".join(rows), "KEYS":"".join(controls),
+                    "LEFT":"Incomplete" if totals[0] is None else amount(totals[0]), "RIGHT":"Incomplete" if totals[1] is None else amount(totals[1]), "LINES":"".join(rows), "KEYS":"".join(controls),
                     "DELTA":escape(difference), "DRIVER":escape(driver)}
     html = page.read_text()
     for key, value in replacements.items():

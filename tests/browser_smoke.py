@@ -27,7 +27,7 @@ def check_receipt(page, reader, base, snapshot, screenshots):
     def check_total(view, selector, area, index, purchases):
         values = [(product['regions'][area][index], quantity) for product, quantity in purchases]
         if any(price is None for price, _ in values):
-            expected = '—'
+            expected = 'Incomplete'
         else:
             total = sum(Decimal(str(price)) * quantity for price, quantity in values)
             expected = f'${total:,.2f}'
@@ -127,7 +127,7 @@ def check_checkout(page, base, snapshot, screenshots):
     eggs = next(p for p in snapshot['products'] if p['name'] == 'Eggs, 1 dozen')
     def check_eggs(side, code, index, quantity):
         price = eggs['regions'][code][index]
-        expected = '—' if price is None else f'${Decimal(str(price)) * quantity:,.2f}'
+        expected = 'Incomplete' if price is None else f'${Decimal(str(price)) * quantity:,.2f}'
         expect(page.locator('#till-total-' + side)).to_have_text(expected)
     check_eggs('a','BC',-1,2)
     check_eggs('b','NS',-1,2)
@@ -140,13 +140,39 @@ def check_checkout(page, base, snapshot, screenshots):
     page.locator('#till-second').select_option(snapshot['months'][0])
     check_eggs('a','BC',-1,1)
     check_eggs('b','YT',0,1)
-    expect(page.locator('#till-delta')).to_contain_text('unpublished')
+    expect(page.locator('#till-delta')).to_contain_text('A full total needs every price')
     page.locator('#till-linked').check()
     page.locator('#till-right').select_option('NS')
     page.locator('#till-clear').click()
     page.locator('#till-six').click()
     expect(page.locator('#till-lines li')).to_have_count(6)
     page.locator('#play').screenshot(path=str(screenshots / 'checkout.png'))
+    # Use the published rows themselves so new northern coverage can arrive
+    # without hard-coding today's list of unavailable products.
+    page.locator('#till-right').select_option('YT')
+    month = page.locator('#till-first').input_value()
+    index = snapshot['months'].index(month)
+    names = [button.get_attribute('aria-label')[5:] for button in shelf.all()]
+    goods = [p for p in snapshot['products'] if p['name'] in names]
+    both = [p for p in goods if all(p['regions'][code][index] is not None for code in ('BC','YT'))]
+    bananas = next(p for p in goods if p['name']=='Bananas, per kilogram')
+    if not any(x is not None for x in bananas['regions']['YT']):
+        expect(page.get_by_role('button',name='Scan Bananas, per kilogram')).to_contain_text('No Whitehorse price')
+        expect(page.locator('#till-lines')).to_contain_text('anywhere in this table edition')
+        expect(page.locator('#till-total-b')).to_have_text('Incomplete')
+        expect(page.locator('#till-lines')).to_contain_text('No price')
+    if 0 < len(both) < len(goods):
+        summary = page.locator('#till-matched-summary')
+        expect(summary).to_contain_text(f'{len(both)} of {len(goods)}')
+        for code in ('BC','YT'):
+            subtotal = sum(Decimal(str(p['regions'][code][index])) for p in both)
+            expect(summary).to_contain_text(f'${subtotal:,.2f}')
+        page.locator('#till-clear').click()
+        page.locator('#till-matched').click()
+        expect(page.locator('#till-lines li')).to_have_count(len(both))
+        expect(summary).to_be_hidden()
+        page.locator('#till-clear').click()
+        page.locator('#till-six').click()
     page.locator('#till-receipt').click()
     expect(page.locator('#rt-items tr')).to_have_count(6)
     page.set_viewport_size({'width':320,'height':820})

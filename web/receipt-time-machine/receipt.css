@@ -103,3 +103,5 @@ body{margin:0;background:#101b22;color:#f4f4ee;font:1rem/1.48 system-ui,sans-ser
 #receipt .rt-lines tbody th{overflow-wrap:anywhere}
 #receipt .rt-paper .rt-slip-meta,#receipt .rt-paper .rt-lines tfoot tr{color:#252620}
 @media(max-width:380px){#receipt .rt-machine{padding:.65rem}#receipt .rt-paper{width:96%;padding-inline:.65rem}#receipt .rt-key{grid-template-columns:minmax(0,1fr) 2.75rem}#receipt .rt-areas{gap:.35rem}}
+#receipt .rt-lines :is(td,th){overflow-wrap:anywhere}
+@media(max-width:380px){#receipt .rt-lines tfoot td{font-size:.72rem}}

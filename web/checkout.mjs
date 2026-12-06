@@ -1,3 +1,5 @@
+import {receipt, sharedSubtotal, priceGap} from './basket.mjs';
+
 // Match the exact package name. Never turn a different pack into a shelf substitute.
 const shelf = [
   ['Eggs, 1 dozen', 'Eggs', '1 dozen'],
@@ -9,7 +11,7 @@ const shelf = [
 ];
 const currency = new Intl.NumberFormat('en-CA',{style:'currency', currency:'CAD',currencyDisplay:'narrowSymbol'});
 const monthFormat = new Intl.DateTimeFormat('en-CA',{year:'numeric',month:'short',timeZone:'UTC'});
-const money = cents => cents === null ? '—' : currency.format(cents / 100);
+const money = cents => cents === null ? 'No price' : currency.format(cents / 100);
 const shortArea = code => ({YT:'WH',NT:'YK'})[code] || code;
 const el = id => document.getElementById('till-' + id);
 function child(parent, tag, text, cls) {
@@ -18,18 +20,6 @@ function child(parent, tag, text, cls) {
   if (cls) node.className = cls;
   parent.append(node);
   return node;
-}
-
-export function receipt(items, byId, code, monthIndex) {
-  const lines = new Map();
-  let total = 0;
-  for (const [id, count] of items) {
-    const price = byId.get(id).regions[code]?.[monthIndex];
-    const cents = Number.isFinite(price) ? Math.round(price * 100) * count : null;
-    lines.set(id,cents);
-    total = total === null || cents === null ? null : total + cents;
-  }
-  return {lines,total};
 }
 
 export function readTill(raw, codes, months, products) {
@@ -157,6 +147,18 @@ export function openCheckout(data, query) {
     }
   };
   const keys = new Map();
+  const hasBoth = id => [a,b].every((select,i)=>
+    Number.isFinite(byId.get(id).regions[select.value]?.[months.indexOf([first,second][i].value)]));
+  const gaps = id => [a,b].map((select,i)=>priceGap(byId.get(id),select.value,
+    months.indexOf([first,second][i].value),months,area(select.value)));
+  const missingLabel = id => {
+    const names = gaps(id).map((gap,i)=>gap ? area([a,b][i].value) : null).filter(Boolean);
+    if (!names.length) return '';
+    if (names.length===2) return 'No price in either shop';
+    if (a.value===b.value) return 'No price in '+(gaps(id)[0] ? first : second).selectedOptions[0].text;
+    return 'No '+names[0]+' price';
+  };
+  const matchedShelf = () => [...keys.keys()].filter(hasBoth);
   function scan(ids) {
     let added = 0;
     for (const id of ids) {
@@ -182,19 +184,26 @@ export function openCheckout(data, query) {
     child(key,'span',title);
     child(key,'small',unit);
     const badge = child(key,'b');
-    keys.set(product.id,{key,badge,title,unit});
+    const warning = child(key,'small','','till-warning');
+    warning.id = 'till-warning-'+index;
+    key.setAttribute('aria-describedby',warning.id);
+    keys.set(product.id,{key,badge,title,unit,warning});
     makeDraggable(key,icon,()=>scan([product.id]));
   });
   el('six').hidden = !keys.size;
   if (!keys.size) el('more').open = true;
   el('six').onclick = () => scan([...keys.keys()]);
+  el('matched').onclick = () => scan(matchedShelf());
   el('clear').onclick = () => {
     items.clear();
     update('Basket emptied.');
     (keys.values().next().value?.key || catalogue).focus({preventScroll:true});
   };
   el('add').onclick = () => scan([catalogue.value]);
-  catalogue.onchange = () => { el('add').disabled = items.get(catalogue.value)===99; };
+  catalogue.onchange = () => {
+    el('add').disabled = items.get(catalogue.value)===99;
+    el('product-gap').textContent = [...new Set(gaps(catalogue.value))].join(' ').trim();
+  };
   for (const input of [a,b,first,second,linked]) input.onchange = () => update('Prices updated.');
 
   const previousYear = () => String(Number(first.value.slice(0,4))-1)+first.value.slice(4);
@@ -206,6 +215,7 @@ export function openCheckout(data, query) {
     update('Comparing the same place one year earlier.');
   };
 
+  let lastPair;
   function update(message) {
     el('year').disabled = !months.includes(previousYear());
     second.disabled = linked.checked;
@@ -214,18 +224,42 @@ export function openCheckout(data, query) {
     const right = receipt(items,byId,b.value,months.indexOf(second.value));
     const count = [...items.values()].reduce((total,n)=>total+n,0);
     const where = [a,b].map((select,i)=>shortArea(select.value)+' '+[first,second][i].selectedOptions[0].text);
-    for (const [id,{key,badge}] of keys) {
+    for (const [id,{key,badge,warning}] of keys) {
       const n = items.get(id) || 0;
       badge.textContent = n ? '×'+n : '';
       key.disabled = n===99;
+      warning.textContent = missingLabel(id);
+      key.title = [...new Set(gaps(id))].join(' ').trim();
     }
+    const matched = matchedShelf();
+    el('matched').hidden = !matched.length || matched.length===keys.size;
+    el('matched').disabled = matched.every(id=>items.get(id)===99);
+    el('matched').textContent = 'Scan '+matched.length+' priced in both';
     el('six').disabled = [...keys.keys()].every(id=>items.get(id)===99);
     el('clear').disabled = !count;
+    const pair = [a.value,first.value,b.value,second.value].join('|');
+    if (pair!==lastPair) {
+      const available = new Set(products.filter(p=>hasBoth(p.id)).map(p=>p.id));
+      for (const option of catalogue.options) {
+        option.textContent = byId.get(option.value).name+(available.has(option.value) ? '' : ' · '+missingLabel(option.value));
+      }
+      el('coverage').textContent = available.size+' of '+products.length+' products have prices in both selections.';
+      lastPair = pair;
+    }
     catalogue.onchange();
     el('a').textContent = shortArea(a.value);
     el('b').textContent = shortArea(b.value);
     el('count').textContent = count+' ITEM'+(count===1?'':'S')+'   /   CAD';
-    el('display').textContent = count ? shortArea(a.value)+' '+money(left.total)+'  ·  '+shortArea(b.value)+' '+money(right.total) : 'Ready to scan';
+    const incomplete = left.total===null || right.total===null;
+    const full = value => value===null ? 'Incomplete' : money(value);
+    const shared = sharedSubtotal(left,right);
+    const matchedText = !shared ? 'No scanned products have both prices.' :
+      'Subtotal for '+shared.count+' of '+items.size+' products priced in both · '+where[0]+' '+money(shared.a)+' / '+where[1]+' '+money(shared.b)+'. '+
+      (shared.a===shared.b ? 'These subtotals match.' : money(Math.abs(shared.a-shared.b))+' more in '+where[shared.b>shared.a?1:0]+'.');
+    el('display').textContent = count ? shortArea(a.value)+' '+full(left.total)+'  ·  '+shortArea(b.value)+' '+full(right.total) : 'Ready to scan';
+    el('feedback').textContent = message || '';
+    el('matched-summary').hidden = !incomplete;
+    el('matched-summary').textContent = incomplete ? matchedText : '';
     const lines = el('lines');
     lines.replaceChildren();
     if (!count) child(lines,'li','Your items will print here.');
@@ -244,20 +278,25 @@ export function openCheckout(data, query) {
       const key = keys.get(id);
       const name = child(label,'span',n+' × '+(key?.title || byId.get(id).name));
       if (key) child(name,'small',key.unit);
-      for (const side of [left,right]) child(row,'span',money(side.lines.get(id)));
+      for (const side of [left,right]) {
+        const value = side.lines.get(id);
+        child(row,'span',money(value),value===null?'till-no-price':'');
+      }
+      const reasons = [...new Set(gaps(id).filter(Boolean))];
+      if (reasons.length) child(row,'small',reasons.join(' '),'till-reason');
     }
-    el('total-a').textContent = money(left.total);
-    el('total-b').textContent = money(right.total);
+    el('total-a').textContent = full(left.total);
+    el('total-b').textContent = full(right.total);
     let delta = 'Scan one item or try the whole shelf.';
     if (count) {
-      if (left.total===null || right.total===null) delta = 'A dash marks an unpublished price. Only complete baskets have totals.';
+      if (incomplete) delta = 'The scan worked. A full total needs every price. Remove the unpriced items or change the place or month.';
       else {
         const gap = right.total-left.total;
         delta = gap ? where[gap>0?1:0]+' costs '+money(Math.abs(gap))+' more.' : 'Both totals match.';
       }
     }
     el('delta').textContent = delta;
-    el('status').textContent = [message,el('display').textContent,delta].filter(Boolean).join(' ');
+    el('status').textContent = [message,el('display').textContent,el('matched-summary').textContent,delta].filter(Boolean).join(' ');
     const state = JSON.stringify([a.value,b.value,first.value,second.value,linked.checked,[...items]]);
     const share = new URL('./',location.href);
     share.searchParams.set('till',state);

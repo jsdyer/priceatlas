@@ -86,3 +86,14 @@
 }
 #till-year {background:transparent;min-height:34px;padding:.15rem 0 .4rem;border:0;text-decoration:underline;color:#215346;text-align:left;font-size:.82rem}
 #till-year:hover {color:#73331a}
+.till .till-warning:empty,#till-feedback:empty,#till-product-gap:empty {display:none}
+.till .till-warning {background:#ffdfaa;color:#643207;padding:.2rem .28rem;border-radius:.2rem;line-height:1.22;font-weight:700}
+.till-slip>:not(:first-child){max-width:7em}
+.till-slip .till-no-price,.till-slip .till-reason,#till-product-gap {color:#87390e}
+.till-slip .till-no-price {font:700 .78rem var(--sans)}
+.till-slip .till-reason {grid-column:1/-1;max-width:none;text-align:left;background:#ffeed0;padding:.35rem .45rem}
+#till-feedback,#till-matched-summary {display:block;font:500 .86rem/1.45 var(--sans);color:white;margin:.28rem 0 0}
+#till-matched-summary {border-top:1px solid #668477;padding-top:.4rem;color:#ffda8e}
+#till-coverage,#till-product-gap {font-size:.86rem}
+.till-totals strong {font-family:var(--sans)}
+@media(max-width:800px){.till-totals strong{font-size:.77rem}}

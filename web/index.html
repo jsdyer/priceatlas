@@ -77,14 +77,16 @@
           <p>Tap a grocery or drag it over the red beam.</p>
           <div id="till-shelf" role="group" aria-label="Groceries to scan"></div>
           <div id="till-scanner" aria-hidden="true"><div class="till-glass"></div><span>SCAN HERE</span></div>
-          <div class="till-actions"><button type="button" id="till-six">Scan the shelf</button><button type="button" id="till-clear">Empty basket</button></div>
+          <div class="till-actions"><button type="button" id="till-six">Scan the shelf</button><button type="button" id="till-matched" hidden></button><button type="button" id="till-clear">Empty basket</button></div>
+          <p id="till-coverage"></p>
           <details id="till-more"><summary>Scan another product</summary>
             <label>All published products<select id="till-catalogue"></select></label>
+            <p id="till-product-gap"></p>
             <button type="button" id="till-add">Scan selected product</button>
           </details>
         </div>
         <div class="till-machine">
-          <div class="till-screen"><small id="till-count"></small><strong id="till-display"></strong></div>
+          <div class="till-screen"><small id="till-count"></small><strong id="till-display"></strong><span id="till-feedback"></span><p id="till-matched-summary" hidden></p></div>
           <div class="till-paper">
             <div class="till-places">
               <label>Shop A<select id="till-left"></select></label>
@@ -96,14 +98,14 @@
             <button type="button" id="till-year">Compare A with a year earlier</button>
             <div class="till-slip till-headings"><span>Items · CAD</span><span id="till-a"></span><span id="till-b"></span></div>
             <ul id="till-lines" aria-label="Scanned items"></ul>
-            <div class="till-slip till-totals"><strong>Total</strong><strong id="till-total-a"></strong><strong id="till-total-b"></strong></div>
+            <div class="till-slip till-totals"><strong>Full total</strong><strong id="till-total-a"></strong><strong id="till-total-b"></strong></div>
             <p id="till-delta"></p>
             <div class="till-barcode" aria-hidden="true"></div>
           </div>
         </div>
       </div>
       <p id="till-status" class="till-sr" role="status" aria-live="polite" aria-atomic="true"></p>
-      <p class="till-source"><a href="https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1810024501">Statistics Canada monthly averages</a> in Canadian dollars. Actual store prices vary. A dash means a price is missing, so that basket has no total. Whitehorse and Yellowknife cover those cities only.</p>
+      <p class="till-source"><a href="https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1810024501">Statistics Canada monthly averages</a> in Canadian dollars. Actual store prices vary. When a price is missing, the comparison uses only products priced in both selections. Whitehorse and Yellowknife cover those cities only.</p>
       <div class="till-links"><a id="till-share" href="#play">Link to this checkout</a><a id="till-receipt" href="./receipt-time-machine/">Open the monthly receipt →</a></div>
     </div>
   </section>

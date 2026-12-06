@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readTill, receipt } from '../web/checkout.mjs';
+import { readTill } from '../web/checkout.mjs';
+import { receipt, sharedSubtotal, priceGap } from '../web/basket.mjs';
 
 const products = new Map([
   ['bread',{regions:{BC:[2.10,3.22],NS:[null,2.35]}}],
@@ -27,4 +28,21 @@ test('restore exact month pairs and quantities only when the whole shared receip
     ...[[['bread',0]],[['milk',1.5]],[['milk',100]],[['gone',1]],[['milk',1],['milk',2]]].map(rows=>state.with(5,rows))]) {
     assert.equal(read(bad),null);
   }
+});
+
+test('matched subtotals exclude missing products on both sides and count quantities',()=>{
+  const cart=new Map([['bread',3],['milk',2]]);
+  const bc=receipt(cart,products,'BC',0), ns=receipt(cart,products,'NS',0);
+  assert.deepEqual(sharedSubtotal(bc,ns),{count:1,a:840,b:966});
+  assert.equal(sharedSubtotal(bc,receipt(cart,products,'YT',0)),null);
+});
+test('separate an absent package, a date outside coverage and a gap between prices',()=>{
+  const months=['2025-01','2025-02','2025-03','2025-04','2025-05'];
+  const row={regions:{YT:[null,1,null,3,null]}};
+  const reason=i=>priceGap(row,'YT',i,months,'Whitehorse');
+  assert.match(priceGap(row,'NT',1,months,'Yellowknife'),/anywhere in this table edition/);
+  assert.match(reason(0),/start in Feb 2025/);
+  assert.equal(reason(1),'');
+  assert.match(reason(2),/Other months/);
+  assert.match(reason(4),/latest price.*Apr 2025/);
 });

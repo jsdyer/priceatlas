@@ -1,4 +1,4 @@
-import { basketTotal } from '../basket.mjs';
+import { receipt, sharedSubtotal, priceGap } from '../basket.mjs';
 
 const panel = document.getElementById('receipt');
 const el = id => panel.querySelector('#rt-' + id);
@@ -126,7 +126,8 @@ function initialize(data) {
       for (const option of select.options) option.disabled = option.value === other.value;
     }
     const selected = [...basket.keys()].map(id => byId.get(id));
-    const totals = areas.map(area => basketTotal(selected, basket, area, index));
+    const totals = areas.map(area => receipt(basket, byId, area, index));
+    const reasons = [];
     const gaps = [];
     lines.replaceChildren();
     for (const product of selected) {
@@ -135,11 +136,11 @@ function initialize(data) {
       const tr = child(lines,'tr');
       const name = child(tr,'th',label); name.scope='row';
       child(name,'small',count + ' × ' + unit);
-      const amounts = areas.map(area => {
-        const price = product.regions[area]?.[index];
-        return Number.isFinite(price) ? Math.round(price * 100) * count : null;
-      });
-      for (const value of amounts) child(tr,'td',value === null ? '—' : dollars(value));
+      const amounts = totals.map(side => side.lines.get(product.id));
+      for (const [i,value] of amounts.entries()) {
+        child(tr,'td',value === null ? 'No price' : dollars(value));
+        if (value===null) reasons.push(label+' · '+priceGap(product,areas[i],index,months,areaName(areas[i])));
+      }
       if (amounts.every(value => value !== null)) gaps.push({label,gap:amounts[1]-amounts[0]});
     }
     if (!selected.length) child(child(lines,'tr'),'td','Your basket is empty.').colSpan = 3;
@@ -148,7 +149,7 @@ function initialize(data) {
       const abbr = el('area-' + side);
       abbr.title = areaName(code); abbr.textContent = shortArea(code);
       const total = totals[i].total;
-      el('total-' + side).textContent = !selected.length ? dollars(0) : total === null ? '—' : money.format(total);
+      el('total-' + side).textContent = total === null ? 'Incomplete' : dollars(total);
     }
     el('slip-date').dateTime = month;
     el('slip-date').textContent = shortMonth(month);
@@ -161,11 +162,15 @@ function initialize(data) {
     if (!selected.length) {
       el('delta').textContent = 'Add a staple to begin';
       el('driver').textContent = 'Both areas use the same shopping list.';
-    } else if (totals.some(result => result.missing.length)) {
-      el('delta').textContent='Comparison unavailable';
-      el('driver').textContent=totals.flatMap((result,i)=> result.missing.map(item => item + ' (' + shortArea(areas[i]) + ')')).join(' · ') + ' — price unpublished for this month.';
+    } else if (reasons.length) {
+      const same = sharedSubtotal(...totals);
+      el('delta').textContent='Full comparison incomplete';
+      el('driver').textContent=(same
+        ? 'Subtotal for '+same.count+' of '+selected.length+' products priced in both · '+
+          shortArea(areas[0])+' '+dollars(same.a)+' / '+shortArea(areas[1])+' '+dollars(same.b)+'. '
+        : 'No selected product has both prices. ')+reasons.join(' ');
     } else {
-      const gap = Math.round(totals[1].total * 100) - Math.round(totals[0].total * 100);
+      const gap = totals[1].total - totals[0].total;
       el('delta').textContent = gap ? dollars(Math.abs(gap)) + ' more in ' + areaName(gap > 0 ? right.value : left.value) : 'Same total in both areas';
       const largest = Math.max(...gaps.map(row => Math.abs(row.gap)));
       const drivers = gaps.filter(row => Math.abs(row.gap) === largest);
