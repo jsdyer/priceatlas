@@ -1,7 +1,7 @@
 {
   "id": "priceatlas",
   "title": "Canadian Grocery Price Comparison",
-  "description": "Ring up an itemized grocery receipt across Canadian areas and months, or compare the March 2025 Nunavut community food basket.",
+  "description": "Ring up an itemized grocery receipt across Canadian areas and months, compare Nunavut shelf prices and model Nutrition North subsidies by shipment.",
   "category": "money",
   "tags": [
     "statcan",
@@ -15,7 +15,9 @@
     "prices",
     "Canadian Price Atlas",
     "grocery basket",
-    "receipt time machine"
+    "receipt time machine",
+    "Nutrition North",
+    "food subsidies"
   ],
   "icon": "shopping-basket",
   "url": "/priceatlas/",
@@ -24,7 +26,7 @@
   "access": "browser",
   "data_info": {
     "mode": "snapshot",
-    "detail": "Statistics Canada monthly retail prices for Canada, ten provinces, Whitehorse and Yellowknife. A separate March 2025 Government of Nunavut survey covers 25 communities.",
+    "detail": "Statistics Canada monthly retail prices for Canada, ten provinces, Whitehorse and Yellowknife. A separate March 2025 Government of Nunavut survey covers 25 communities. Federal subsidy rates have a separate review date.",
     "cadence": "Weekly"
   },
   "result_directory": {
@@ -32,7 +34,8 @@
     "title": "Grocery prices by product and province",
     "additional_paths": [
       "nunavut-food-price-survey/",
-      "receipt-time-machine/"
+      "receipt-time-machine/",
+      "nutrition-north/"
     ]
   }
 }

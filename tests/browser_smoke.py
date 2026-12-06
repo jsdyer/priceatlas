@@ -19,6 +19,30 @@ class QuietHandler(SimpleHTTPRequestHandler):
         pass
 
 
+def check_north(page,base):
+    page.goto(base+'nunavut-food-price-survey/arctic-bay/')
+    page.get_by_role('link',name='How much does Nutrition North pay per kilogram here?').click()
+    page.wait_for_selector('#freight')
+    assert '$835.00 more' in page.inner_text('#result')
+    page.click('[data-kind="2"]')
+    assert '$850.00' in page.inner_text('.cargo strong >> nth=0')
+    page.fill('#kg','0')
+    assert page.is_hidden('#share')
+    page.fill('#kg','2.5')
+    page.click('[data-kind="3"]')
+    page.goto(page.locator('#share').get_attribute('href'))
+    page.reload()
+    page.wait_for_selector('#freight')
+    assert '$6.63' in page.inner_text('.cargo strong >> nth=0')
+    missing=page.locator('#A option').evaluate_all("opts=>opts.find(o=>o.dataset.cents.endsWith(',')).value")
+    page.select_option('#A',missing)
+    assert 'No listed rate' in page.inner_text('#result')
+    assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
+    page.select_option('#A','kinngait')
+    page.locator('.cargo a').first.click()
+    assert 'kinngait/' in page.url
+
+
 def check_receipt(page, reader, base, snapshot, screenshots):
     products = {item['name']: item for item in snapshot['products']}
     starting_names = ('Eggs, 1 dozen', 'Milk, 4 litres', 'White bread, 675 grams', 'Butter, 454 grams')
@@ -381,6 +405,7 @@ def main():
                 assert reader.evaluate("document.documentElement.scrollWidth <= innerWidth")
                 check_checkout(page, base, snapshot, screenshots)
                 check_receipt(page, reader, base, snapshot, screenshots)
+                check_north(page,base)
                 assert not errors, errors
                 plain.close()
                 browser.close()

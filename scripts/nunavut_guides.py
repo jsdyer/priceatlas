@@ -109,7 +109,8 @@ def write_nunavut(stage):
                     f'<label>Second place<select id="survey-b">{options(places,b)}</select></label>'
                     '<div class="survey-actions"><button type="button" id="survey-swap">Swap places</button>'
                     '<a id="survey-link" href="#compare">Link to this comparison</a></div></div>')
-        body = (f'<p>Nunavummit Kiglisiniartiit · March 2025 survey</p><h1>{escape(title)}</h1><p>{escape(desc)}</p>{context}<p>Some prices were estimated. {browse} · <a href="#survey-source">Source and CSV</a></p>'
+        subsidy = "/priceatlas/nutrition-north/" + ("?a="+slug(community) if community else "")
+        body = (f'<p>Nunavummit Kiglisiniartiit · March 2025 survey</p><h1>{escape(title)}</h1><p>{escape(desc)}</p>{context}<p>Some prices were estimated. {browse} · <a href="#survey-source">Source and CSV</a></p><p><a href="{subsidy}">How much does Nutrition North pay per kilogram here?</a> Compare air and seasonal shipping subsidies separately from these survey prices.</p>'
                 '<section id="compare"><h2>Compare two survey areas</h2>'+controls+summary+
                 '<div id="gaps" hidden><h3>Largest price differences by package</h3><p id="gap-note"></p><ol></ol></div>'
                 '<h3>All surveyed items</h3>'

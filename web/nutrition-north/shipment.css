@@ -1,0 +1,27 @@
+[hidden]{display:none!important}
+.stamp{color:#21566b;font-weight:bold}
+#freight{padding:clamp(.8rem,3vw,1.6rem);background:#e9f3f6;border:1px solid #a3bec6;border-radius:1rem;color:#113544}
+#freight h2{margin-top:0}
+.dest{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
+#freight label{min-width:0;font-weight:bold}
+#freight select,#freight input{display:block;width:100%;min-width:0;max-width:100%;padding:.6rem;font:inherit;background:white;color:#153346;border:1px solid #637e86;border-radius:.4rem}
+.loads,.picks{display:flex;flex-wrap:wrap;gap:.45rem;align-items:end}
+.loads{margin-top:1rem}
+.picks button{min-height:44px;background:white;color:#10394b;border:1px solid #28617a;border-radius:.45rem;padding:.62rem .82rem;font:inherit;cursor:pointer}
+.picks button[aria-pressed=true]{background:#124d64;color:white}
+.picks button[aria-pressed=true]::before{content:'✓ '}
+.cargo{background:#fff;padding:1rem;border-radius:.7rem;border-top:5px solid #177071;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.cargo h3{margin:0 0 .5rem}
+.cargo strong{font-size:clamp(1.35rem,3.5vw,2.5rem);color:#124d64}
+.bar{display:block;background:#edf1f4;height:.68rem;border-radius:.2rem;overflow:hidden;margin:.2rem 0 .9rem}
+.bar i{display:block;background:#7394a2;height:100%}
+.chosen,.difference,summary{font-weight:bold}
+.chosen i{background:#b34c12}
+#share{display:inline-block;margin-top:1rem}
+.scroll{overflow:auto;max-height:65vh}
+.scroll table{width:100%;font-variant-numeric:tabular-nums}
+.scroll th,.scroll td{padding:.5rem;text-align:right}
+.scroll th:first-child{text-align:left}
+.scroll thead th{position:sticky;top:0;background:#143f52;color:white}
+summary{cursor:pointer;padding:1rem;background:#e9f3f6}
+@media(max-width:650px){.dest{grid-template-columns:minmax(0,1fr)}}

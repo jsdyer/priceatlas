@@ -2,6 +2,7 @@
 from html import escape
 
 from grocery_guides import write_guides
+from north import publish as write_north
 from nunavut_guides import write_nunavut
 from receipt import write_receipt
 import argparse
@@ -196,7 +197,7 @@ def version_assets(stage):
     # Version imports and config fetches together, so an updated app never imports
     # a still-fresh cached module from the previous release.
     references = re.compile(r"([\"'])((?:\.\./|\./)[^\"'?]+)\1")
-    for path in [stage / "index.html", *stage.glob("*.mjs"), *stage.glob("receipt-time-machine/*.mjs"), stage / "receipt-time-machine/index.html"]:
+    for path in [*stage.glob("nutrition-north/*.html"), stage / "index.html", *stage.glob("*.mjs"), *stage.glob("receipt-time-machine/*.mjs"), stage / "receipt-time-machine/index.html"]:
         path.write_text(references.sub(lambda match: local_reference(match, path.parent), path.read_text(encoding="utf-8")), encoding="utf-8")
     return version
 
@@ -286,7 +287,7 @@ def main():
         staging = Path(temporary) / "dist"
         shutil.copytree(ROOT / "web", staging)
         survey_urls = write_nunavut(staging)
-        snapshot["price_guides"] = write_guides(staging, snapshot, [*survey_urls, write_receipt(staging, snapshot)])
+        snapshot["price_guides"] = write_guides(staging, snapshot, [*survey_urls, write_north(staging), write_receipt(staging, snapshot)])
         (staging / "snapshot.json").write_text(json.dumps(snapshot, separators=(",", ":")), encoding="utf-8")
         (staging / "quick.json").write_text(json.dumps(quick_prices(snapshot), separators=(",", ":")), encoding="utf-8")
         write_default_overview(staging, snapshot)

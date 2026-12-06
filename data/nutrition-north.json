@@ -1,0 +1,997 @@
+{
+  "reviewed": "6 December 2026",
+  "rows": [
+    [
+      "Alberta",
+      "Fort Chipewyan",
+      310,
+      290,
+      140,
+      110
+    ],
+    [
+      "Alberta",
+      "Fox Lake",
+      310,
+      290,
+      140,
+      null
+    ],
+    [
+      "Manitoba",
+      "Brochet",
+      310,
+      290,
+      140,
+      110
+    ],
+    [
+      "Manitoba",
+      "Gods Lake Narrows",
+      310,
+      290,
+      140,
+      110
+    ],
+    [
+      "Manitoba",
+      "Gods River",
+      310,
+      290,
+      140,
+      110
+    ],
+    [
+      "Manitoba",
+      "Granville Lake",
+      310,
+      290,
+      140,
+      110
+    ],
+    [
+      "Manitoba",
+      "Island Lake (Garden Hill)",
+      310,
+      290,
+      140,
+      110
+    ],
+    [
+      "Manitoba",
+      "Lac Brochet",
+      310,
+      290,
+      140,
+      110
+    ],
+    [
+      "Manitoba",
+      "Little Grand Rapids",
+      310,
+      290,
+      140,
+      110
+    ],
+    [
+      "Manitoba",
+      "Negginan (Poplar River)",
+      310,
+      290,
+      140,
+      110
+    ],
+    [
+      "Manitoba",
+      "Oxford House",
+      310,
+      290,
+      140,
+      110
+    ],
+    [
+      "Manitoba",
+      "Pauingassi",
+      310,
+      290,
+      140,
+      110
+    ],
+    [
+      "Manitoba",
+      "Red Sucker Lake",
+      310,
+      290,
+      140,
+      110
+    ],
+    [
+      "Manitoba",
+      "Shamattawa",
+      310,
+      290,
+      140,
+      110
+    ],
+    [
+      "Manitoba",
+      "St. Theresa Point",
+      310,
+      290,
+      140,
+      110
+    ],
+    [
+      "Manitoba",
+      "Tadoule Lake",
+      310,
+      290,
+      140,
+      110
+    ],
+    [
+      "Manitoba",
+      "Waasagomach",
+      310,
+      290,
+      140,
+      110
+    ],
+    [
+      "Manitoba",
+      "York Landing",
+      310,
+      290,
+      140,
+      110
+    ],
+    [
+      "Newfoundland and Labrador",
+      "Black Tickle",
+      310,
+      290,
+      140,
+      110
+    ],
+    [
+      "Newfoundland and Labrador",
+      "Hopedale",
+      310,
+      290,
+      140,
+      110
+    ],
+    [
+      "Newfoundland and Labrador",
+      "Makkovik",
+      310,
+      290,
+      140,
+      110
+    ],
+    [
+      "Newfoundland and Labrador",
+      "Nain",
+      480,
+      430,
+      210,
+      110
+    ],
+    [
+      "Newfoundland and Labrador",
+      "Natuashish",
+      420,
+      370,
+      155,
+      110
+    ],
+    [
+      "Newfoundland and Labrador",
+      "Postville",
+      310,
+      290,
+      140,
+      110
+    ],
+    [
+      "Newfoundland and Labrador",
+      "Rigolet",
+      310,
+      290,
+      140,
+      110
+    ],
+    [
+      "Northwest Territories",
+      "Aklavik",
+      390,
+      340,
+      140,
+      180
+    ],
+    [
+      "Northwest Territories",
+      "Colville Lake",
+      760,
+      665,
+      480,
+      110
+    ],
+    [
+      "Northwest Territories",
+      "Deline",
+      485,
+      435,
+      215,
+      110
+    ],
+    [
+      "Northwest Territories",
+      "Fort Good Hope (K'asho Got'ine) ",
+      530,
+      480,
+      255,
+      160
+    ],
+    [
+      "Northwest Territories",
+      "Fort McPherson",
+      550,
+      495,
+      200,
+      null
+    ],
+    [
+      "Northwest Territories",
+      "Fort Simpson",
+      310,
+      290,
+      140,
+      null
+    ],
+    [
+      "Northwest Territories",
+      "Gametì (Rae Lakes)",
+      480,
+      430,
+      210,
+      110
+    ],
+    [
+      "Northwest Territories",
+      "Inuvik",
+      360,
+      320,
+      140,
+      null
+    ],
+    [
+      "Northwest Territories",
+      "Lutsel K'e",
+      475,
+      425,
+      205,
+      140
+    ],
+    [
+      "Northwest Territories",
+      "Nahanni Butte",
+      285,
+      260,
+      140,
+      null
+    ],
+    [
+      "Northwest Territories",
+      "Norman Wells",
+      480,
+      430,
+      210,
+      180
+    ],
+    [
+      "Northwest Territories",
+      "Paulatuk",
+      580,
+      530,
+      300,
+      110
+    ],
+    [
+      "Northwest Territories",
+      "Sachs Harbour",
+      880,
+      800,
+      550,
+      225
+    ],
+    [
+      "Northwest Territories",
+      "Sambaa K'e (Trout Lake)",
+      510,
+      460,
+      240,
+      110
+    ],
+    [
+      "Northwest Territories",
+      "Tsiigehtchic",
+      550,
+      495,
+      200,
+      null
+    ],
+    [
+      "Northwest Territories",
+      "Tuktoyaktuk",
+      570,
+      515,
+      210,
+      null
+    ],
+    [
+      "Northwest Territories",
+      "Tulita",
+      515,
+      465,
+      245,
+      160
+    ],
+    [
+      "Northwest Territories",
+      "Ulukhaktok (Holman)",
+      730,
+      680,
+      435,
+      215
+    ],
+    [
+      "Northwest Territories",
+      "Wekweètì (Snare Lake)",
+      480,
+      430,
+      210,
+      110
+    ],
+    [
+      "Northwest Territories",
+      "Wrigley",
+      545,
+      490,
+      165,
+      null
+    ],
+    [
+      "Nunavut",
+      "Arctic Bay (Ikpiarjuk)",
+      1210,
+      1100,
+      850,
+      265
+    ],
+    [
+      "Nunavut",
+      "Arviat",
+      345,
+      325,
+      140,
+      175
+    ],
+    [
+      "Nunavut",
+      "Baker Lake (Qamani’tuuq)",
+      510,
+      460,
+      240,
+      190
+    ],
+    [
+      "Nunavut",
+      "Cambridge Bay (Iqaluktuuttiaq)",
+      475,
+      425,
+      205,
+      190
+    ],
+    [
+      "Nunavut",
+      "Cape Dorset (Kinngait)",
+      685,
+      635,
+      400,
+      205
+    ],
+    [
+      "Nunavut",
+      "Chesterfield Inlet (Igluigaarjuk)",
+      500,
+      450,
+      230,
+      175
+    ],
+    [
+      "Nunavut",
+      "Clyde River (Kangiqtugaapik)",
+      945,
+      880,
+      675,
+      210
+    ],
+    [
+      "Nunavut",
+      "Coral Harbour (Salliq)",
+      725,
+      675,
+      435,
+      205
+    ],
+    [
+      "Nunavut",
+      "Gjoa Haven (Uqsuqtuuq)",
+      625,
+      575,
+      345,
+      225
+    ],
+    [
+      "Nunavut",
+      "Grise Fiord (Ausuiktuq)",
+      2185,
+      1990,
+      1670,
+      265
+    ],
+    [
+      "Nunavut",
+      "Hall Beach (Sanirajak)",
+      815,
+      760,
+      535,
+      215
+    ],
+    [
+      "Nunavut",
+      "Igloolik",
+      815,
+      760,
+      535,
+      215
+    ],
+    [
+      "Nunavut",
+      "Iqaluit",
+      375,
+      355,
+      145,
+      170
+    ],
+    [
+      "Nunavut",
+      "Kimmirut",
+      805,
+      740,
+      505,
+      205
+    ],
+    [
+      "Nunavut",
+      "Kugaaruk",
+      720,
+      670,
+      430,
+      225
+    ],
+    [
+      "Nunavut",
+      "Kugluktuk",
+      435,
+      385,
+      170,
+      215
+    ],
+    [
+      "Nunavut",
+      "Naujaat (Repulse Bay)",
+      725,
+      675,
+      430,
+      215
+    ],
+    [
+      "Nunavut",
+      "Pangnirtung",
+      730,
+      680,
+      435,
+      205
+    ],
+    [
+      "Nunavut",
+      "Pond Inlet (Mittimatalik)",
+      1140,
+      1040,
+      800,
+      265
+    ],
+    [
+      "Nunavut",
+      "Qikiqtarjuaq",
+      775,
+      725,
+      475,
+      205
+    ],
+    [
+      "Nunavut",
+      "Rankin Inlet (Kangiqtiniq)",
+      370,
+      345,
+      140,
+      175
+    ],
+    [
+      "Nunavut",
+      "Resolute",
+      1420,
+      1240,
+      955,
+      265
+    ],
+    [
+      "Nunavut",
+      "Sanikiluaq",
+      390,
+      340,
+      140,
+      185
+    ],
+    [
+      "Nunavut",
+      "Taloyoak",
+      690,
+      640,
+      400,
+      225
+    ],
+    [
+      "Nunavut",
+      "Whale Cove (Tikirarjuaq)",
+      505,
+      455,
+      235,
+      175
+    ],
+    [
+      "Ontario",
+      "Attawapiskat",
+      310,
+      290,
+      140,
+      110
+    ],
+    [
+      "Ontario",
+      "Bearskin Lake",
+      310,
+      290,
+      140,
+      110
+    ],
+    [
+      "Ontario",
+      "Big Trout Lake  (Kitchenuhmaykoosib Inninuwug)",
+      310,
+      290,
+      140,
+      110
+    ],
+    [
+      "Ontario",
+      "Cat Lake",
+      310,
+      290,
+      140,
+      110
+    ],
+    [
+      "Ontario",
+      "Deer Lake",
+      310,
+      290,
+      140,
+      110
+    ],
+    [
+      "Ontario",
+      "Eabamet Lake (Fort Hope)",
+      310,
+      290,
+      140,
+      110
+    ],
+    [
+      "Ontario",
+      "Favourable Lake (Sandy Lake)",
+      310,
+      290,
+      140,
+      110
+    ],
+    [
+      "Ontario",
+      "Fort Albany",
+      310,
+      290,
+      140,
+      110
+    ],
+    [
+      "Ontario",
+      "Fort Severn",
+      420,
+      385,
+      170,
+      110
+    ],
+    [
+      "Ontario",
+      "Kasabonika",
+      310,
+      290,
+      140,
+      110
+    ],
+    [
+      "Ontario",
+      "Kashechewan",
+      310,
+      290,
+      140,
+      110
+    ],
+    [
+      "Ontario",
+      "Keewaywin",
+      310,
+      290,
+      140,
+      110
+    ],
+    [
+      "Ontario",
+      "Kingfisher Lake",
+      345,
+      295,
+      140,
+      110
+    ],
+    [
+      "Ontario",
+      "Lansdowne House (Neskantaga)",
+      310,
+      290,
+      140,
+      110
+    ],
+    [
+      "Ontario",
+      "Moose Factory",
+      310,
+      290,
+      140,
+      null
+    ],
+    [
+      "Ontario",
+      "Muskrat Dam",
+      310,
+      290,
+      140,
+      110
+    ],
+    [
+      "Ontario",
+      "North Spirit Lake",
+      350,
+      300,
+      140,
+      110
+    ],
+    [
+      "Ontario",
+      "Ogoki (Marten Falls)",
+      310,
+      290,
+      140,
+      110
+    ],
+    [
+      "Ontario",
+      "Peawanuck (Weenusk)",
+      465,
+      415,
+      200,
+      110
+    ],
+    [
+      "Ontario",
+      "Pikangikum",
+      310,
+      290,
+      140,
+      110
+    ],
+    [
+      "Ontario",
+      "Poplar Hill",
+      310,
+      290,
+      140,
+      110
+    ],
+    [
+      "Ontario",
+      "Sachigo Lake",
+      310,
+      290,
+      140,
+      110
+    ],
+    [
+      "Ontario",
+      "Summer Beaver (Nibinamik)",
+      345,
+      295,
+      140,
+      110
+    ],
+    [
+      "Ontario",
+      "Wapekeka (Angling Lake)",
+      310,
+      290,
+      140,
+      110
+    ],
+    [
+      "Ontario",
+      "Wawakapewin",
+      310,
+      290,
+      140,
+      110
+    ],
+    [
+      "Ontario",
+      "Weagamow Lake",
+      310,
+      290,
+      140,
+      110
+    ],
+    [
+      "Ontario",
+      "Webequie",
+      310,
+      290,
+      140,
+      110
+    ],
+    [
+      "Ontario",
+      "Wunnummin Lake",
+      310,
+      290,
+      140,
+      110
+    ],
+    [
+      "Quebec",
+      "Akulivik",
+      770,
+      720,
+      475,
+      185
+    ],
+    [
+      "Quebec",
+      "Aupaluk",
+      685,
+      610,
+      395,
+      185
+    ],
+    [
+      "Quebec",
+      "Chevery",
+      375,
+      355,
+      140,
+      null
+    ],
+    [
+      "Quebec",
+      "Harrington Harbour",
+      375,
+      355,
+      140,
+      null
+    ],
+    [
+      "Quebec",
+      "Inukjuak",
+      550,
+      500,
+      275,
+      160
+    ],
+    [
+      "Quebec",
+      "Ivujivik",
+      800,
+      705,
+      520,
+      185
+    ],
+    [
+      "Quebec",
+      "Kangiqsualujjuaq",
+      660,
+      610,
+      375,
+      185
+    ],
+    [
+      "Quebec",
+      "Kangiqsujuaq",
+      890,
+      840,
+      585,
+      185
+    ],
+    [
+      "Quebec",
+      "Kangirsuk",
+      820,
+      760,
+      510,
+      185
+    ],
+    [
+      "Quebec",
+      "Kuujjuaq",
+      440,
+      390,
+      175,
+      185
+    ],
+    [
+      "Quebec",
+      "Kuujjuarapik",
+      365,
+      345,
+      140,
+      185
+    ],
+    [
+      "Quebec",
+      "La Romaine (Gethsémani)",
+      375,
+      355,
+      140,
+      null
+    ],
+    [
+      "Quebec",
+      "La Tabatière",
+      375,
+      355,
+      140,
+      null
+    ],
+    [
+      "Quebec",
+      "Mutton Bay",
+      375,
+      355,
+      140,
+      null
+    ],
+    [
+      "Quebec",
+      "Port-Menier",
+      310,
+      290,
+      140,
+      null
+    ],
+    [
+      "Quebec",
+      "Puvirnituq",
+      705,
+      655,
+      415,
+      185
+    ],
+    [
+      "Quebec",
+      "Quaqtaq",
+      800,
+      710,
+      520,
+      185
+    ],
+    [
+      "Quebec",
+      "Saint-Augustin / Pakuashipi",
+      375,
+      355,
+      140,
+      null
+    ],
+    [
+      "Quebec",
+      "Salluit",
+      905,
+      855,
+      595,
+      185
+    ],
+    [
+      "Quebec",
+      "Tasiujaq",
+      640,
+      575,
+      350,
+      185
+    ],
+    [
+      "Quebec",
+      "Tête-à-la-Baleine",
+      375,
+      355,
+      140,
+      null
+    ],
+    [
+      "Quebec",
+      "Umiujaq",
+      395,
+      365,
+      150,
+      185
+    ],
+    [
+      "Saskatchewan",
+      "Fond-du-Lac",
+      390,
+      340,
+      140,
+      110
+    ],
+    [
+      "Saskatchewan",
+      "Uranium City",
+      390,
+      340,
+      140,
+      110
+    ],
+    [
+      "Saskatchewan",
+      "Wollaston Lake",
+      310,
+      290,
+      140,
+      110
+    ],
+    [
+      "Yukon",
+      "Old Crow",
+      525,
+      475,
+      250,
+      null
+    ]
+  ]
+}
