@@ -5,6 +5,7 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 import json
+import re
 import os
 import shutil
 import tempfile
@@ -120,6 +121,41 @@ def check_checkout(page, base, snapshot, screenshots):
     page.locator('#till-sound').click()
     expect(page.locator('#till-sound')).to_have_attribute('aria-pressed', 'true')
     page.locator('#till-sound').click()
+    # Verify the exact opening packages over every area's published history
+    # through the audited edition. Later changes must surface in live coverage.
+    names = [button.get_attribute('aria-label')[5:] for button in shelf.all()]
+    staples = [item for item in snapshot['products'] if item['name'] in names]
+    assert len(staples) == 6
+    for code, area in snapshot['coverage'].items():
+        if area['status'] != 'published':
+            continue
+        for i, month in enumerate(snapshot['months']):
+            if area['first'] <= month <= min(area['last'], '2026-10'):
+                assert all(item['regions'][code][i] is not None for item in staples), (code, month)
+    page.locator('#till-right').select_option('NT')
+    page.locator('#till-first').select_option('2026-10')
+    expect(page.locator('#till-stock')).to_contain_text('6 of 6')
+    page.locator('#till-six').click()
+    expect(page.locator('#till-total-b')).not_to_have_text('Incomplete')
+    page.locator('#till-first').select_option(snapshot['months'][0])
+    expect(page.locator('#till-total-b')).to_have_text('Incomplete')
+    page.locator('#till-latest').click()
+    expect(page.locator('#till-total-b')).not_to_have_text('Incomplete')
+    page.locator('#till-classic').click()
+    expect(page.locator('#till-count')).to_contain_text('6 ITEMS')
+    expect(page.locator('#till-lines')).to_contain_text('Cereal')
+    page.reload()
+    expect(page.locator('#till-classic')).to_have_attribute('aria-pressed','true')
+    expect(page.locator('#till-catalogue optgroup').first).to_have_attribute('label',re.compile('Priced in both'))
+    expect(page.locator('#till-right option:checked')).to_contain_text('city only')
+    page.locator('#till-more summary').click()
+    banana = next(p for p in snapshot['products'] if p['name']=='Bananas, per kilogram')
+    page.locator('#till-catalogue').select_option(banana['id'])
+    expect(page.locator('#till-product-gap')).to_contain_text('areas have a price')
+    page.locator('#till-clear').click()
+    page.locator('#till-right').select_option('NS')
+    expect(page.locator('#till-catalogue')).to_have_value(banana['id'])
+    page.locator('#till-first').select_option(snapshot['months'][-1])
     shelf.first.drag_to(page.locator('#till-scanner'))
     expect(page.locator('#till-count')).to_contain_text('1 ITEM')
     shelf.first.press('Enter')
@@ -178,6 +214,7 @@ def check_checkout(page, base, snapshot, screenshots):
     page.set_viewport_size({'width':320,'height':820})
     page.goto(base + '?embed=1#play')
     expect(page.locator('#explore')).to_be_hidden()
+    page.locator('#till-classic').click()
     shelf.first.click()
     check_eggs('a','BC',-1,1)
     assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')

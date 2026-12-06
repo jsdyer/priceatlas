@@ -1,4 +1,4 @@
-import { receipt, sharedSubtotal, priceGap } from '../basket.mjs';
+import { receipt, sharedSubtotal, priceGap, groupPackages } from '../basket.mjs';
 
 const panel = document.getElementById('receipt');
 const el = id => panel.querySelector('#rt-' + id);
@@ -61,7 +61,7 @@ function initialize(data) {
   slider.value = String(selectedMonth < 0 ? months.length - 1 : selectedMonth);
   el('first').textContent = shortMonth(months[0]);
   el('last').textContent = shortMonth(months.at(-1));
-  for (const product of products) catalogue.add(new Option(product.name,product.id));
+  let cataloguePair;
 
   function packageLabel(product) {
     const preset = presets.get(product.id);
@@ -124,6 +124,15 @@ function initialize(data) {
     const areas = [left.value,right.value];
     for (const [select, other] of [[left,right],[right,left]]) {
       for (const option of select.options) option.disabled = option.value === other.value;
+    }
+    const pair=areas.join('|')+'|'+month;
+    if (pair!==cataloguePair) {
+      const priced=groupPackages(catalogue,products,p=>{
+        const missing=areas.filter(area=>!Number.isFinite(p.regions[area]?.[index]));
+        return missing.length===2 ? 'Neither area' : missing.length ? 'No '+areaName(missing[0])+' price' : '';
+      });
+      el('stock').textContent=priced+' of '+products.length+' packages have both prices for '+month+'. They appear first.';
+      cataloguePair=pair;
     }
     const selected = [...basket.keys()].map(id => byId.get(id));
     const totals = areas.map(area => receipt(basket, byId, area, index));

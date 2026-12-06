@@ -24,7 +24,7 @@
       <div class="rt-slider"><button type="button" id="rt-prev" aria-label="Previous month">‹</button><input id="rt-month" type="range" min="0" step="1"><button type="button" id="rt-next" aria-label="Next month">›</button></div>
       <div class="rt-ends"><span id="rt-first"></span><span id="rt-last"></span></div>
       <fieldset class="rt-stock"><legend>Ring up staples</legend><div id="rt-keys">@@KEYS@@</div></fieldset>
-      <div class="rt-catalogue"><label for="rt-catalogue">Other published packages</label><div><select id="rt-catalogue"></select><button type="button" id="rt-ring">Add item</button></div></div>
+      <div class="rt-catalogue"><label for="rt-catalogue">Other published packages</label><div><select id="rt-catalogue" aria-describedby="rt-stock"></select><button type="button" id="rt-ring">Add item</button></div><small id="rt-stock"></small></div>
       </div>
       <div class="rt-readout" aria-live="polite" aria-atomic="true"><span class="rt-kicker">Basket difference</span><strong id="rt-delta">@@DELTA@@</strong><p id="rt-driver">@@DRIVER@@</p></div>
     </div>

@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 96" fill="none" stroke="#2b2633" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">
-  <!-- Six original shelf icons share a 120 by 96 viewport and a common baseline. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 192" fill="none" stroke="#2b2633" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">
+  <!-- Original shelf icons share a 120 by 96 viewport and a common baseline. -->
   <g transform="translate(0 0)">
     <path fill="#85b5a4" d="M16 51 25 19Q27 15 32 15H89Q95 15 96 21L104 51Z"/>
     <path fill="#d7e7d8" d="m26 44 5-22h58l5 22Z"/>
@@ -49,5 +49,53 @@
     <path d="M60 39c2 10-11 8-10 17" stroke="#f9c88a"/>
     <path d="M43 62h25m-34 12h40"/>
     <path d="M36 15h47" stroke="#ffb68a"/>
+  </g>
+  <!-- Cereal box and bowl -->
+  <g transform="translate(0 96)">
+    <path fill="#df6543" d="M26 12h53l12 7v64H26Z"/>
+    <path fill="#ffcc48" d="M26 12h53v71H26Z"/>
+    <path fill="#fff6cf" d="M32 21h41v15H32Z"/>
+    <path d="M38 27h28m-24 5h20"/>
+    <ellipse cx="60" cy="58" rx="29" ry="10" fill="#fff7df"/>
+    <g stroke="#a65528" fill="#ffcf64" stroke-width="3">
+      <circle cx="45" cy="55" r="4"/><circle cx="56" cy="49" r="4"/><circle cx="68" cy="54" r="4"/><circle cx="57" cy="60" r="4"/><circle cx="79" cy="58" r="3"/>
+    </g>
+    <path fill="#669ab8" d="M31 58q29 14 58 0-5 25-29 25T31 58Z"/>
+  </g>
+  <!-- Apple juice carton -->
+  <g transform="translate(120 96)">
+    <path fill="#e7bd54" d="M35 25 45 10h35l8 15v58H35Z"/>
+    <path fill="#fff3c7" d="M35 25 45 10h35L71 25Z"/>
+    <path fill="#62a684" d="M35 25h36v58H35Z"/>
+    <path fill="#f8efd7" d="M35 34h36v38H35Z"/>
+    <path fill="#e45640" d="M53 48q14-9 12 6t-12 10q-10 5-12-10t12-6Z"/>
+    <path fill="#75ae62" d="M53 48q-1-9 9-10 0 8-9 10Z"/>
+    <path d="m52 47-4-7m30-5h4m-4 6h4"/>
+  </g>
+  <!-- Peanut butter jar -->
+  <g transform="translate(240 96)">
+    <rect x="30" y="21" width="60" height="62" rx="11" fill="#c47a40"/>
+    <rect x="29" y="12" width="62" height="14" rx="3" fill="#cb4b49"/>
+    <path d="M36 17v5m7-5v5m7-5v5m7-5v5m7-5v5m7-5v5m7-5v5m7-5v5"/>
+    <path fill="#97d1bd" d="M30 35h60v37H30Z"/>
+    <path fill="#ffda80" d="M47 51q1-12 13-10 15-5 15 6 1 8-6 9-5 2-9 9-9 5-14-1-5-6 1-13Z"/>
+    <path d="m51 55 6 5m6-15 6 6m-16-2 8 7m-9 4 14-14" stroke="#98512d"/>
+  </g>
+  <!-- Rice bag -->
+  <g transform="translate(360 96)">
+    <path fill="#5486ac" d="M30 12h60l-4 9q10 29 1 53l4 9H29l4-9q-9-24 1-53Z"/>
+    <path fill="#fff5d5" d="M32 28h56q5 22 0 42H32q-5-20 0-42Z"/>
+    <path d="M37 18h46M37 77h46" stroke="#b9deec"/>
+    <path fill="#d66545" d="M60 63V37q10 11 0 17M60 57q-14-3-13-13 10 0 13 13m0 6q14-4 14-14-10 1-14 14Z"/>
+    <path d="M44 36l3 3m24 0 3-3"/>
+  </g>
+  <!-- Pasta bag -->
+  <g transform="translate(480 96)">
+    <path fill="#df6343" d="M33 10h54l-3 9q7 32 0 54l3 10H33l3-10q-7-22 0-54Z"/>
+    <path fill="#ffebb1" d="M35 27h50q4 22 0 41H35q-4-19 0-41Z"/>
+    <g fill="#f3bb46">
+      <path d="m41 37 15-5-3 9-15 5Zm20 0 10-5 9 14-10 3ZM43 51l8-3 9 12-8 4Zm20 7 15-7-1 9-15 5Z"/>
+    </g>
+    <path d="M40 18h40M40 75h40"/>
   </g>
 </svg>

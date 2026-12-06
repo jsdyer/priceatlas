@@ -133,6 +133,19 @@ function render() {
   const badRange = !validMonth(min) || !validMonth(max) || min > max ||
     min < data.months[0] || max > data.months.at(-1);
   const indexes = data.months.map((_, n) => n).filter(n => data.months[n] >= min && data.months[n] <= max);
+  // Describe exact common months, including gaps inside an area's published range.
+  const choices = new Map(data.products.map(row=>[row.id,row]));
+  let complete=0;
+  for (const option of fields.product.options) {
+    const row=choices.get(option.value);
+    const shared=areas.length && !badRange ? sharedIndexes(row,areas,indexes).length : 0;
+    if (shared && shared===indexes.length) complete++;
+    option.textContent=row.name+(!areas.length || badRange ? '' : !shared ? ' · No shared month' :
+      shared<indexes.length ? ' · '+shared+'/'+indexes.length+' months' : '');
+  }
+  get('product-stock').textContent=areas.length && !badRange ?
+    complete+' of '+fields.product.options.length+' listed products have prices in every selected area for all '+indexes.length+
+    ' selected months. The menu flags partial or missing coverage.' : 'Choose areas and dates to see coverage.';
   const covered = product && indexes.some(index => areas.some(code => Number.isFinite(product.regions[code][index])));
   updateRangeButtons();
   renderBasket();

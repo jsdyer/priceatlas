@@ -1,13 +1,21 @@
-import {receipt, sharedSubtotal, priceGap} from './basket.mjs';
+import {receipt, sharedSubtotal, priceGap, groupPackages} from './basket.mjs';
 
 // Match the exact package name. Never turn a different pack into a shelf substitute.
-const shelf = [
+const classic = [
   ['Eggs, 1 dozen', 'Eggs', '1 dozen'],
   ['Milk, 4 litres', 'Milk', '4 L'],
   ['White bread, 675 grams', 'Bread', '675 g'],
   ['Butter, 454 grams', 'Butter', '454 g'],
   ['Bananas, per kilogram', 'Bananas', '1 kg'],
   ['Roasted or ground coffee, 340 grams', 'Coffee', '340 g'],
+];
+const pantry = [
+  ['Cereal, 400 grams','Cereal','400 g'],
+  ['Apple juice, 2 litres','Apple juice','2 L'],
+  ['Peanut butter, 1 kilogram','Peanut butter','1 kg'],
+  ['White rice, 2 kilograms','Rice','2 kg'],
+  ['Dry or fresh pasta, 500 grams','Pasta','500 g'],
+  classic[5],
 ];
 const currency = new Intl.NumberFormat('en-CA',{style:'currency', currency:'CAD',currencyDisplay:'narrowSymbol'});
 const monthFormat = new Intl.DateTimeFormat('en-CA',{year:'numeric',month:'short',timeZone:'UTC'});
@@ -114,7 +122,10 @@ export function openCheckout(data, query) {
   first.value = saved?.first || months.at(-1);
   second.value = saved?.second || first.value;
   linked.checked = saved?.linked ?? true;
-  for (const product of products) catalogue.add(new Option(product.name,product.id));
+  const monthName = month => monthFormat.format(new Date(month+'-15T12:00Z'));
+  const cityDates = codes.filter(code=>coverage[code].scope==='city')
+    .map(code=>area(code)+' starts in '+monthName(coverage[code].first)).join('. ');
+  el('range').textContent = 'The list covers the whole table. Some packages appear in only a few places or months. '+cityDates+'. These are city prices. Nunavut uses a separate survey.';
   let audio, enabled = false, timer;
   function toggleSound(on) {
     enabled = on;
@@ -172,26 +183,40 @@ export function openCheckout(data, query) {
     beep();
     update(added===1 && ids.length===1 ? byId.get(ids[0]).name+' scanned.' : added+' items scanned.');
   }
-  shelf.forEach(([name,title,unit],index)=>{
-    const product = products.find(p=>p.name===name);
-    if (!product) return;
-    const key = child(el('shelf'),'button',undefined,'package');
-    key.type = 'button';
-    key.setAttribute('aria-label','Scan '+name);
-    const icon = child(key,'span',undefined,'till-goods');
-    icon.dataset.art = index;
-    icon.setAttribute('aria-hidden','true');
-    child(key,'span',title);
-    child(key,'small',unit);
-    const badge = child(key,'b');
-    const warning = child(key,'small','','till-warning');
-    warning.id = 'till-warning-'+index;
-    key.setAttribute('aria-describedby',warning.id);
-    keys.set(product.id,{key,badge,title,unit,warning});
-    makeDraggable(key,icon,()=>scan([product.id]));
-  });
-  el('six').hidden = !keys.size;
-  if (!keys.size) el('more').open = true;
+  let activeShelf = query.get('shelf')==='classic' ? 'classic' : 'pantry';
+  function showShelf(value) {
+    activeShelf = value;
+    keys.clear();
+    el('shelf').replaceChildren();
+    for (const id of ['pantry','classic']) el(id).setAttribute('aria-pressed',String(value===id));
+    const shelf = value==='pantry' ? pantry : classic;
+    shelf.forEach(([name,title,unit],index)=>{
+      const product = products.find(p=>p.name===name);
+      if (!product) return;
+      const key = child(el('shelf'),'button',undefined,'package');
+      key.type = 'button';
+      key.setAttribute('aria-label','Scan '+name);
+      const icon = child(key,'span',undefined,'till-goods');
+      icon.dataset.art = index;
+      if (value==='pantry' && index<5) icon.dataset.row='pantry';
+      icon.setAttribute('aria-hidden','true');
+      child(key,'span',title);
+      child(key,'small',unit);
+      const badge = child(key,'b');
+      const warning = child(key,'small','','till-warning');
+      warning.id = 'till-warning-'+index;
+      key.setAttribute('aria-describedby',warning.id);
+      keys.set(product.id,{key,badge,title,unit,warning});
+      makeDraggable(key,icon,()=>scan([product.id]));
+    });
+    el('six').hidden = !keys.size;
+    if (!keys.size) el('more').open = true;
+  }
+  showShelf(activeShelf);
+  for (const id of ['pantry','classic']) el(id).onclick = () => {
+    showShelf(id);
+    update('Shelf changed. Your basket is unchanged.');
+  };
   el('six').onclick = () => scan([...keys.keys()]);
   el('matched').onclick = () => scan(matchedShelf());
   el('clear').onclick = () => {
@@ -202,7 +227,14 @@ export function openCheckout(data, query) {
   el('add').onclick = () => scan([catalogue.value]);
   catalogue.onchange = () => {
     el('add').disabled = items.get(catalogue.value)===99;
-    el('product-gap').textContent = [...new Set(gaps(catalogue.value))].join(' ').trim();
+    const product = byId.get(catalogue.value);
+    const scope = [...new Set([first.value,second.value])].map(month=>{
+      const i=months.indexOf(month);
+      const absent=codes.filter(code=>!Number.isFinite(product.regions[code]?.[i]));
+      return monthName(month)+' · '+(codes.length-absent.length)+' of '+codes.length+' areas have a price.'+
+        (absent.length && absent.length<=4 ? ' Missing in '+absent.map(area).join(', ')+'.' : '');
+    });
+    el('product-gap').textContent = [...new Set([...gaps(product.id),...scope])].filter(Boolean).join(' ');
   };
   for (const input of [a,b,first,second,linked]) input.onchange = () => update('Prices updated.');
 
@@ -232,6 +264,21 @@ export function openCheckout(data, query) {
       key.title = [...new Set(gaps(id))].join(' ').trim();
     }
     const matched = matchedShelf();
+    const across = codes.filter(code=>[first.value,second.value].every(month=>
+      [...keys.keys()].every(id=>Number.isFinite(byId.get(id).regions[code]?.[months.indexOf(month)]))));
+    el('stock').textContent = matched.length+' of '+keys.size+' priced in both shops. '+
+      'Full shelf in '+across.length+' of '+codes.length+' areas for '+(first.value===second.value ? monthName(first.value) : 'both months')+'.';
+    const latest = months.findLast((_,i)=>[a,b].every(select=>
+      [...keys.keys()].every(id=>Number.isFinite(byId.get(id).regions[select.value]?.[i]))));
+    el('latest').hidden = !latest || matched.length===keys.size;
+    if (latest) {
+      el('latest').textContent = 'Use '+monthName(latest)+' for a fully priced shelf';
+      el('latest').onclick = () => {
+        first.value = latest;
+        linked.checked = true;
+        update('Both shops now use '+monthName(latest)+'. Your basket is unchanged.');
+      };
+    }
     el('matched').hidden = !matched.length || matched.length===keys.size;
     el('matched').disabled = matched.every(id=>items.get(id)===99);
     el('matched').textContent = 'Scan '+matched.length+' priced in both';
@@ -239,11 +286,17 @@ export function openCheckout(data, query) {
     el('clear').disabled = !count;
     const pair = [a.value,first.value,b.value,second.value].join('|');
     if (pair!==lastPair) {
-      const available = new Set(products.filter(p=>hasBoth(p.id)).map(p=>p.id));
-      for (const option of catalogue.options) {
-        option.textContent = byId.get(option.value).name+(available.has(option.value) ? '' : ' · '+missingLabel(option.value));
+      for (const [select,month] of [[a,first.value],[b,second.value]]) {
+        const i=months.indexOf(month);
+        for (const option of select.options) {
+          const code=option.value;
+          const n=products.filter(p=>Number.isFinite(p.regions[code]?.[i])).length;
+          option.textContent=area(code)+' · '+n+'/'+products.length+
+            (coverage[code].scope==='city' ? ' · city only from '+monthName(coverage[code].first) : '');
+        }
       }
-      el('coverage').textContent = available.size+' of '+products.length+' products have prices in both selections.';
+      const available = groupPackages(catalogue,products,p=>missingLabel(p.id));
+      el('coverage').textContent = available+' of '+products.length+' products have prices in both selections.';
       lastPair = pair;
     }
     catalogue.onchange();
@@ -300,6 +353,7 @@ export function openCheckout(data, query) {
     const state = JSON.stringify([a.value,b.value,first.value,second.value,linked.checked,[...items]]);
     const share = new URL('./',location.href);
     share.searchParams.set('till',state);
+    if (activeShelf==='classic') share.searchParams.set('shelf','classic');
     share.hash = 'play';
     el('share').href = share.href;
     const wideReceipt = el('receipt');
@@ -311,6 +365,8 @@ export function openCheckout(data, query) {
     if (message && query.get('embed')!=='1') {
       const current = new URL(location.href);
       current.searchParams.set('till',state);
+      if (activeShelf==='classic') current.searchParams.set('shelf','classic');
+      else current.searchParams.delete('shelf');
       current.hash = 'play';
       history.replaceState(null,'',current);
     }

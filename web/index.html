@@ -40,7 +40,7 @@
         <p>Pick a package and compare monthly averages in Canadian dollars. Move the slider to see what it cost that month.</p>
         <div id="product-pickers" hidden>
           <label>Find a product<input id="search" type="search" placeholder="Coffee, eggs, milk…"></label>
-          <label>Product<select id="product"></select></label>
+          <label>Product · gaps marked<select id="product" aria-describedby="product-stock"></select></label>
           <label>Compare areas<select id="comparison"></select></label>
         </div>
       </div>
@@ -60,7 +60,7 @@
           </div>
         </article>
       </div>
-      <nav class="price-views" aria-label="Price Atlas views"><a href="#filters">All area and date filters</a><a href="./receipt-time-machine/">Receipt time machine</a><a href="./nunavut-food-price-survey/">Compare Nunavut communities</a></nav>
+      <nav class="price-views" aria-label="Price Atlas views"><small id="product-stock"></small><a href="#filters">All area and date filters</a><a href="./receipt-time-machine/">Receipt time machine</a><a href="./nunavut-food-price-survey/">Compare Nunavut communities</a></nav>
     </div>
   </section>
   <section id="play" class="wrap till" aria-labelledby="till-title">
@@ -75,12 +75,18 @@
       <div class="till-layout">
         <div class="till-lane">
           <p>Tap a grocery or drag it over the red beam.</p>
+          <div class="till-tabs" role="group" aria-label="Choose a shelf without changing your basket">
+            <button type="button" id="till-pantry">Pantry staples</button>
+            <button type="button" id="till-classic">Eggs, milk &amp; more</button>
+          </div>
+          <p id="till-stock"></p>
           <div id="till-shelf" role="group" aria-label="Groceries to scan"></div>
           <div id="till-scanner" aria-hidden="true"><div class="till-glass"></div><span>SCAN HERE</span></div>
           <div class="till-actions"><button type="button" id="till-six">Scan the shelf</button><button type="button" id="till-matched" hidden></button><button type="button" id="till-clear">Empty basket</button></div>
           <p id="till-coverage"></p>
-          <details id="till-more"><summary>Scan another product</summary>
-            <label>All published products<select id="till-catalogue"></select></label>
+          <details id="till-more"><summary>Browse all products</summary>
+            <p id="till-range"></p>
+            <label>Products priced in both come first<select id="till-catalogue" aria-describedby="till-range till-product-gap"></select></label>
             <p id="till-product-gap"></p>
             <button type="button" id="till-add">Scan selected product</button>
           </details>
@@ -94,7 +100,9 @@
               <label>Month A<select id="till-first"></select></label>
               <label>Month B<select id="till-second"></select></label>
             </div>
+            <small class="till-scope">Shop counts show products with a price that month.</small>
             <label class="till-link-months"><input type="checkbox" id="till-linked" checked> Use the same month</label>
+            <button type="button" id="till-latest" hidden></button>
             <button type="button" id="till-year">Compare A with a year earlier</button>
             <div class="till-slip till-headings"><span>Items · CAD</span><span id="till-a"></span><span id="till-b"></span></div>
             <ul id="till-lines" aria-label="Scanned items"></ul>

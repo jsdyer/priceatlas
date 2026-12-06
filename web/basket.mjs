@@ -51,3 +51,21 @@ export function priceGap(product, code, index, months, area) {
   if (index>last) return 'The latest price for this package in '+area+' is from '+label(months[last])+'.';
   return 'No published '+area+' price for '+label(months[index])+'. Other months have prices.';
 }
+
+/** Keep every package selectable, including a prior choice when its coverage changes. */
+export function groupPackages(select, products, missingLabel) {
+  const selected = select.value;
+  const groups = ['Priced in both','Missing a price'].map(label=>{
+    const group=document.createElement('optgroup');
+    group.label=label;
+    return group;
+  });
+  for (const product of products) {
+    const gap=missingLabel(product);
+    groups[gap ? 1 : 0].append(new Option(product.name+(gap ? ' · '+gap : ''),product.id));
+  }
+  for (const group of groups) group.label+=' ('+group.children.length+')';
+  select.replaceChildren(...groups.filter(group=>group.children.length));
+  if (selected) select.value=selected;
+  return groups[0].children.length;
+}

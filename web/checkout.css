@@ -22,12 +22,12 @@
 .package small {font-size:.73rem;font-weight:500}
 .package b {position:absolute;right:3px;top:3px;background:#204942;color:#fff;padding:.17rem .33rem;border-radius:2rem;font:.73rem var(--mono)}
 .package b:empty {display:none}
-.till-goods {display:block;width:min(90%,96px);aspect-ratio:5/4;background:url('./packages.svg') no-repeat;background-size:600% 100%;pointer-events:none}
-.till-goods[data-art="1"] {background-position:20%}
-.till-goods[data-art="2"] {background-position:40%}
-.till-goods[data-art="3"] {background-position:60%}
-.till-goods[data-art="4"] {background-position:80%}
-.till-goods[data-art="5"] {background-position:100%}
+.till-goods {display:block;width:min(90%,96px);aspect-ratio:5/4;background:url('./packages.svg') no-repeat;background-size:600% 200%;pointer-events:none}
+.till-goods[data-art="1"] {background-position:20% 0}
+.till-goods[data-art="2"] {background-position:40% 0}
+.till-goods[data-art="3"] {background-position:60% 0}
+.till-goods[data-art="4"] {background-position:80% 0}
+.till-goods[data-art="5"] {background-position:100% 0}
 .till-flying {position:fixed;top:0;left:0;width:76px;height:61px;z-index:20;filter:drop-shadow(0 5px 4px #0005)}
 #till-scanner {display:flex;align-items:center;justify-content:center;gap:.8rem;color:#e5eee5;background:repeating-linear-gradient(90deg,#34443e 0 9px,#3e4c46 9px 11px);border:6px solid #9ba6a1;border-block-color:#b8bfba #76857d;border-radius:.55rem;padding:.42rem;box-shadow:0 2px 0 #34443e}
 .till-glass {position:relative;width:42%;height:44px;border:3px solid #152720;border-radius:.25rem;background:linear-gradient(115deg,#172533 15%,#426273 16% 27%,#172533 28% 35%,#314b56 36% 42%,#172533 43%);box-shadow:inset 0 0 6px #000}
@@ -97,3 +97,9 @@
 #till-coverage,#till-product-gap {font-size:.86rem}
 .till-totals strong {font-family:var(--sans)}
 @media(max-width:800px){.till-totals strong{font-size:.77rem}}
+.till-goods[data-row="pantry"] {background-position-y:100%}
+.till-tabs {display:flex;gap:.4rem;margin-bottom:.6rem}
+.till-tabs button {flex:1;padding:.42rem}
+.till-tabs [aria-pressed="true"] {background:#244b42;color:#fff;border-color:#244b42}
+.till #till-stock,.till #till-range {font-size:.86rem;line-height:1.4;font-weight:450}
+.till-scope {display:block;margin-top:.35rem;font-size:.76rem;line-height:1.3}
