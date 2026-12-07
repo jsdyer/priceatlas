@@ -1,10 +1,14 @@
 # Canadian Price Atlas
 
 <!-- coolcode:guide -->
+See which groceries got cheaper or more expensive in a year. Choose an area, inspect a month and open any ranked product on the chart. Only published packages priced in both months count.
+
 Compare federal Nutrition North subsidies for a shipment to two of 124 communities, then check separately dated Nunavut shelf prices. Try the grocery checkout. Drag a box of cereal over the scanner or tap it, then compare your receipt with another place or a year earlier. When a price is missing, compare subtotals for the packages priced on both sides. Look up individual staples in the grocery price guides. Each guide gives the monthly average for its published package and a conversion you can compare with a flyer. Compare all ten provinces and Canada, plus Whitehorse and Yellowknife where monthly prices are published. The northern series cover those cities only. For Nunavut, compare the March 2025 survey basket and its 24 package prices across 25 communities, three regions and the territory. See which packages have the largest price differences between two places. Add package quantities to a basket and compare exact endpoint months. Ring up the same basket in two places, scrub through the monthly receipt and see which item accounts for the largest line difference. Missing prices remain missing, and CSV exports retain Statistics Canada vector identifiers.
 
 Set From and Through to the same month to rank the selected areas by price. Step through adjacent months with the arrows or open the history ending in that month. On a history chart, inspect any month and choose Compare this month by area.
 <!-- /coolcode:guide -->
+
+The [annual comparison](https://coolcode.ca/priceatlas/#year-changes) follows the inspected month. It ranks percentage changes across all products in the snapshot, independent of the chart search. When exactly one local area is selected, that area opens first. Change the area independently and share the ranking. Opening a product switches to package prices across both endpoints and keeps the comparison basket. This unweighted count does not estimate household inflation. No extra input or refresh is needed.
 
 The Canadian Grocery Price History by Province page starts with a dozen eggs across Canada, British Columbia and Nova Scotia. The first screen shows actual published prices and their month even before JavaScript loads.
 

@@ -37,7 +37,7 @@
       <div class="price-intro">
         <div class="market-name"><img src="./basket.webp" width="80" height="79" alt="">Canadian Price Atlas</div>
         <h1 id="price-heading">Compare grocery price history across Canada</h1>
-        <p>Compare monthly averages in Canadian dollars. <a href="#sale-prices">Sale prices count</a> when shoppers pay them.</p>
+        <p>Monthly averages in Canadian dollars. <a href="#sale-prices">Sale prices count.</a> <a id="year-link" href="#year-changes" hidden>What got cheaper?</a></p>
         <div id="product-pickers" hidden>
           <label>Find a product<input id="search" type="search" placeholder="Coffee, eggs, milk…"></label>
           <label>Product · gaps marked<select id="product" aria-describedby="product-stock"></select></label>
@@ -135,6 +135,15 @@
     <p id="basket-status" role="status"></p>
     <div class="table-scroll"><table aria-label="Basket totals"><thead><tr><th scope="col">Area</th><th scope="col">From</th><th scope="col">Through</th><th scope="col">Change</th></tr></thead><tbody id="basket-totals"></tbody></table></div>
     <p class="support">A total appears only when every item has a published price in that area and month. Missing prices are listed above. These illustrative totals use monthly averages, not a store quote.</p>
+  </section>
+  <section id="year-changes" class="section" aria-labelledby="year-heading" hidden>
+    <div class="head"><h2 id="year-heading">What got cheaper in a year?</h2><label>Compare prices in<select id="year-area"></select></label></div>
+    <p id="year-total" role="status"></p>
+    <div id="year-picks"></div>
+    <details id="year-more"><summary>See every comparable product</summary><div id="year-all"></div></details>
+    <p class="support">Each row compares the same published package in the month you inspect on the chart and one year earlier. Pick a row to chart those prices. The bars show percentage changes on the same scale.</p>
+    <p class="support">Only products priced in both months count. Each counts once, regardless of how often people buy it. Changes in stores, brands and promotions can move the averages. Use the Consumer Price Index to measure inflation.</p>
+    <a href="#explore">Change the month on the chart ↑</a> · <a id="year-share">Link to these changes</a>
   </section>
   <!-- staple-links -->
   <section id="sources" class="section" aria-labelledby="sources-heading">

@@ -1,3 +1,4 @@
+import { annualChanges } from './year-change.mjs';
 import { showMonth } from './month-view.mjs';
 import { openCheckout } from './checkout.mjs';
 import { historySpan, observationRange, sharedIndexes } from './coverage.mjs';
@@ -12,6 +13,7 @@ const chart = createChart(month => {
   inspectedMonth = month;
   const url = new URL(location.href);
   url.searchParams.set('month', month);
+  renderYear();
   history.replaceState(null, '', url);
 });
 const table = createTable();
@@ -49,6 +51,7 @@ function setupAreas(requested) {
   }));
   areaBoxes = [...get('areas').querySelectorAll('input')];
   const published = areaBoxes.filter(box => !box.disabled).map(box => box.value);
+  setOptions(get('year-area'), published.map(code=>[code,data.groups[code]]),published[0]);
   const starting = published.filter(code => ['CA', 'BC', 'NS'].includes(code));
   const choices = [[starting.join(','), starting.map(code => data.groups[code]).join(' / ')]];
   for (const code of published) {
@@ -182,6 +185,74 @@ get('back-history').onclick=()=>{
   else get('comparison').focus();
 };
 
+let yearArea = new URLSearchParams(location.search).get('yearArea');
+let selectionKey;
+let lastYearKey;
+function renderYear() {
+  const area = get('year-area').value;
+  const key = area + inspectedMonth;
+  if (key === lastYearKey) return;
+  lastYearKey = key;
+  const {previous,rows,higher,lower,same} = annualChanges(data,area,inspectedMonth);
+  const scale = Math.max(1,...rows.map(r=>Math.abs(r.change)));
+  const period = dateLabel(previous,previous)+' to '+dateLabel(inspectedMonth,inspectedMonth);
+  get('year-total').textContent = data.groups[area]+' · '+period+' · '+(rows.length ?
+    lower.length+' cheaper, '+higher.length+' more expensive and '+same+' unchanged. Prices available for '+rows.length+' of '+data.products.length+' products in both months.' :
+    'No products have prices in both months here. Try another area or inspect a later month.');
+  get('year-more').hidden = !rows.length;
+  function list(items) {
+    const box = element('ul');
+    for (const item of items) {
+      const line = element('li'), button = element('button');
+      button.type='button';
+      button.dataset.product=item.id;
+      button.dataset.direction=item.change<0?'down':item.change>0?'up':'same';
+      button.style.setProperty('--extent',(100*Math.abs(item.change)/scale)+'%');
+      button.append(element('b',item.name),element('strong',(item.change>0?'+':'')+item.change.toFixed(1)+'%'),
+        element('span',fmt(item.before)+' → '+fmt(item.after)));
+      button.addEventListener('click',()=>{
+        rememberDates();
+        fields.search.value='';
+        setupProducts(item.id);
+        fields.unit.value='package';
+        if (!areaBoxes.some(box=>box.checked && box.value===area)) {
+          for (const box of areaBoxes) box.checked=!box.disabled && (box.value===area || box.value==='CA');
+        }
+        yearArea=area;
+        selectionKey=areaBoxes.filter(box=>box.checked).map(box=>box.value).join(',');
+        setView(previous,inspectedMonth,true);
+        history.replaceState(null,'','#plot');
+        get('plot').scrollIntoView({block:'start'});
+      });
+      line.append(button);
+      box.append(line);
+    }
+    return box;
+  }
+  const picks=get('year-picks');
+  picks.replaceChildren();
+  if (rows.length) for (const [label,items] of [['Largest drops',lower],['Largest rises',higher]]) {
+    const column=element('div');
+    column.append(element('h3',label),items.length?list(items.slice(0,3)):element('p','None in these months.'));
+    picks.append(column);
+  }
+  // Only build the full list when requested, including during slider movement.
+  const all=get('year-all'), more=get('year-more');
+  more.ontoggle=()=>all.replaceChildren(...(more.open?[list(rows)]:[]));
+  more.ontoggle();
+  const query=new URLSearchParams({areas:area,from:rows.length?previous:inspectedMonth,through:inspectedMonth,
+    month:inspectedMonth,yearArea:area});
+  if (rows.length) query.set('product',rows[0].id);
+  get('year-share').href='./?'+query+'#year-changes';
+}
+get('year-area').addEventListener('change',()=>{
+  yearArea=get('year-area').value;
+  const url=new URL(location.href);
+  url.searchParams.set('yearArea',yearArea);
+  history.replaceState(null,'',url);
+  renderYear();
+});
+
 function render() {
   const product = data.products.find(row => row.id === fields.product.value);
   const areas = areaBoxes.filter(box => box.checked).map(box => box.value);
@@ -193,6 +264,17 @@ function render() {
   const badRange = !validMonth(min) || !validMonth(max) || min > max ||
     min < data.months[0] || max > data.months.at(-1);
   const indexes = data.months.map((_, n) => n).filter(n => data.months[n] >= min && data.months[n] <= max);
+  get('year-link').hidden=get('year-changes').hidden=badRange;
+  if (!badRange) {
+    if (!indexes.some(i=>data.months[i]===inspectedMonth)) inspectedMonth=max;
+    if (selectionKey!==undefined && selectionKey!==areaKey) yearArea=null;
+    selectionKey=areaKey;
+    const local=areas.filter(code=>code!=='CA');
+    const preferred=data.coverage[yearArea]?.status==='published'?yearArea:local.length===1?local[0]:areas[0];
+    const menu=get('year-area');
+    if (preferred && menu.value!==preferred) menu.value=preferred;
+    renderYear();
+  }
   // Describe exact common months, including gaps inside an area's published range.
   const choices = new Map(data.products.map(row=>[row.id,row]));
   let complete=0;
@@ -296,6 +378,7 @@ function render() {
     ])),
   };
   const query = new URLSearchParams({ product: product.id, areas: areas.join(','), unit, from: min, through: max, month: inspectedMonth });
+  if (yearArea===get('year-area').value) query.set('yearArea',yearArea);
   if (previousView) {
     query.set('backFrom',previousView.first);
     query.set('backThrough',previousView.last);
@@ -459,6 +542,7 @@ async function load() {
     render();
     const initial = get('opening-observation');
     if (initial) initial.hidden = true;
+    if (location.hash === '#year-changes') get('year-changes').scrollIntoView();
     if (location.hash === '#plot') get(get('history-range').hidden ? 'plot' : 'history-range').scrollIntoView();
   } catch (error) {
     get('till-loading').textContent = 'The prices could not load. Reload this page to try again.';

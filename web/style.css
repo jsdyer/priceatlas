@@ -280,3 +280,20 @@ main:has(.price-stage) { padding-block: 0; }
   .price-intro p {margin:.4rem 0}
   #product-pickers {margin-top:.6rem}
 }
+
+#year-link { color:var(--signal); font-weight:700 }
+#year-changes { scroll-margin-top:1rem }
+#year-changes .head { flex-wrap:wrap }
+#year-changes select { display:block; width:100%; max-width:100% }
+#year-changes label { min-width:0; max-width:100% }
+#year-total { font-weight:600 }
+#year-picks { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,19rem),1fr)); gap:1rem }
+#year-changes ul { list-style:none; margin:0 0 1rem; padding:0 }
+#year-changes li { margin:.4rem 0 }
+#year-changes button { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:.2rem .5rem; width:100%; padding:.65rem .8rem; text-align:left; overflow-wrap:anywhere; --bar:var(--accent) }
+#year-changes button[data-direction=up] { --bar:#994117 }
+#year-changes button::after { content:''; grid-column:1/-1; height:.32rem; background:linear-gradient(to right,var(--bar) var(--extent),#e6ddd3 var(--extent)); border-radius:.2rem }
+#year-changes button b { text-decoration:underline; text-underline-offset:.18em }
+#year-changes button strong { color:var(--bar); font:700 1rem var(--mono) }
+#year-changes button span { grid-column:1/-1; font-weight:400 }
+#year-changes summary { cursor:pointer; font-weight:700 }

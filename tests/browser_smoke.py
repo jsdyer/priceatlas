@@ -326,6 +326,22 @@ def main():
                 home = f'http://127.0.0.1:{server.server_port}/priceatlas/'
                 for width in (320,1200):
                     page.set_viewport_size({"width":width,"height":900})
+                    page.goto(home+'#year-changes')
+                    page.locator('#year-area').select_option('BC')
+                    expect(page.locator('#year-total')).to_contain_text('British Columbia')
+                    page.locator('#year-more summary').click()
+                    first=page.locator('#year-all button').first
+                    product=first.get_attribute('data-product')
+                    share=page.locator('#year-share').evaluate('a=>a.href')
+                    assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+                    first.click()
+                    expect(page.locator('#product')).to_have_value(product)
+                    expect(page.locator('#from')).to_have_value(snapshot['months'][-13])
+                    expect(page.locator('#unit')).to_have_value('package')
+                    page.goto(share)
+                    expect(page.locator('#year-area')).to_have_value('BC')
+                    page.locator('#inspect').press('Home')
+                    assert snapshot['months'][-13][:4] in page.locator('#year-total').inner_text()
                     check_month(page,home)
                     check_history_and_game(page, home, snapshot)
                 page.set_viewport_size({"width":1280,"height":1000})
