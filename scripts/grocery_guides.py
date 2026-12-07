@@ -82,6 +82,33 @@ def record_shell(title, description, path, content, product_label=None):
 <main class="wrap price-guide"><nav class="crumbs" aria-label="Breadcrumb">{crumbs}</nav>{content}</main></body></html>"""
 
 
+def shelf_check(price, quantity, ratio, basis, name, period):
+    # Multipliers express each selectable unit in the same base as the example.
+    count, unit = quantity.split(" ", 1)
+    if unit == "eggs":
+        units = {"eggs": 1, "dozen": 12}
+    elif unit == "litre":
+        units = {"L": 1000, "mL": 1}
+        unit = "L"
+    else:
+        units = {"g": 1, "kg": 1000, "lb": Decimal("453.59237")}
+        if unit == "kilogram":
+            unit = "kg"
+    # Recover the source package size once, including 454 g and 4.54 kg packages.
+    package = (Decimal(count) * units[unit] / ratio).quantize(Decimal(".00001"))
+    options = "".join(f'<option value="{factor}"{" selected" if key==unit else ""}>{key}</option>'
+                      for key, factor in units.items())
+    return f"""<div id="shelf" hidden data-package="{package}" data-price="{price}" data-basis="{escape(basis)}">
+<div class="shelf-fields">
+<label>Package size<input id="size" type="number" inputmode="decimal" min="0.00001" step="any" value="{count}"></label>
+<label>Unit<select id="size-unit">{options}</select></label>
+<label>Store price (CAD)<input id="shelf-price" type="number" inputmode="decimal" min="0" step=".01" placeholder="Optional"></label>
+</div>
+<p class="shelf-result"><b>{escape(name)} · {escape(period)}</b><br><output id="shelf-result" for="size size-unit shelf-price"></output></p>
+<small>Enter the total for one package. The comparison scales the published average to that size. Your entries stay in this tab.</small>
+</div><script type="module" src="/priceatlas/shelf.mjs"></script>"""
+
+
 def detail(snapshot, product, spec, code, paths):
     _, slug, label, quantity, ratio = spec
     series = product["regions"][code]
@@ -94,37 +121,40 @@ def detail(snapshot, product, spec, code, paths):
     basis = size if size.startswith("per ") else "for " + size
     title = f"Price of {label[:1].lower() + label[1:]} in {name}"
     lead = f"{amount(price)} {basis} was the average retail price in {name} in {period}."
-    content = f'<h1>{escape(title)}</h1><p class="guide-answer"><strong>{amount(price)}</strong> {escape(basis)} · {escape(period)} · CAD</p>'
+    equivalent = amount(Decimal(str(price)) * ratio)
+    units = f'per kg · <strong>{equivalent}</strong> per lb' if quantity == "1 lb" else escape(basis)
+    content = f'<h1>{escape(title)}</h1><p class="guide-answer"><strong>{amount(price)}</strong> {units} · {escape(period)} · CAD</p>'
     content += f'<p>Statistics Canada’s monthly average for {escape(product["name"])} in {escape(name)}.</p>'
     if key != snapshot["months"][-1]:
         content += f'<p>The latest table month is {month(snapshot["months"][-1])}. The last price published for this item here is from {period}.</p>'
     if snapshot["coverage"][code]["scope"] == "city":
         content += f'<p>This figure covers the city of {escape(name.split(",")[0])} only.</p>'
 
-    equivalent = amount(Decimal(str(price)) * ratio)
     search_title = title
     if quantity == "1 lb":
-        search_title = f"{label} price in {name} per kg and per lb"
+        search_title = f"{label} price in {name} per kg and per lb · {period}"
         lead = (f"{label} averaged {amount(price)} per kg in {name} in {period}, or about {equivalent} per lb. "
                 "Check a shelf price against Statistics Canada’s monthly figures.")
     else:
         lead += f" That works out to {equivalent} for {quantity}. See monthly prices from Statistics Canada."
-    areas = code + ",CA" if code != "CA" else "CA,BC,ON,NS"
-    areas = ",".join(a for a in areas.split(",") if snapshot["coverage"][a]["status"] == "published")
-    query = urlencode({"product": product["id"], "areas": areas, "from": snapshot["months"][max(0, latest - 35)], "through": key})
-    content += (f'<section class="guide-card"><h2>Compare a shelf price</h2><p>At this average, '
-                f'<strong>{escape(quantity)} works out to {equivalent}</strong>. Compare a shelf or flyer price for the same quantity. '
-                'A different package size or brand can have a different unit price.</p>'
-                f'<p>{link("/priceatlas/?" + query, "Open this item in the price chart and basket")}</p></section>')
-
     prior_key = str(int(key[:4]) - 1) + key[4:]
     if prior_key in snapshot["months"]:
         prior = series[snapshot["months"].index(prior_key)]
         if prior is not None:
             change = Decimal(str(price)) - Decimal(str(prior))
             comparison = (f'{amount(abs(change))} {"higher" if change > 0 else "lower"}' if change else 'unchanged')
+            percent = f' ({100*abs(change)/Decimal(str(prior)):.1f}%)' if prior and change else ''
             content += (f'<p>One year earlier, in {month(prior_key)}, the average {escape(basis)} was {amount(prior)}. '
-                        f'The {period} average was {comparison}. The mix of products can change.</p>')
+                        f'The {period} average was {comparison}{percent}. The mix of products can change.</p>')
+
+    areas = code + ",CA" if code != "CA" else "CA,BC,ON,NS"
+    areas = ",".join(a for a in areas.split(",") if snapshot["coverage"][a]["status"] == "published")
+    query = urlencode({"product": product["id"], "areas": areas, "from": snapshot["months"][max(0, latest - 35)], "through": key})
+    content += (f'<section class="guide-card"><h2>Is your shelf price higher or lower?</h2><p id="shelf-static">At this average, '
+                f'<strong>{escape(quantity)} works out to {equivalent}</strong>. Compare a shelf or flyer price for the same quantity. '
+                'A different package size or brand can have a different unit price.</p>'
+                f'{shelf_check(price, quantity, ratio, basis, name, period)}'
+                f'<p>{link("/priceatlas/?" + query, "Open this item in the price chart and basket")}</p></section>')
 
     if slug == "eggs":
         content += f'<p>{link("/field-notes/comparing-egg-carton-prices/", "When is an 18-pack cheaper than a dozen?")} Compare the prices on two shelf labels.</p>'
@@ -151,12 +181,16 @@ def detail(snapshot, product, spec, code, paths):
             content += f'<p>{link("/priceatlas/" + paths["CA"], "Compare this item across Canada")}</p>'
 
     rows = []
-    for index in range(latest, max(-1, latest - 12), -1):
+    start = max(0, latest - 12)
+    maximum = max(v for v in series[start:latest+1] if v is not None) or 1
+    for index in range(latest, start - 1, -1):
         value = series[index]
-        rows.append(f'<tr><th scope="row">{month(snapshot["months"][index])}</th><td>{amount(value) if value is not None else "Unpublished"}</td></tr>')
+        cell = "Unpublished" if value is None else (
+            f'{amount(value)}<span class="month-bar" aria-hidden="true" style="width:{100*value/maximum:.3f}%"></span>')
+        rows.append(f'<tr><th scope="row">{month(snapshot["months"][index])}</th><td>{cell}</td></tr>')
     content += ('<section><h2>Recent published averages</h2><p>Use these monthly amounts for shopping context. '
                 f'Brand mix, promotions and package sizes can change. Use the {link(CPI, "Consumer Price Index")} to measure inflation.</p>'
-                '<table><thead><tr><th>Month</th><th>Average (CAD)</th></tr></thead><tbody>'
+                f'<table><caption>CAD {escape(basis)} · bars start at zero</caption><thead><tr><th>Month</th><th>Average (CAD)</th></tr></thead><tbody>'
                 + "".join(rows) + '</tbody></table></section>')
     content += (f'<section><h2>Source and coverage</h2><p>{link(snapshot["source"], "Statistics Canada table 18-10-0245-01")}, '
                 f'vector {escape(product["vectors"][code])}. Source snapshot prepared {escape(snapshot["built"][:10])} UTC. '

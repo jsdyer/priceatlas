@@ -37,7 +37,11 @@ class GroceryGuidesTest(unittest.TestCase):
             page = (Path(temp) / "records/ground-beef/ontario/index.html").read_text()
             self.assertIn("Ontario per kg and per lb", page)
             self.assertIn("about $7.72 per lb", page)
-            self.assertIn("October 2026 average was $1.21 higher", page)
+            self.assertIn("October 2026 average was $1.21 higher (7.6%)", page)
+            self.assertIn('<strong>$7.72</strong> per lb', page)
+            self.assertIn('data-package="1000.00000"', page)
+            self.assertIn('value="453.59237" selected', page)
+            self.assertEqual(page.count('class="month-bar"'), 3)
 
     def test_dated_package_conversion_and_actual_same_month(self):
         with TemporaryDirectory() as temp:
