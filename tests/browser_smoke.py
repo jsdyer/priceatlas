@@ -499,6 +499,23 @@ def main():
                 check_checkout(page, base, snapshot, screenshots)
                 check_receipt(page, reader, base, snapshot, screenshots)
                 check_north(page,base)
+                for width in (320, 1280):
+                    page.set_viewport_size({"width":width, "height":840})
+                    page.goto(base+'grocery-watch/')
+                    page.wait_for_selector('#bars li')
+                    assert page.locator('#rows tr').count() >= 38
+                    page.locator('#week').press('Home')
+                    assert 'Setup week' in page.inner_text('#matches')
+                    assert page.locator('#release').get_attribute('href').endswith('2026-03-16')
+                    page.select_option('#period','month')
+                    assert 'estimated' in page.inner_text('#bars')
+                    city = page.input_value('#city')
+                    page.reload()
+                    page.wait_for_selector('#bars li')
+                    assert page.input_value('#city') == city and page.input_value('#period') == 'month'
+                    assert page.input_value('#week') == '0'
+                    assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+                    page.screenshot(path=screenshots/f'watch-{width}.png')
                 assert not errors, errors
                 plain.close()
                 browser.close()

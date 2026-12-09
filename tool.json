@@ -17,7 +17,10 @@
     "grocery basket",
     "receipt time machine",
     "Nutrition North",
-    "food subsidies"
+    "food subsidies",
+    "Vynn",
+    "GroceryPulse",
+    "weekly grocery prices"
   ],
   "icon": "shopping-basket",
   "url": "/priceatlas/",
@@ -26,7 +29,7 @@
   "access": "browser",
   "data_info": {
     "mode": "snapshot",
-    "detail": "Statistics Canada monthly retail prices for Canada, ten provinces, Whitehorse and Yellowknife. A separate March 2025 Government of Nunavut survey covers 25 communities. Federal subsidy rates have a separate review date.",
+    "detail": "Statistics Canada monthly retail prices for Canada, ten provinces, Whitehorse and Yellowknife. A separate March 2025 Government of Nunavut survey covers 25 communities. Federal subsidy rates have a separate review date. Separate charts show dated GroceryPulse baskets and the weekly Vynn Canadian Grocery Price Index.",
     "cadence": "Weekly"
   },
   "result_directory": {
@@ -35,7 +38,8 @@
     "additional_paths": [
       "nunavut-food-price-survey/",
       "receipt-time-machine/",
-      "nutrition-north/"
+      "nutrition-north/",
+      "grocery-watch/"
     ]
   }
 }

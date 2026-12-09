@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en-CA">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"
+    />
+    <title>
+      Canadian grocery baskets by city and the weekly Vynn index · Price Atlas
+    </title>
+    <meta
+      name="description"
+      content="Compare dated 50-item baskets by grocery chain in Canadian cities. Explore weekly changes in the Vynn Canadian Grocery Price Index."
+    />
+    <link
+      rel="canonical"
+      href="https://coolcode.ca/priceatlas/grocery-watch/"
+    />
+    <link rel="icon" href="../basket.png" />
+    <link rel="stylesheet" href="./watch.css" />
+    <script type="module" src="./watch.mjs"></script>
+    <script
+      defer
+      src="/assets/tool-metrics.js"
+      referrerpolicy="no-referrer"
+    ></script>
+  </head>
+  <body>
+    <header>
+      <nav>
+        <a href="/">CoolCode.ca</a> / <a href="../">Canadian Price Atlas</a>
+      </nav>
+    </header>
+    <main>
+      <h1>What changed at the grocery store?</h1>
+      <p class="intro">
+        Compare a basket across chains in one city. Then see which weeks grocery
+        prices rose or fell across Canada.
+      </p>
+      <p id="status" role="status">Loading the two charts…</p>
+      <div id="charts" hidden>
+        <section>
+          <div class="kicker">
+            01 &nbsp; / &nbsp;
+            <a href="https://grocerypulse.ca/free-data">GroceryPulse</a> ·
+            Canadian dollars
+          </div>
+          <h2>What would the same 50 items cost?</h2>
+          <div class="pick">
+            <label>City<select id="city"></select></label
+            ><label
+              >Snapshot<select id="period">
+                <option value="week">Weekly</option>
+                <option value="month">Monthly</option>
+              </select></label
+            ><label>Captured<select id="capture"></select></label>
+          </div>
+          <p id="changed" hidden>
+            The requested city or date is no longer in this snapshot. Check the
+            selection above.
+          </p>
+          <p id="spread" role="status"></p>
+          <ol id="bars" aria-label="Basket totals by chain"></ol>
+          <p class="note">
+            These totals describe sampled stores for each chain. A particular
+            location, brand or special can change your bill. Monthly entries are
+            dated snapshots. The archive starts in November 2026.
+          </p>
+          <p class="credit">
+            <a href="https://grocerypulse.ca/free-data"
+              >GroceryPulse basket totals</a
+            >
+            · <span id="basket-date"></span> ·
+            <a href="https://grocerypulse.ca/">Explore GroceryPulse</a>
+          </p>
+        </section>
+        <section>
+          <div class="kicker">
+            02 &nbsp; / &nbsp; <a href="https://vynn.ai/index">Vynn.AI</a> ·
+            National index
+          </div>
+          <h2>Which weeks got more expensive?</h2>
+          <p>
+            Start at 100 in the week of March 16, 2026. An index of 101 means
+            prices are about 1% higher than at the start. Vynn compares matching
+            items at the same stores each week. The mix changes over time.
+          </p>
+          <div class="reading" role="status">
+            <strong id="level"></strong><span id="change"></span>
+          </div>
+          <svg
+            id="plot"
+            viewBox="0 0 460 206"
+            role="img"
+            aria-label="Weekly Vynn grocery index. Select a point or use the slider below."
+          ></svg>
+          <label for="week">Move through the published weeks</label>
+          <input type="range" id="week" min="0" step="1" />
+          <div class="ends">
+            <span id="first"></span><span id="latest"></span>
+          </div>
+          <p id="matches"></p>
+          <a id="release">Read this week’s release at Vynn ↗</a>
+          <p class="note">
+            March 16 and 23 were setup weeks with very few comparisons. A break
+            in the line means no release. Weekly changes come from Vynn and can
+            differ slightly from changes calculated using rounded index levels.
+            Statistics Canada’s food CPI weights purchases by household
+            spending.
+          </p>
+          <details>
+            <summary>Read the weekly figures as a table</summary>
+            <table>
+              <thead>
+                <tr>
+                  <th>Week of</th>
+                  <th>Index</th>
+                  <th>Change</th>
+                  <th>Items</th>
+                </tr>
+              </thead>
+              <tbody id="rows"></tbody>
+            </table>
+          </details>
+          <p class="credit">
+            Vynn.AI. 2026.
+            <a href="https://vynn.ai/index"
+              >Vynn Canadian Grocery Price Index</a
+            >
+            (vynn-cgpi). <span id="index-date"></span> ·
+            <a href="https://vynn.ai/methodology">Method</a>
+          </p>
+        </section>
+      </div>
+      <footer>
+        <strong>Keep exploring</strong>
+        <p>
+          <a href="../">Compare individual grocery prices over time</a> ·
+          <a href="../receipt-time-machine/">Ring up a historical receipt</a> ·
+          <a href="/datadrawer/">Find another chart in Data Drawer</a>
+        </p>
+        <p>
+          Price Atlas checks these sources in its weekly build. Each chart shows
+          its own dates.
+        </p>
+      </footer>
+    </main>
+  </body>
+</html>
