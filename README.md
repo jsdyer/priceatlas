@@ -126,3 +126,5 @@ Public GitHub repositories can have scheduled workflows disabled after 60 days o
 
 The separate schedule guard remains a mitigation, not a scheduling guarantee. The independent [CoolCode refresh watchdog](https://github.com/jsdyer/jsdyer.github.io/blob/main/services/refresh-watchdog/README.md) is maintained in GitHub and uses the generated workflow and freshness registry; do not maintain another target list here. Using it requires installation on a Linux server and GitHub credentials with access to this repository. A generated target does not prove that a private server has adopted it; verify the installed service's report. The guard does not collect data, create dummy commits or change source/check timestamps. Successful collection and published data freshness still need monitoring.
 <!-- /schedule-reliability -->
+
+The Grocery Watch basket guide lists factual product types and reference quantities checked against the GroceryPulse example basket on December 9, 2026. It contains no store prices. Review the list, date, counts and search checks in web/grocery-watch/index.html and tests/browser_smoke.py if the source changes. Earlier baskets may differ.

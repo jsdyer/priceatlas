@@ -503,6 +503,16 @@ def main():
                     page.set_viewport_size({"width":width, "height":840})
                     page.goto(base+'grocery-watch/')
                     page.wait_for_selector('#bars li')
+                    page.click('#basket-guide summary')
+                    assert page.locator('#basket-guide dl div:visible').count()==50
+                    page.fill('#item-filter','eggs')
+                    assert page.locator('#basket-guide dl div:visible').count()==1
+                    assert '12' in page.inner_text('#basket-guide dl div:visible')
+                    page.fill('#item-filter','454g')
+                    assert page.locator('#basket-guide dl div:visible').count()==3
+                    page.fill('#item-filter','')
+                    assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
+                    page.click('#basket-guide summary')
                     assert page.locator('#rows tr').count() >= 38
                     page.locator('#week').press('Home')
                     assert 'Setup week' in page.inner_text('#matches')

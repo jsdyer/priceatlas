@@ -280,3 +280,37 @@ fetch("./data.json")
       $("status").append(" ", a);
     }
   });
+
+const itemFilter = document.getElementById("item-filter");
+function findItems() {
+  const words = itemFilter.value.trim().toLowerCase().split(/\s+/);
+  let count = 0,
+    total = 0;
+  for (const group of document.querySelectorAll(
+    "#basket-guide .contents section",
+  )) {
+    let matches = 0;
+    for (const item of group.querySelectorAll("dl div")) {
+      total++;
+      const text = [
+        group.querySelector("h3").textContent,
+        ...Array.from(item.children, (c) => c.textContent),
+      ]
+        .join(" ")
+        .toLowerCase()
+        .replace(/(\d)\s+(?=[a-z])/g, "$1");
+      item.hidden = !words.every((w) => text.includes(w));
+      if (!item.hidden) matches++;
+    }
+    group.hidden = !matches;
+    count += matches;
+  }
+  document.getElementById("item-count").textContent =
+    count +
+    " of " +
+    total +
+    " items" +
+    (count ? "" : " · Try another word or clear the search.");
+}
+itemFilter.addEventListener("input", findItems);
+findItems();
