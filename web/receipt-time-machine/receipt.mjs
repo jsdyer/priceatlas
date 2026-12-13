@@ -162,6 +162,8 @@ function initialize(data) {
     }
     el('slip-date').dateTime = month;
     el('slip-date').textContent = shortMonth(month);
+    el('work').href='../work-time/?'+new URLSearchParams({area:left.value,b:month,basket:[...basket].map(([id,q])=>id+':'+q).join(',')});
+    el('work').hidden=!basket.size;
     el('display').textContent = shortMonth(month);
     slider.setAttribute('aria-valuetext',shortMonth(month));
     el('prev').disabled = index === 0; el('next').disabled = index === months.length - 1;

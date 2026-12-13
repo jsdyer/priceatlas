@@ -378,6 +378,7 @@ function render() {
     ])),
   };
   const query = new URLSearchParams({ product: product.id, areas: areas.join(','), unit, from: min, through: max, month: inspectedMonth });
+  get('work-link').href='./work-time/?'+new URLSearchParams({product:product.id,area:areas[0],a:min,b:max});
   if (yearArea===get('year-area').value) query.set('yearArea',yearArea);
   if (previousView) {
     query.set('backFrom',previousView.first);

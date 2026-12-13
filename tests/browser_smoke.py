@@ -435,6 +435,15 @@ def main():
                 base = f'http://127.0.0.1:{server.server_port}/priceatlas/'
                 plain = browser.new_context(java_script_enabled=False, viewport={'width': 320, 'height': 640})
                 reader = plain.new_page()
+                page.goto(base+'work-time/')
+                page.wait_for_selector('#bars meter')
+                page.select_option('#basis','custom')
+                page.fill('#rate-a','26.05')
+                page.fill('#rate-b','29.15')
+                assert '26.05' not in page.url and '29.15' not in page.url
+                assert 'min' in page.inner_text('#bars')
+                page.select_option('#basis','average')
+                assert page.locator('#strip button').count() > 0
                 page.goto(base+'records/ground-beef/ontario/')
                 page.set_viewport_size({'width':320,'height':740})
                 expect(page.locator('#shelf')).to_be_visible()

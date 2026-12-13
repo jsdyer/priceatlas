@@ -1,7 +1,7 @@
 {
   "id": "priceatlas",
   "title": "Canadian Grocery Price Comparison",
-  "description": "Ring up an itemized grocery receipt across Canadian areas and months, compare Nunavut shelf prices and model Nutrition North subsidies by shipment.",
+  "description": "Compare grocery bills in dollars or minutes of work across months and provinces, check Nunavut shelf prices and model Nutrition North subsidies.",
   "category": "money",
   "tags": [
     "statcan",
@@ -20,7 +20,9 @@
     "food subsidies",
     "Vynn",
     "GroceryPulse",
-    "weekly grocery prices"
+    "weekly grocery prices",
+    "minutes of work",
+    "hourly wages"
   ],
   "icon": "shopping-basket",
   "url": "/priceatlas/",
@@ -29,7 +31,7 @@
   "access": "browser",
   "data_info": {
     "mode": "snapshot",
-    "detail": "Statistics Canada monthly retail prices for Canada, ten provinces, Whitehorse and Yellowknife. A separate March 2025 Government of Nunavut survey covers 25 communities. Federal subsidy rates have a separate review date. Separate charts show dated GroceryPulse baskets and the weekly Vynn Canadian Grocery Price Index.",
+    "detail": "Statistics Canada monthly retail prices for Canada, ten provinces, Whitehorse and Yellowknife. Work time uses monthly national or provincial employee wages. A separate March 2025 Government of Nunavut survey covers 25 communities. Federal subsidy rates have a separate review date. Separate charts show dated GroceryPulse baskets and the weekly Vynn Canadian Grocery Price Index.",
     "cadence": "Weekly"
   },
   "result_directory": {
@@ -39,7 +41,8 @@
       "nunavut-food-price-survey/",
       "receipt-time-machine/",
       "nutrition-north/",
-      "grocery-watch/"
+      "grocery-watch/",
+      "work-time/"
     ]
   }
 }
