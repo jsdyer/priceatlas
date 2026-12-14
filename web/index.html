@@ -132,6 +132,16 @@
     <div class="head"><h2 id="basket-heading">Your comparison basket</h2><button type="button" id="basket-export" disabled>Download basket CSV ↓</button></div>
     <p><a href="#explore">Choose another product</a> to add to this basket. Compare published package prices for the selected areas and exact From and Through months. Quantities count published packages.</p>
     <div id="basket-items"></div>
+    <details id="flyer" class="frame">
+      <summary>Check my flyer</summary>
+      <p>Compare one-pack offers with the Through month. Check brand, grade and date before comparing. Your entries stay in this tab and out of shared links and CSV files.</p>
+      <label>Monthly average for<select id="flyer-area"></select></label>
+      <p class="support">We count the lowest equivalent price for each product, rounded to cents per published package, then multiply by basket quantities. Unmatched items drop out of both subtotals.</p>
+      <p id="flyer-total" class="shelf-result" role="status"></p>
+      <ol id="flyer-ranking" aria-label="Matched products from most below to most above average"></ol>
+      <p class="support">For multi-buys and whole packs, open <a href="/basketmath/">Basket Math</a>. Only “Send my offer + average” includes your price and size.</p>
+      <div id="flyer-lines"></div>
+    </details>
     <p id="basket-status" role="status"></p>
     <div class="table-scroll"><table aria-label="Basket totals"><thead><tr><th scope="col">Area</th><th scope="col">From</th><th scope="col">Through</th><th scope="col">Change</th></tr></thead><tbody id="basket-totals"></tbody></table></div>
     <p class="support">A total appears only when every item has a published price in that area and month. Missing prices are listed above. These illustrative totals use monthly averages, not a store quote.</p>

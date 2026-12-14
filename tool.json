@@ -22,7 +22,9 @@
     "GroceryPulse",
     "weekly grocery prices",
     "minutes of work",
-    "hourly wages"
+    "hourly wages",
+    "flyer comparison",
+    "Basket Math"
   ],
   "icon": "shopping-basket",
   "url": "/priceatlas/",

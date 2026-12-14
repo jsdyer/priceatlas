@@ -9,7 +9,14 @@ Compare federal Nutrition North subsidies for a shipment to two of 124 communiti
 
 Set From and Through to the same month to rank the selected areas by price. Step through adjacent months with the arrows or open the history ending in that month. On a history chart, inspect any month and choose Compare this month by area.
 Compare the same shopping list in minutes of paid work. Choose a provincial median or average, or enter your own gross hourly rates for both months.
+Open Check my flyer in the basket or try a staple guide. A hypothetical $6.49 for 400 g of block cheese works out to $8.11 for 500 g, $0.70 above British Columbia’s October 2026 monthly average. Send the average alone or add your offer to check whole packs in Basket Math.
 <!-- /coolcode:guide -->
+
+### Check my flyer
+
+Add chart products to the comparison basket, select a checked area and use the Through month. Enter one pack price and size. Add another size to test alternatives. The list ranks matched lines by dollar difference. Each product contributes its lowest valid equivalent, rounded to cents per published package then multiplied by basket count. Missing prices, unrecognized packages, mismatched dimensions and incomplete offers are excluded from both subtotals. Compare brand, grade and date separately. The original CSV and published totals remain independent.
+
+`web/flyer.mjs` uses the snapshot mass and volume factors plus explicit item and dozen counts. Extend the reference rules and `tests/flyer.test.mjs` together. The staple guides use the same calculations. Only **Send my offer + average** includes typed inputs. Both transfer buttons write one same-tab entry under `coolcode:basketmath:priceatlas:v1` and navigate to `/basketmath/#priceatlas`. Basket Math removes it on arrival and rejects records older than two minutes. If navigation fails the entry can remain until tab closure. Both project paths must share an origin. No flyer feed, new refresh or shopper data in URLs. Keep the schema aligned with Basket Math’s `web/priceatlas.mjs`.
 
 The [annual comparison](https://coolcode.ca/priceatlas/#year-changes) follows the inspected month. It ranks percentage changes across all products in the snapshot, independent of the chart search. When exactly one local area is selected, that area opens first. Change the area independently and share the ranking. Opening a product switches to package prices across both endpoints and keeps the comparison basket. This unweighted count does not estimate household inflation. No extra input or refresh is needed.
 

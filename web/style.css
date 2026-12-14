@@ -305,3 +305,16 @@ main:has(.price-stage) { padding-block: 0; }
 .price-guide .month-bar {display:block;height:.4rem;background:var(--accent);margin:.15rem 0}
 .price-guide caption {text-align:left}
 @media print {.shelf-fields{display:none}}
+
+#flyer { margin:1rem 0 }
+#flyer summary { font-size:1.16rem; color:var(--accent); padding:.5rem 0 }
+#flyer-area { display:block; width:min(100%,26rem); margin:.3rem 0 }
+#flyer p { margin:.8rem 0 }
+#flyer fieldset { min-width:0; margin:1rem 0; padding:.8rem; border:1px solid var(--line) }
+#flyer legend { font-weight:700; max-width:100%; overflow-wrap:anywhere }
+#flyer output { display:block; margin:.5rem 0; font-variant-numeric:tabular-nums }
+#flyer .shelf-fields { align-items:end; margin-top:.7rem }
+#flyer .shelf-fields label { flex-basis:6rem }
+#flyer .quick { margin:.8rem 0 0; padding-top:.8rem; border-top:1px solid var(--line) }
+#flyer button,#shelf button { min-height:2.75rem }
+#flyer .shelf-fields button:enabled,#shelf-send:enabled { background:var(--accent); color:white }

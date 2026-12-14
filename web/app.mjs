@@ -1,3 +1,4 @@
+import {renderFlyer, removeOffers} from './flyer-basket.mjs';
 import { annualChanges } from './year-change.mjs';
 import { showMonth } from './month-view.mjs';
 import { openCheckout } from './checkout.mjs';
@@ -420,7 +421,7 @@ function renderBasket() {
     const remove = element('button', 'Remove');
     remove.type = 'button';
     remove.setAttribute('aria-label', 'Remove ' + product.name);
-    remove.addEventListener('click', () => { basket.delete(product.id); renderBasket(); });
+    remove.addEventListener('click', () => { basket.delete(product.id); removeOffers(product.id); renderBasket(); });
     row.append(name, label, remove);
     return row;
   }));
@@ -428,6 +429,7 @@ function renderBasket() {
   const dates = [fields.from.value, fields.through.value];
   const indexes = dates.map(date => data.months.indexOf(date));
   const valid = areas.length && indexes.every(index => index >= 0) && dates[0] <= dates[1];
+  renderFlyer(products, basket, valid ? areas : [], data.groups, dates[1], indexes[1]);
   get('basket-export').disabled = !valid;
   if (!valid) {
     get('basket-status').textContent = 'Select an area and valid From and Through months within the data range.';

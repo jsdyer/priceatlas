@@ -1,55 +1,43 @@
-// Scale exact decimal quantities before rounding to cents. A pound is 453.59237 g.
+import {compareOffer, explain, transfer} from './flyer.mjs';
 const panel = document.querySelector('#shelf');
 const size = document.querySelector('#size');
 const unit = document.querySelector('#size-unit');
 const price = document.querySelector('#shelf-price');
 const result = document.querySelector('#shelf-result');
-const cents = new Intl.NumberFormat('en-CA', {style:'currency',currency:'CAD'});
-const money = n => cents.format(Number(n)/100);
-function decimal(value) {
-  const [whole,part=''] = value.split('.');
-  return [BigInt(whole+part), 10n ** BigInt(part.length)];
-}
-function rounded(n,d) { return (2n*n+d)/(2n*d); }
+const send = document.querySelector('#shelf-send');
+const {product,area,month} = panel.dataset;
+const base = {
+  quantity:String(Number(panel.dataset.package)), price:Number(panel.dataset.price).toFixed(2),
+  unit:({eggs:'each', L:'mL', g:'g'})[unit.options[0].text]
+};
+const ref = {product,area,month,base};
 function compare() {
-  if (!/^\d*\.?\d{0,5}$/.test(size.value) || !(size.valueAsNumber>0)) {
-    result.textContent='Enter a positive package size with up to five decimal places.';
-    return;
+  let quantity = size.value;
+  let selected = unit.selectedOptions[0].text;
+  if (base.unit==='each') {
+    selected = 'each';
+    if (/^\d{0,10}(?:\.\d{1,5})?$/.test(quantity) && Number(quantity)>0) {
+      quantity = String(Number(quantity)*Number(unit.value));
+      if (!Number.isInteger(Number(quantity))) {
+        result.textContent='Enter a quantity that gives whole eggs.';
+        send.disabled=true;
+        return;
+      }
+    }
   }
-  const [n,d]=decimal(size.value), [factor,scale]=decimal(unit.value);
-  const quantity=n*factor, divisor=d*scale;
-  if (unit.options[0].text==='eggs' && quantity%divisor!==0n) {
-    result.textContent='Enter a quantity that gives whole eggs.';
-    return;
-  }
-  const [pack,precision]=decimal(panel.dataset.package);
-  const [avg,den]=decimal(panel.dataset.price);
-  const benchmark=rounded(100n*avg*quantity*precision,den*divisor*pack);
-  if (benchmark>BigInt(Number.MAX_SAFE_INTEGER)) {
-    result.textContent='Try a smaller package size.';
-    return;
-  }
-  const answer=money(benchmark)+' for this size at the published unit rate.';
-  if (!price.value && !price.validity.badInput) {
-    result.textContent=answer;
-    return;
-  }
-  if (!/^\d*\.?\d{0,2}$/.test(price.value) || !(price.valueAsNumber>=0)) {
-    result.textContent='Enter a store total of zero or more with up to two decimal places.';
-    return;
-  }
-  const [cost,scaleCost]=decimal(price.value);
-  const difference=rounded(100n*cost,scaleCost)-benchmark;
-  const normalized=rounded(100n*cost*pack*divisor,scaleCost*precision*quantity);
-  if (normalized>BigInt(Number.MAX_SAFE_INTEGER) || difference>BigInt(Number.MAX_SAFE_INTEGER)) {
-    result.textContent='Try a smaller price.';
-    return;
-  }
-  const relative=difference===0n ? 'the same to the cent' :
-    money(difference<0n ? -difference : difference)+(difference<0n ? ' below that amount' : ' above that amount');
-  result.textContent=answer+' Your price is '+relative+', equivalent to '+money(normalized)+' '+panel.dataset.basis+'.';
+  const answer = compareOffer(base,{quantity,unit:selected,price:price.validity.badInput ? '?' : price.value});
+  result.textContent = explain(answer,panel.dataset.basis);
+  send.disabled = !answer.offer;
+  return answer.offer;
 }
 panel.addEventListener('input',compare);
+send.addEventListener('click',()=>{
+  const offer = compare();
+  if (offer) result.textContent=transfer(ref,offer) || result.textContent;
+});
+document.querySelector('#shelf-average').addEventListener('click',()=>{
+  result.textContent=transfer(ref) || result.textContent;
+});
 compare();
 document.querySelector('#shelf-static').hidden=true;
 panel.hidden=false;

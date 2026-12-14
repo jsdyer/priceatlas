@@ -82,7 +82,7 @@ def record_shell(title, description, path, content, product_label=None):
 <main class="wrap price-guide"><nav class="crumbs" aria-label="Breadcrumb">{crumbs}</nav>{content}</main></body></html>"""
 
 
-def shelf_check(price, quantity, ratio, basis, name, period):
+def shelf_check(price, quantity, ratio, basis, name, period, label, key):
     # Multipliers express each selectable unit in the same base as the example.
     count, unit = quantity.split(" ", 1)
     if unit == "eggs":
@@ -98,14 +98,17 @@ def shelf_check(price, quantity, ratio, basis, name, period):
     package = (Decimal(count) * units[unit] / ratio).quantize(Decimal(".00001"))
     options = "".join(f'<option value="{factor}"{" selected" if key==unit else ""}>{key}</option>'
                       for key, factor in units.items())
-    return f"""<div id="shelf" hidden data-package="{package}" data-price="{price}" data-basis="{escape(basis)}">
+    return f"""<div id="shelf" hidden data-product="{escape(label)}" data-area="{escape(name)}" data-month="{key}" data-package="{package}" data-price="{price}" data-basis="{escape(basis)}">
 <div class="shelf-fields">
 <label>Package size<input id="size" type="number" inputmode="decimal" min="0.00001" step="any" value="{count}"></label>
 <label>Unit<select id="size-unit">{options}</select></label>
 <label>Store price (CAD)<input id="shelf-price" type="number" inputmode="decimal" min="0" step=".01" placeholder="Optional"></label>
 </div>
 <p class="shelf-result"><b>{escape(name)} · {escape(period)}</b><br><output id="shelf-result" for="size size-unit shelf-price"></output></p>
-<small>Enter the total for one package. The comparison scales the published average to that size. Your entries stay in this tab.</small>
+<small>Enter the total for one package. Brand, grade and flyer date may differ from this monthly average.</small>
+<p>Check a multi-buy in <a href="/basketmath/">Basket Math</a>. Only the second button carries your price and size. Both transfers stay in this tab.</p>
+<div class="quick"><button id="shelf-average" type="button">Open with average only</button>
+<button id="shelf-send" type="button" disabled>Send my offer + average</button></div>
 </div><script type="module" src="/priceatlas/shelf.mjs"></script>"""
 
 
@@ -153,7 +156,7 @@ def detail(snapshot, product, spec, code, paths):
     content += (f'<section class="guide-card"><h2>Is your shelf price higher or lower?</h2><p id="shelf-static">At this average, '
                 f'<strong>{escape(quantity)} works out to {equivalent}</strong>. Compare a shelf or flyer price for the same quantity. '
                 'A different package size or brand can have a different unit price.</p>'
-                f'{shelf_check(price, quantity, ratio, basis, name, period)}'
+                f'{shelf_check(price, quantity, ratio, basis, name, period, label, key)}'
                 f'<p>{link("/priceatlas/?" + query, "Open this item in the price chart and basket")}</p></section>')
 
     if slug == "eggs":
