@@ -201,6 +201,13 @@ def version_assets(stage):
     references = re.compile(r"([\"'])((?:\.\./|\./)[^\"'?]+)\1")
     for path in [*stage.glob("work-time/*.html"), *stage.glob("work-time/*.mjs"), *stage.glob("grocery-watch/*.html"), *stage.glob("grocery-watch/*.mjs"), *stage.glob("nutrition-north/*.html"), stage / "index.html", *stage.glob("*.mjs"), *stage.glob("receipt-time-machine/*.mjs"), stage / "receipt-time-machine/index.html"]:
         path.write_text(references.sub(lambda match: local_reference(match, path.parent), path.read_text(encoding="utf-8")), encoding="utf-8")
+    # Generated staple pages use site-root asset links. Keep the embedded
+    # package history and its reader on the same version as the main chart.
+    for page in stage.glob("records/**/*.html"):
+        text = page.read_text(encoding="utf-8")
+        for asset in ("shelf.mjs", "style.css"):
+            text = text.replace(f'"/priceatlas/{asset}"', f'"/priceatlas/{asset}?v={version}"')
+        page.write_text(text, encoding="utf-8")
     return version
 
 

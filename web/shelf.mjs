@@ -1,4 +1,7 @@
 import {compareOffer, explain, transfer} from './flyer.mjs';
+import {priceWindow, showHistory} from './price-history.mjs';
+const historyPanel = document.querySelector('#shelf-history');
+const pairs = JSON.parse(historyPanel?.dataset.history || '[]');
 const panel = document.querySelector('#shelf');
 const size = document.querySelector('#size');
 const unit = document.querySelector('#size-unit');
@@ -11,6 +14,7 @@ const base = {
   unit:({eggs:'each', L:'mL', g:'g'})[unit.options[0].text]
 };
 const ref = {product,area,month,base};
+const history = priceWindow(pairs.map(pair=>pair[0]),pairs.map(pair=>pair[1]),month);
 function compare() {
   let quantity = size.value;
   let selected = unit.selectedOptions[0].text;
@@ -19,13 +23,19 @@ function compare() {
     if (/^\d{0,10}(?:\.\d{1,5})?$/.test(quantity) && Number(quantity)>0) {
       quantity = String(Number(quantity)*Number(unit.value));
       if (!Number.isInteger(Number(quantity))) {
+        historyPanel?.replaceChildren();
         result.textContent='Enter a quantity that gives whole eggs.';
         send.disabled=true;
         return;
       }
     }
   }
-  const answer = compareOffer(base,{quantity,unit:selected,price:price.validity.badInput ? '?' : price.value});
+  const draft={quantity,unit:selected,price:price.validity.badInput ? '?' : price.value};
+  const answer = compareOffer(base,draft);
+  if (historyPanel) {
+    if (answer.error) historyPanel.replaceChildren();
+    else showHistory(historyPanel,history,base,draft,true);
+  }
   result.textContent = explain(answer,panel.dataset.basis);
   send.disabled = !answer.offer;
   return answer.offer;

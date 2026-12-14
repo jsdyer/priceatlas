@@ -96,6 +96,19 @@ class NormalizationTests(unittest.TestCase):
         self.assertEqual(unit_size('Apples, per kilogram'), {'quantity': 1, 'unit': 'kg'})
         self.assertIsNone(unit_size('Eggs, 1 dozen'))
 
+    def test_staple_history_reader_and_css_are_versioned(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            stage = Path(temporary) / 'site'
+            shutil.copytree(ROOT / 'web', stage)
+            (stage / 'snapshot.json').write_text('{"test":1}')
+            guide = stage / 'records' / 'eggs' / 'index.html'
+            guide.parent.mkdir(parents=True)
+            guide.write_text('<script src="/priceatlas/shelf.mjs"></script><link href="/priceatlas/style.css">')
+            version = version_assets(stage)
+            for asset in ('shelf.mjs', 'style.css'):
+                self.assertIn(f'/priceatlas/{asset}?v={version}', guide.read_text())
+            self.assertIn(f'price-history.mjs?v={version}', (stage / 'shelf.mjs').read_text())
+
     def test_entire_asset_graph_is_versioned_together(self):
         with tempfile.TemporaryDirectory() as temporary:
             stage = Path(temporary) / 'site'

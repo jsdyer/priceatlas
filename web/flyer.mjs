@@ -11,19 +11,26 @@ export const money = cents => currency.format(Number(cents)/100);
 export const difference = cents => cents === 0n ? 'equal to the average' :
   money(cents < 0n ? -cents : cents)+(cents < 0n ? ' below' : ' above')+' the average';
 
-export function reference(product, area, month, price) {
-  if (!Number.isFinite(price)) return null;
+export function packageSize(product) {
   let unit, quantity;
   if (product.unit && ['kg','L'].includes(product.unit.unit)) {
     unit = product.unit.unit === 'kg' ? 'g' : 'mL';
     quantity = String(Number((product.unit.quantity*1000).toFixed(5)));
   } else {
     const dozen = product.name.match(/, (\d+) dozen$/);
+    if (product.name==='Tea (20 bags)') return {quantity:'20',unit:'each'};
     if (!dozen && !product.name.endsWith(', unit')) return null;
     quantity = dozen ? String(12*Number(dozen[1])) : '1';
     unit = 'each';
   }
-  return {product:product.name.split(', ')[0], area, month, base:{quantity,unit,price:price.toFixed(2)}};
+  return {quantity,unit};
+}
+
+export function reference(product, area, month, price) {
+  if (!Number.isFinite(price)) return null;
+  const size=packageSize(product);
+  if (!size) return null;
+  return {product:product.name.split(', ')[0], area, month, base:{...size,price:price.toFixed(2)}};
 }
 
 export function compareOffer(base, {quantity, unit, price}) {

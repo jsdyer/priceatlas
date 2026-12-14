@@ -37,7 +37,7 @@
       <div class="price-intro">
         <div class="market-name"><img src="./basket.webp" width="80" height="79" alt="">Canadian Price Atlas</div>
         <h1 id="price-heading">Compare grocery price history across Canada</h1>
-        <p>Monthly averages in Canadian dollars. <a href="#sale-prices">Sale prices count.</a> <a id="work-link" href="./work-time/">Minutes of work</a> · <a id="year-link" href="#year-changes" hidden>What got cheaper?</a></p>
+        <p>Monthly averages in Canadian dollars. <a href="#sale-prices">Sale prices count.</a> <a id="work-link" href="./work-time/">Minutes of work</a> · <a id="check-link" href="#price-check" hidden>Check a shelf price</a> · <a id="year-link" href="#year-changes" hidden>What got cheaper?</a></p>
         <div id="product-pickers" hidden>
           <label>Find a product<input id="search" type="search" placeholder="Coffee, eggs, milk…"></label>
           <label>Product · gaps marked<select id="product" aria-describedby="product-stock"></select></label>
@@ -84,6 +84,27 @@
   </section>
   <div class="wrap price-details">
   <noscript>Enable JavaScript to change the comparison, or browse the published price guides and Statistics Canada source below.</noscript>
+  <section id="price-check" class="frame" aria-labelledby="check-heading" hidden>
+    <div class="head">
+      <h2 id="check-heading">How does your price compare?</h2>
+      <a href="#search">Change product ↑</a>
+    </div>
+    <p><b id="check-name"></b> · <span id="check-period"></span> · <a href="#through">Change end month</a></p>
+    <div class="shelf-fields" id="check-fields">
+      <label>Compare with<select id="check-area"></select></label>
+      <label>Package size<input id="check-size" inputmode="decimal" maxlength="16" autocomplete="off"></label>
+      <label>Unit<select id="check-unit"></select></label>
+      <label>Your price (CAD)<input id="check-price" inputmode="decimal" maxlength="16" autocomplete="off" placeholder="Enter pack price"></label>
+    </div>
+    <button id="check-example" type="button" hidden>Try $5.89 for 400 g</button>
+    <div id="check-result" class="check-history"></div>
+    <small>Statistics Canada area averages include sale prices. Brands and grades vary.</small>
+    <div id="check-transfer" hidden>
+      <button id="check-send" type="button">Compare whole packs in Basket Math</button>
+      <small>Only this button sends your pack, price and the monthly average. They stay in this tab.</small>
+      <output id="check-error"></output>
+    </div>
+  </section>
   <section id="filters" aria-labelledby="filters-heading">
     <div class="head"><h2 id="filters-heading">Compare areas and dates</h2><button type="button" id="export" disabled>Download CSV ↓</button></div>
     <div id="controls" hidden>

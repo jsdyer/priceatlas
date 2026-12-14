@@ -82,7 +82,7 @@ def record_shell(title, description, path, content, product_label=None):
 <main class="wrap price-guide"><nav class="crumbs" aria-label="Breadcrumb">{crumbs}</nav>{content}</main></body></html>"""
 
 
-def shelf_check(price, quantity, ratio, basis, name, period, label, key):
+def shelf_check(price, quantity, ratio, basis, name, period, label, key, history):
     # Multipliers express each selectable unit in the same base as the example.
     count, unit = quantity.split(" ", 1)
     if unit == "eggs":
@@ -105,6 +105,7 @@ def shelf_check(price, quantity, ratio, basis, name, period, label, key):
 <label>Store price (CAD)<input id="shelf-price" type="number" inputmode="decimal" min="0" step=".01" placeholder="Optional"></label>
 </div>
 <p class="shelf-result"><b>{escape(name)} · {escape(period)}</b><br><output id="shelf-result" for="size size-unit shelf-price"></output></p>
+<div class="check-history" id="shelf-history" data-history="{escape(json.dumps(history))}"></div>
 <small>Enter the total for one package. Brand, grade and flyer date may differ from this monthly average.</small>
 <p>Check a multi-buy in <a href="/basketmath/">Basket Math</a>. Only the second button carries your price and size. Both transfers stay in this tab.</p>
 <div class="quick"><button id="shelf-average" type="button">Open with average only</button>
@@ -153,10 +154,12 @@ def detail(snapshot, product, spec, code, paths):
     areas = code + ",CA" if code != "CA" else "CA,BC,ON,NS"
     areas = ",".join(a for a in areas.split(",") if snapshot["coverage"][a]["status"] == "published")
     query = urlencode({"product": product["id"], "areas": areas, "from": snapshot["months"][max(0, latest - 35)], "through": key})
+    start = max(0, latest - 11)
+    history = list(zip(snapshot["months"][start:latest + 1], series[start:latest + 1]))
     content += (f'<section class="guide-card"><h2>Is your shelf price higher or lower?</h2><p id="shelf-static">At this average, '
                 f'<strong>{escape(quantity)} works out to {equivalent}</strong>. Compare a shelf or flyer price for the same quantity. '
                 'A different package size or brand can have a different unit price.</p>'
-                f'{shelf_check(price, quantity, ratio, basis, name, period, label, key)}'
+                f'{shelf_check(price, quantity, ratio, basis, name, period, label, key, history)}'
                 f'<p>{link("/priceatlas/?" + query, "Open this item in the price chart and basket")}</p></section>')
 
     if slug == "eggs":

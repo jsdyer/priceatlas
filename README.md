@@ -1,6 +1,8 @@
 # Canadian Price Atlas
 
 <!-- coolcode:guide -->
+Choose a product and open Check a shelf price. Enter a pack size and price to see how many of the last 12 monthly averages were lower in your area. Try $5.89 for 400 g of block cheese in BC through October 2026. Eight months were cheaper even though the October average works out to $5.93. Open the monthly prices or send the comparison to Basket Math to check whole packs.
+
 See which groceries got cheaper or more expensive in a year. Choose an area, inspect a month and open any ranked product on the chart. Only published packages priced in both months count.
 
 Compare a 50-item basket across local chains with GroceryPulse, then move through the weekly Vynn Canadian Grocery Price Index. Each chart shows its own dates.
@@ -11,6 +13,14 @@ Set From and Through to the same month to rank the selected areas by price. Step
 Compare the same shopping list in minutes of paid work. Choose a provincial median or average, or enter your own gross hourly rates for both months.
 Open Check my flyer in the basket or try a staple guide. A hypothetical $6.49 for 400 g of block cheese works out to $8.11 for 500 g, $0.70 above British Columbia’s October 2026 monthly average. Send the average alone or add your offer to check whole packs in Basket Math.
 <!-- /coolcode:guide -->
+
+### Check a shelf price
+
+[Try BC block cheese through October 2026](https://coolcode.ca/priceatlas/?product=v1353834288&areas=BC&through=2026-10#price-check) and select **Try $5.89 for 400 g**. The 500 g monthly averages scale to $5.70–$5.97 for 400 g. Eight months came in below this example and four above it. A single month's comparison can give a different impression from the full year.
+
+The checker, individual staple guides and each valid flyer offer use the same 12 calendar months ending with the selected Through month or the guide's dated price. Each Statistics Canada average is scaled to the entered pack size and rounded to cents before counting lower, equal and higher prices. The flyer subtotal still uses the published package as its basis. The two comparisons can differ by rounding. Missing months stay blank and never extend the window. The end month needs its own price for a Basket Math transfer. Prices describe an area and a category. A brand, grade or specific store can differ.
+
+Adjust calendar logic in `web/price-history.mjs`, unit handling in `web/flyer.mjs` and generated guide histories in `scripts/grocery_guides.py`. The guides embed only their own recent observations. The main checker uses the existing monthly snapshot and never sends the typed fields to a server. Only the explicit whole-pack action hands the inputs to Basket Math. There is no new API, collection schedule or data permission.
 
 ### Check my flyer
 

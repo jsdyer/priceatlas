@@ -318,3 +318,34 @@ main:has(.price-stage) { padding-block: 0; }
 #flyer .quick { margin:.8rem 0 0; padding-top:.8rem; border-top:1px solid var(--line) }
 #flyer button,#shelf button { min-height:2.75rem }
 #flyer .shelf-fields button:enabled,#shelf-send:enabled { background:var(--accent); color:white }
+
+#check-link { color:var(--signal); font-weight:700 }
+#price-check { border-left:.34rem solid var(--accent); margin:0 0 1.8rem; scroll-margin-top:.8rem }
+#price-check h2 { font-size:clamp(1.4rem,3.2vw,2.1rem) }
+#check-fields { margin:1rem 0 .6rem; font-weight:700; font-size:.92rem }
+#check-fields input,#check-fields select { font-weight:500; font-size:1rem }
+#check-fields label:first-child { flex-grow:2; flex-basis:15rem }
+#check-fields label:nth-child(3) { flex-basis:6rem }
+#check-example { margin-bottom:.3rem }
+.check-history:not(:empty) { container-type:inline-size; background:#edf3e9; color:#183c29; padding:.8rem 1rem; margin:.75rem 0; font-variant-numeric:tabular-nums; overflow-wrap:anywhere }
+.check-history strong { font-size:1.07rem }
+.check-history p,#flyer .check-history p { margin:.25rem 0 }
+.check-history summary,#flyer .check-history summary { cursor:pointer; font-size:.9rem; font-weight:700; text-decoration:underline; text-underline-offset:.2em; padding:.5rem 0 .12rem }
+.check-history ol { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); list-style:none; padding:0; margin:.75rem 0; gap:.45rem }
+.check-history li { display:grid; align-content:start; gap:.12rem; color:var(--ink); background:var(--white); padding:.55rem; border-top:.25rem solid var(--line) }
+.check-history li[data-side=below] { border-color:var(--accent) }
+.check-history li[data-side=above] { border-color:var(--second) }
+.check-history li[data-side=match] { border-color:var(--third) }
+.check-history li span,.check-history li small { font-size:.82rem }
+#check-transfer { margin-top:.75rem }
+#check-transfer button { color:white; background:var(--accent); padding:.7rem; margin-right:.5rem }
+#check-transfer button:hover { background:var(--coal) }
+@container (min-width:24rem) { .check-history ol { grid-template-columns:repeat(3,minmax(0,1fr)) } }
+@container (min-width:32rem) { .check-history ol { grid-template-columns:repeat(4,minmax(0,1fr)) } }
+@container (min-width:48rem) { .check-history ol { grid-template-columns:repeat(6,minmax(0,1fr)) } }
+@media (max-width:560px) {
+  #check-fields label { flex-basis:100% }
+  #check-fields label:nth-child(2) { flex-basis:6rem }
+  .check-history:not(:empty) { padding:.7rem }
+  .check-history li { padding:.35rem }
+}

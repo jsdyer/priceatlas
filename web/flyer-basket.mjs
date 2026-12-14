@@ -1,5 +1,6 @@
 import {element, get, setOptions} from './series.mjs';
 import {factors, reference, compareOffer, money, difference, explain, transfer} from './flyer.mjs';
+import {priceWindow, showHistory} from './price-history.mjs';
 
 const drafts = new Map();
 export const removeOffers = id => drafts.delete(id);
@@ -11,11 +12,13 @@ function button(text, action) {
   return control;
 }
 
-function editor(ref,draft,onChange) {
+function editor(ref,draft,onChange,history) {
   const row = element('div');
   const fields = element('div');
   fields.className = 'shelf-fields';
   const result = element('output');
+  const trend = element('div');
+  trend.className='check-history';
   const send = button('Send my offer + average',()=>{
     const {offer} = compareOffer(ref.base,draft);
     if (offer) result.textContent = transfer(ref,offer) || result.textContent;
@@ -24,6 +27,8 @@ function editor(ref,draft,onChange) {
     const answer = compareOffer(ref.base,draft);
     result.textContent = explain(answer,'for '+ref.base.quantity+' '+(ref.base.unit==='each' ? 'items' : ref.base.unit));
     send.disabled = !answer.offer;
+    if (answer.offer) showHistory(trend,history,ref.base,answer.offer,true);
+    else trend.replaceChildren();
   }
   for (const [key,title] of [['price','Price (CAD)'],['quantity','Size'],['unit','Unit']]) {
     const label = element('label',title);
@@ -44,16 +49,16 @@ function editor(ref,draft,onChange) {
     fields.append(label);
   }
   fields.append(send);
-  row.append(fields,result);
+  row.append(fields,result,trend);
   update();
   return row;
 }
 
-export function renderFlyer(products,basket,areas,groups,month,index) {
+export function renderFlyer(products,basket,areas,groups,month,index,months) {
   const select = get('flyer-area');
   setOptions(select,areas.map(code=>[code,groups[code]+' · '+month]),select.value);
   select.disabled = !areas.length;
-  select.onchange = ()=>renderFlyer(products,basket,areas,groups,month,index);
+  select.onchange = ()=>renderFlyer(products,basket,areas,groups,month,index,months);
   const area = select.value;
   const lines = get('flyer-lines');
   lines.replaceChildren();
@@ -90,8 +95,9 @@ export function renderFlyer(products,basket,areas,groups,month,index) {
     entries.push({ref,offers,count:BigInt(basket.get(product.id))});
     const actions = element('div');
     actions.className='quick';
+    const history=priceWindow(months,product.regions[area],month);
     function appendOffer(offer) {
-      const input=editor(ref,offer,summarize);
+      const input=editor(ref,offer,summarize,history);
       input.append(button('Remove offer',()=>{
         offers.splice(offers.indexOf(offer),1);
         input.remove();

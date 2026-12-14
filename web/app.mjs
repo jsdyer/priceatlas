@@ -1,3 +1,4 @@
+import {renderPriceCheck} from './price-check.mjs';
 import {renderFlyer, removeOffers} from './flyer-basket.mjs';
 import { annualChanges } from './year-change.mjs';
 import { showMonth } from './month-view.mjs';
@@ -265,6 +266,7 @@ function render() {
   const badRange = !validMonth(min) || !validMonth(max) || min > max ||
     min < data.months[0] || max > data.months.at(-1);
   const indexes = data.months.map((_, n) => n).filter(n => data.months[n] >= min && data.months[n] <= max);
+  renderPriceCheck(data,product,areas,badRange?null:max);
   get('year-link').hidden=get('year-changes').hidden=badRange;
   if (!badRange) {
     if (!indexes.some(i=>data.months[i]===inspectedMonth)) inspectedMonth=max;
@@ -429,7 +431,7 @@ function renderBasket() {
   const dates = [fields.from.value, fields.through.value];
   const indexes = dates.map(date => data.months.indexOf(date));
   const valid = areas.length && indexes.every(index => index >= 0) && dates[0] <= dates[1];
-  renderFlyer(products, basket, valid ? areas : [], data.groups, dates[1], indexes[1]);
+  renderFlyer(products, basket, valid ? areas : [], data.groups, dates[1], indexes[1], data.months);
   get('basket-export').disabled = !valid;
   if (!valid) {
     get('basket-status').textContent = 'Select an area and valid From and Through months within the data range.';
@@ -545,6 +547,7 @@ async function load() {
     render();
     const initial = get('opening-observation');
     if (initial) initial.hidden = true;
+    if (location.hash === '#price-check') get('price-check').scrollIntoView();
     if (location.hash === '#year-changes') get('year-changes').scrollIntoView();
     if (location.hash === '#plot') get(get('history-range').hidden ? 'plot' : 'history-range').scrollIntoView();
   } catch (error) {
