@@ -91,6 +91,35 @@ class NormalizationTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'Duplicate'):
             normalize(table(rows))
 
+    def test_series_identity_is_unique_and_independent_of_row_order(self):
+        for other in ['v1001', 'v1100']:
+            rows = fixture()
+            for row in rows:
+                if row['VECTOR'] == other:
+                    row['VECTOR'] = 'v1000'
+            with self.subTest(other=other), self.assertRaisesRegex(ValueError, 'multiple product or area'):
+                normalize(table(reversed(rows)))
+        rows = [row for row in fixture() if row['VECTOR'] != 'v1000']
+        with self.assertRaisesRegex(ValueError, 'national product identifier'):
+            normalize(table(rows))
+
+    def test_missing_rows_fail_but_explicit_unpublished_prices_are_allowed(self):
+        for month in ['2024-10', '2026-09']:
+            rows = fixture()
+            target = next(row for row in rows if row['GEO'] == 'British Columbia' and row['REF_DATE'] == month)
+            rows.remove(target)
+            with self.subTest(month=month), self.assertRaisesRegex(ValueError, f'Missing observation row.*BC, {month}'):
+                normalize(table(rows))
+            rows.append({**target, 'STATUS': '..', 'VALUE': ''})
+            data = normalize(table(rows))
+            self.assertIsNone(data['products'][0]['regions']['BC'][data['months'].index(month)])
+
+    def test_rejects_duplicate_header_and_truncated_row(self):
+        for suffix, body, error in [(',VALUE', '', 'headers'), ('', '2025-01,Canada', 'columns')]:
+            source = io.StringIO(','.join(FIELDS) + suffix + '\n' + body)
+            with self.assertRaisesRegex(ValueError, error):
+                normalize(csv.DictReader(source))
+
     def test_package_units_are_not_guessed(self):
         self.assertEqual(unit_size('Milk, 500 millilitres'), {'quantity': .5, 'unit': 'L'})
         self.assertEqual(unit_size('Apples, per kilogram'), {'quantity': 1, 'unit': 'kg'})

@@ -94,13 +94,17 @@ def month_range(first, last):
 
 def normalize(table, historical=False):
     fields = {"REF_DATE", "GEO", "Products", "UOM", "SCALAR_FACTOR", "VECTOR", "VALUE", "STATUS"}
-    if not fields.issubset(table.fieldnames or []):
+    headers = table.fieldnames or []
+    if not fields.issubset(headers) or len(set(headers)) != len(headers):
         raise ValueError("Statistics Canada CSV headers changed.")
+    identities = {}
     vectors = defaultdict(dict)
     values = defaultdict(lambda: defaultdict(dict))
     groups = set()
     dates = set()
     for row in table:
+        if None in row or None in row.values():
+            raise ValueError("Statistics Canada CSV row has the wrong number of columns.")
         geography = GEOGRAPHIES.get(row["GEO"])
         if not geography:
             raise ValueError(f"Unreviewed source geography: {row['GEO']!r}.")
@@ -111,6 +115,8 @@ def normalize(table, historical=False):
         if row["UOM"] != "Dollars" or row["SCALAR_FACTOR"] != "units":
             raise ValueError(f"Unexpected measurement unit: {row['UOM']} ({row['SCALAR_FACTOR']}).")
         name = row["Products"].strip()
+        if not name:
+            raise ValueError("Missing product label.")
         seen = values[name][geography]
         if month in seen:
             raise ValueError(f"Duplicate observation for {name!r}, {geography}, {month}.")
@@ -123,6 +129,8 @@ def normalize(table, historical=False):
             raise ValueError(f"Invalid vector: {source_id}.")
         if geography in vectors[name] and vectors[name][geography] != source_id:
             raise ValueError(f"StatCan vector changed for {name!r}, {geography}.")
+        if identities.setdefault(source_id, (name, geography)) != (name, geography):
+            raise ValueError(f"StatCan vector {source_id} identifies multiple product or area series.")
         vectors[name][geography] = source_id
         seen[month] = round(amount, 2) if amount is not None else None
         dates.add(month)
@@ -132,6 +140,16 @@ def normalize(table, historical=False):
     if not expected.issubset(groups) or len(dates) < 36 or len(values) < 50:
         raise ValueError("Snapshot is smaller than expected or is missing required published areas.")
     axis = month_range(min(dates), max(dates))
+    # The full table includes rows even when a price is suppressed. New series
+    # can start later, but a missing row after that point needs review.
+    for name, regions in values.items():
+        if not historical and "CA" not in regions:
+            raise ValueError(f"Missing national product identifier for {name!r}.")
+        for code, series in regions.items():
+            first = min(series)
+            for month in axis:
+                if month >= first and month not in series:
+                    raise ValueError(f"Missing observation row for {name!r}, {code}, {month}.")
     return {
         "source": TABLE,
         "built": datetime.now(timezone.utc).isoformat(timespec="seconds"),
