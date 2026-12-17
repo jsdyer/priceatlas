@@ -403,6 +403,7 @@ function render() {
   };
   const query = new URLSearchParams({ product: product.id, areas: areas.join(','), unit, from: min, through: max, month: inspectedMonth });
   const area=focusArea(areas);
+  get('shrink').href='./shrinkflation/?'+new URLSearchParams({product:product.id,area});
   get('work-link').hidden=false;
   get('work-link').textContent='Minutes of work · '+data.groups[area];
   get('work-link').href='./work-time/?'+new URLSearchParams({product:product.id,area,a:min,b:max});

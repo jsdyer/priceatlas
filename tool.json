@@ -1,7 +1,7 @@
 {
   "id": "priceatlas",
   "title": "Canadian Grocery Price Comparison",
-  "description": "Compare grocery bills in dollars or minutes of work across months and provinces, check Nunavut shelf prices and model Nutrition North subsidies.",
+  "description": "Compare grocery bills across provinces and months, separate price increases from smaller packages, and check the cost in minutes of work.",
   "category": "money",
   "tags": [
     "statcan",
@@ -24,7 +24,11 @@
     "minutes of work",
     "hourly wages",
     "flyer comparison",
-    "Basket Math"
+    "Basket Math",
+    "shrinkflation",
+    "price per 100 g",
+    "package sizes",
+    "receipt comparison"
   ],
   "icon": "shopping-basket",
   "url": "/priceatlas/",
@@ -44,7 +48,8 @@
       "receipt-time-machine/",
       "nutrition-north/",
       "grocery-watch/",
-      "work-time/"
+      "work-time/",
+      "shrinkflation/"
     ]
   }
 }

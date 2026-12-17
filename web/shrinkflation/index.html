@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en-CA"><head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#382039">
+  <meta name="description" content="Compare two Canadian grocery receipts to see the effect of a price change and a smaller package. Check the same months against Statistics Canada prices.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>Shrinkflation calculator · Compare two receipts | Canadian Price Atlas</title>
+  <link rel="canonical" href="https://coolcode.ca/priceatlas/shrinkflation/">
+  <link rel="icon" href="../basket.png">
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./app.mjs"></script>
+</head>
+<body>
+<header><nav><a href="/">CoolCode.ca</a> / <a href="../">Price Atlas</a> / Shrinkflation</nav></header>
+<main>
+  <section class="intro">
+    <div><p class="kicker">Two receipts · Canadian dollars</p>
+      <h1>Did the price rise or the package shrink?</h1>
+      <p>Compare the same product twice. Use the total paid after discounts and the same tax treatment both times.</p>
+    </div>
+    <svg width="166" height="126" viewBox="0 0 166 126" aria-hidden="true">
+      <path fill="#f3b54c" d="M5 8h78v110H5z"/><path fill="#00634d" d="M97 32h64v86H97z"/>
+      <path stroke="#382039" stroke-width="4" d="M5 9h78m14 24h64M5 117h78m14 0h64"/>
+      <path fill="#fffaef" d="M14 36h60v52H14zm90 16h50v42h-50z"/>
+      <path stroke="#382039" stroke-width="4" d="M23 48h42m-42 11h28m-28 19h42m49-16h30m-30 9h19m-19 14h30"/>
+    </svg>
+  </section>
+  <div class="toolbar">
+    <button type="button" id="clear">Start fresh</button>
+    <button type="button" id="example">Try a cheese example</button>
+    <button type="button" id="open-history">Use saved receipts</button>
+  </div>
+  <details id="history">
+    <summary>Bring in receipts from Label Compare or Basket Math</summary>
+    <p>Choose a receipt history JSON file you exported from <a href="/labelcompare/#rh-title">Label Compare</a> or <a href="/basketmath/#rh-title">Basket Math</a>. Your browser reads it here. No file is uploaded.</p>
+    <input type="file" id="import" accept=".json,application/json" aria-label="Receipt history JSON">
+    <div id="picker" hidden><label>Earlier purchase<select id="pick-a"></select></label><label>Later purchase<select id="pick-b"></select></label>
+      <button id="use-pair" type="button">Compare these purchases</button></div>
+    <p id="import-status" role="status"></p>
+  </details>
+  <p id="state" role="status"></p>
+  <div id="receipts" class="pair"></div>
+  <label id="confirm-box" hidden><input type="checkbox" id="confirm" autocomplete="off"> I checked both labels. The barcodes differ or one is missing, but these are equivalent variants.</label>
+  <p class="subtle">Enter a size for one pack. If you bought several, use their combined price. Receipt details stay in this tab. <a href="#privacy">Privacy</a></p>
+  <p id="warning" role="status"></p>
+  <section id="analysis" hidden aria-label="Your comparison">
+    <div class="answer" aria-live="polite">
+      <div><p id="unit-basis"></p><h2 id="headline"></h2><p id="meaning"></p></div>
+      <div class="bars" id="bars"></div>
+    </div>
+    <div class="paper">
+      <h2 id="explain-title">What changed?</h2>
+      <div class="breakdown" id="breakdown"></div>
+      <details>
+        <summary>How the amounts add up</summary>
+        <p id="calculation"></p>
+        <p>We change the price first while keeping the old size, then apply the new size at the new price. Doing those steps in reverse can assign different shares to each step. The total stays the same. Pack prices round to cents for this breakdown. Percentages use unrounded amounts.</p>
+      </details>
+      <p class="subtle">A smaller package can also be a different format, sale or variety. Two purchases alone can’t establish a manufacturer’s decision.</p>
+    </div>
+    <section class="paper" id="context">
+      <p class="kicker">Statistics Canada · Monthly retail prices</p>
+      <h2>What happened across the area?</h2>
+      <p>Choose a public comparison for the same months. The published averages include sales and can cover different brands or stores.</p>
+      <div class="pair"><label>Closest published product<select id="product" disabled></select></label><label>Area<select id="area" disabled></select></label></div>
+      <div id="benchmark" role="status"></div>
+      <div id="plot"></div>
+      <p><a id="chart" hidden>Explore this price history →</a> <a href="https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1810024501" rel="noreferrer">Table 18-10-0245-01</a></p>
+      <p class="subtle" id="source"></p>
+    </section>
+  </section>
+  <footer id="privacy">
+    <h2>Private by design</h2>
+    <p>This page keeps your entries in memory. It never puts your prices, purchase dates or barcodes in a link or sends them to a server. The chart link carries only the public category and area. Start fresh clears this page, including imported records. Previously saved histories stay in their original tools.</p>
+    <p><a href="../">Price Atlas</a> · <a href="/basketmath/">Compare multi-buy offers</a> · <a href="/labelcompare/">Compare product labels</a> · <a href="https://github.com/jsdyer/priceatlas">Source code</a></p>
+  </footer>
+  <noscript>Enable JavaScript for private calculations.</noscript>
+</main>
+<template id="ticket">
+  <fieldset><legend></legend>
+    <div class="fields">
+      <label>Total paid ($)<input data-key="paid" inputmode="decimal" maxlength="11" placeholder="0.00" autocomplete="off"></label>
+      <label>Packs bought<input data-key="packs" inputmode="numeric" maxlength="6" value="1" autocomplete="off"></label>
+      <label>Size per pack<input data-key="quantity" inputmode="decimal" maxlength="15" placeholder="500" autocomplete="off"></label>
+      <label>Unit<select data-key="unit" autocomplete="off">
+        <option>g</option><option>kg</option><option>lb</option><option>oz</option><option>mL</option><option>L</option><option value="count">items</option>
+      </select></label>
+    </div>
+    <div class="dates">
+      <label>Month (optional)<input type="month" data-key="month" placeholder="YYYY-MM" autocomplete="off"></label>
+      <label>Barcode (optional)<input data-key="barcode" maxlength="40" autocomplete="off" spellcheck="false"></label>
+    </div>
+    <output data-key="cost"></output>
+  </fieldset>
+</template>
+</body></html>

@@ -48,6 +48,8 @@ export function renderPriceCheck(data, product, areas, end, choose) {
     setOptions(select,available.map(code=>[code,data.groups[code]]),preferred.length===1?preferred[0]:areas[0]);
     previousAreas=areaKey;
   }
+  const linkReceipts=()=>{get('shrink-shelf').href='./shrinkflation/?'+new URLSearchParams({product:product.id,area:select.value})};
+  linkReceipts();
   otherSizes(data,product,end,choose);
   const base=packageSize(product);
   const action=get('check-transfer');
@@ -84,7 +86,7 @@ export function renderPriceCheck(data, product, areas, end, choose) {
     } : null;
   }
   get('check-fields').oninput=update;
-  select.onchange=()=>{otherSizes(data,product,end,choose);update();};
+  select.onchange=()=>{linkReceipts();otherSizes(data,product,end,choose);update();};
   example.onclick=()=>{
     size.value='400';
     unit.value='g';

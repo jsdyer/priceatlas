@@ -1,6 +1,8 @@
 # Canadian Price Atlas
 
 <!-- coolcode:guide -->
+Open Did the pack shrink? to compare two receipts privately. In the block cheese example the pack price rises by 40 cents, but buying the old quantity at the new rate costs $2 more. See which part comes from the smaller package and check the same months against the provincial average.
+
 Compare milk prices by the litre, or check loose produce against a bag of potatoes, onions or oranges. Choose a size to see its history. In British Columbia in October 2026, a 4 L container of milk averaged $6.28, or $1.57 per litre. Add the package to your basket and carry your list into the receipt or minutes of work comparison.
 
 Choose a product and open Check a shelf price. Enter a pack size and price to see how many of the last 12 monthly averages were lower in your area. Try $5.89 for 400 g of block cheese in BC through October 2026. Eight months were cheaper even though the October average works out to $5.93. Open the monthly prices or send the comparison to Basket Math to check whole packs.
@@ -15,6 +17,17 @@ Set From and Through to the same month to rank the selected areas by price. Step
 Compare the same shopping list in minutes of paid work. Choose a provincial median or average, or enter your own gross hourly rates for both months.
 Open Check my flyer in the basket or try a staple guide. A hypothetical $6.49 for 400 g of block cheese works out to $8.11 for 500 g, $0.70 above British Columbia’s October 2026 monthly average. Send the average alone or add your offer to check whole packs in Basket Math.
 <!-- /coolcode:guide -->
+
+### [Did the price rise or the package shrink?](https://coolcode.ca/priceatlas/shrinkflation/)
+
+Enter two actual line totals after discounts, the number of packs and the size of each pack. Match tax treatment, product and variant. Different or incomplete barcode pairs need confirmation. A resized package alone cannot establish a manufacturer's intent. Mass, volume and item counts stay separate. Imported oz means avoirdupois weight.
+
+All calculations use exact scaled integers before rounding. The first effect changes the pack price at the old size. The second scales the new pack price to the original quantity. This order assigns the interaction to the size effect. Subtracting rounded pack amounts keeps the two displayed effects additive, even for multi-buys. The percentage change uses unrounded ratios. It is unavailable when the older purchase was free.
+
+The public comparison uses table 18-10-0245-01 and the selected product vector in that exact area and both receipt months. Missing endpoints, mismatched dimensions and same-month pairs receive no trend. The benchmark describes an area and a category. It cannot confirm a brand change. No additional feeds or credentials are necessary. The normal build verifies and versions the snapshot and the new page together.
+
+The chart passes the public product and area only. Users can select an exported CAD history from Label Compare or Basket Math, or explicitly send just one pair from either tool through a short-lived tab handoff. Price Atlas reads the transfer only at `#receipt-pair`, removes it immediately, rejects expired pairs and keeps inputs in memory. It does not read companion histories in local storage. No receipt is sent to a server, saved automatically, or embedded in a URL.
+
 
 ### Pick a package and take the same list with you
 

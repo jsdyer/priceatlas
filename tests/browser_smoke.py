@@ -12,6 +12,7 @@ import tempfile
 import threading
 from playwright.sync_api import expect, sync_playwright
 from month_browser import check_month
+from shrink_browser import check_shrink
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -367,6 +368,7 @@ def main():
                 for width in (320,1200):
                     page.set_viewport_size({"width":width,"height":900})
                     check_pack_choice(page, home)
+                    check_shrink(page, home)
                     page.goto(home+'#year-changes')
                     page.locator('#year-area').select_option('BC')
                     expect(page.locator('#year-total')).to_contain_text('British Columbia')
