@@ -1,12 +1,12 @@
 import {searchProducts} from './product-search.mjs';
 import {renderPriceCheck} from './price-check.mjs';
-import {focusArea, monthsOld, onwardLinks, yearGap} from './choices.mjs';
+import {focusArea, monthsOld, onwardLinks, receiptPair, yearGap} from './choices.mjs';
 import {renderFlyer, removeOffers} from './flyer-basket.mjs';
 import { annualChanges } from './year-change.mjs';
 import { showMonth } from './month-view.mjs';
 import { openCheckout } from './checkout.mjs';
 import { historySpan, observationRange, sharedIndexes } from './coverage.mjs';
-import { basketTotal } from './basket.mjs';
+import { basketTotal, readBasket } from './basket.mjs';
 import { createChart, createTable, csvDownload, element, get, setOptions, subtractMonths } from './series.mjs';
 
 const fields = Object.fromEntries(['search', 'product', 'unit', 'from', 'through'].map(id => [id, get(id)]));
@@ -402,7 +402,7 @@ function render() {
   get('shrink').href='./shrinkflation/?'+new URLSearchParams({product:product.id,area});
   get('work-link').hidden=false;
   get('work-link').textContent='Minutes of work · '+data.groups[area];
-  get('work-link').href='./work-time/?'+new URLSearchParams({product:product.id,area,a:min,b:max});
+  get('work-link').href='./work-time/?'+new URLSearchParams({product:product.id,area,right:receiptPair(areas).second,a:min,b:max});
   if (yearArea===get('year-area').value) query.set('yearArea',yearArea);
   if (previousView) {
     query.set('backFrom',previousView.first);
@@ -472,8 +472,18 @@ function renderBasket() {
   }
   const missing = [];
   basketExport = [];
+  // A single month has one observation per area and product. Repeating
+  // the endpoint in an export would double a spreadsheet subtotal.
+  const periods = [...new Set(indexes)];
+  const headings=['Area',...periods.map(i=>dateLabel(data.months[i],data.months[i]))];
+  if (periods.length>1) headings.push('Change');
+  get('basket-head').replaceChildren(...headings.map(name=>{
+    const th=element('th',name);
+    th.scope='col';
+    return th;
+  }));
   const rows = areas.map(area => {
-    const results = indexes.map((index, n) => {
+    const results = periods.map((index, n) => {
       const result = basketTotal(products, basket, area, index);
       if (result.missing.length) missing.push(data.groups[area] + ' · ' + dates[n] + ': ' + result.missing.join(', '));
       for (const product of products) {
@@ -487,12 +497,14 @@ function renderBasket() {
     const tr = element('tr');
     const th = element('th', data.groups[area]);
     th.scope = 'row';
-    tr.append(th, ...[first, last].map(value => element('td', Number.isFinite(value) ? fmt(value) : '—')),
-      element('td', Number.isFinite(change) ? (change > 0 ? '+' : '') + change.toFixed(1) + '%' : '—'));
+    tr.append(th, ...results.map(value => element('td', Number.isFinite(value) ? fmt(value) : '—')));
+    if (periods.length>1) tr.append(element('td', Number.isFinite(change)
+      ? (change > 0 ? '+' : '') + change.toFixed(1) + '%' : '—'));
     return tr;
   });
   get('basket-totals').replaceChildren(...rows);
-  get('basket-status').textContent = missing.length ? 'Missing observations — ' + missing.join(' | ') : 'All selected items have prices for both months.';
+  get('basket-status').textContent = missing.length ? 'Missing observations — ' + missing.join(' | ') :
+    periods.length===1 ? 'All selected items have prices for this month.' : 'All selected items have prices for both months.';
 }
 get('quick-add').addEventListener('click',()=>get('basket-add').click());
 get('basket-add').addEventListener('click', () => {
@@ -575,6 +587,11 @@ async function load() {
     const requested=query.get('areas')?.split(',');
     const areas=requested?.filter(code => data.coverage[code]?.status==='published');
     const warnings=[];
+    if (query.has('basket')) {
+      const incoming=readBasket(query.get('basket'),new Map(data.products.map(p=>[p.id,p])));
+      if (!incoming) warnings.push('The shared basket is incomplete or invalid. No packages were added.');
+      else for (const [id,qty] of incoming) basket.set(id,qty);
+    }
     if (areas?.length !== requested?.length) warnings.push('Some linked areas are unavailable in the monthly table. Check the areas shown.');
     if (['from','through','month'].some(k=>query.has(k) && !data.months.includes(query.get(k))))
       warnings.push('A linked month falls outside this edition. Check the dates shown.');
@@ -603,6 +620,7 @@ async function load() {
     render();
     const initial = get('opening-observation');
     if (initial) initial.hidden = true;
+    if (location.hash === '#basket' && basket.size) get('basket-heading').scrollIntoView();
     if (location.hash === '#price-check') get('price-check').scrollIntoView();
     if (location.hash === '#year-changes') get('year-changes').scrollIntoView();
     if (location.hash === '#plot') get(get('history-range').hidden ? 'plot' : 'history-range').scrollIntoView();

@@ -21,3 +21,5 @@
 #work #strip button:hover{background:var(--signal);color:var(--ink)}#work #strip meter{width:100%;display:block}
 #notes{font-size:.9rem}#share{font-weight:700}
 @media(max-width:750px){.entry{display:block}#work .options{grid-template-columns:repeat(3,minmax(0,1fr));gap:.45rem}#work .options select{grid-column:1/-1}#work .options button{font-size:.88rem;padding:.4rem}#lines>div{grid-template-columns:1fr 7.3rem}#lines small{grid-column:1/-1;text-align:left}.clock{padding:1rem}.settings label:nth-child(-n+2){grid-column:1/-1}#work select{font-size:1rem}}
+
+#notice:empty{display:none}#work #notice:not(:empty){padding:.8rem 1rem;background:#fff1ce;border-left:4px solid #985320}

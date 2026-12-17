@@ -1,3 +1,14 @@
+// A transferred basket is all-or-nothing. Never quote a cheaper partial list.
+export function readBasket(input, products) {
+  const basket = new Map();
+  for (const pair of (input || '').split(',')) {
+    const [id,qty,extra] = pair.split(':');
+    if (!products.has(id) || basket.has(id) || extra !== undefined || !/^[1-9]\d?$/.test(qty)) return null;
+    basket.set(id,Number(qty));
+  }
+  return basket;
+}
+
 /** Sum the same published packages only when every observation exists. */
 export function basketTotal(products, quantities, area, index) {
   const missing = [];

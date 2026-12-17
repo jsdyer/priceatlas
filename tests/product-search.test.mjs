@@ -26,3 +26,15 @@ test('retain name-only matches, published labels, count units and empty searches
   assert.deepEqual(searchProducts(goods,'eggs dozen'),[goods[5]]);
   for (const item of goods) assert.ok(searchProducts(goods,item.name).includes(item));
 });
+
+test('a carton is an exact egg count and thousands separators preserve the numeric size', () => {
+  for (const q of ['12 eggs','one dozen eggs','1 doz eggs','12-pack eggs','eggs 12 pack','carton of 12 eggs','12 ct eggs']) {
+    assert.deepEqual(searchProducts(goods,q), [goods[5]], q);
+  }
+  for (const q of ['1 egg','2 dozen eggs','10 eggs','18 eggs','24 eggs','eggs 1kg']) {
+    assert.deepEqual(searchProducts(goods,q), [], q);
+  }
+  assert.deepEqual(searchProducts(goods,'milk 1,000 mL'), [goods[0]]);
+  assert.deepEqual(searchProducts(goods,'milk 1 000 millilitres'), [goods[0]]);
+  assert.deepEqual(searchProducts(goods,'1,000 g apples'), [goods[4]]);
+});

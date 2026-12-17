@@ -36,6 +36,29 @@ export function focusArea(areas) {
   return regions.length===1 ? regions[0] : areas[0];
 }
 
+// A receipt without an explicit starting month compares with the same
+// month a year earlier, never a year before the end of the dataset.
+export function comparisonStart(months, through, first) {
+  if (months.includes(first)) return first;
+  const prior = subtractMonths(through, 12);
+  return months.includes(prior) ? prior : months[0];
+}
+
+export function chartBasket(items, areas, first, last) {
+  if (!items.size) return '../';
+  const [from,through]=first<=last ? [first,last] : [last,first];
+  return '../?'+new URLSearchParams({
+    product:items.keys().next().value, areas:areas.join(','), from, through, month:last,
+    basket:[...items].map(([id,n])=>id+':'+n).join(',')
+  })+'#basket';
+}
+
+export function receiptPair(areas) {
+  const area=focusArea(areas);
+  const second=areas.find(c=>c!==area && c!=='CA') || (area==='CA'?'BC':'CA');
+  return {area,second};
+}
+
 // Only published vectors, integer package counts, dates and area codes travel.
 export function onwardLinks(items, products, areas, dates) {
   if (!items.size || !areas.length) return null;
@@ -45,11 +68,10 @@ export function onwardLinks(items, products, areas, dates) {
     list.push(id+':'+count);
   }
   const basket=list.join(',');
-  const area=focusArea(areas);
-  const second=areas.find(c=>c!==area && c!=='CA') || (area==='CA'?'BC':'CA');
+  const {area,second}=receiptPair(areas);
   return {area,second,
-    receipt:'./receipt-time-machine/?'+new URLSearchParams({left:area,right:second,month:dates[1],basket}),
-    work:'./work-time/?'+new URLSearchParams({area,a:dates[0],b:dates[1],basket})};
+    receipt:'./receipt-time-machine/?'+new URLSearchParams({left:area,right:second,month:dates[1],a:dates[0],basket}),
+    work:'./work-time/?'+new URLSearchParams({area,right:second,a:dates[0],b:dates[1],basket})};
 }
 
 export function yearGap(product,months,area,month) {

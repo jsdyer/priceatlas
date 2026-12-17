@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
-import {focusArea,monthsOld,onwardLinks,packPrices,yearGap} from '../web/choices.mjs';
+import {chartBasket,comparisonStart,focusArea,monthsOld,onwardLinks,packPrices,yearGap} from '../web/choices.mjs';
 import {readBasket} from '../web/work-time/model.mjs';
 import {basketTotal} from '../web/basket.mjs';
 
@@ -39,7 +39,8 @@ test('sends the whole basket, quantities, area and exact dates to both readers',
     const query=new URL(links[key],'https://coolcode.ca/priceatlas/').searchParams;
     assert.deepEqual(readBasket(query.get('basket'),new Map(milk.map(p=>[p.id,p]))),basket);
     assert.equal(query.get(key==='receipt'?'left':'area'),'BC');
-    assert.equal(query.get(key==='receipt'?'right':'a'),key==='receipt'?'CA':'2025-10');
+    assert.equal(query.get('right'),'CA');
+    assert.equal(query.get('a'),'2025-10');
     assert.equal(query.get(key==='receipt'?'month':'b'),'2026-10');
   }
   assert.equal(focusArea(['CA','QC','BC']),'CA');
@@ -55,4 +56,15 @@ test('annual change and snapshot age are by calendar month, without backfilling 
   assert.equal(yearGap(milk[2],months,'BC','2026-10'),null);
   assert.equal(yearGap(milk[2],months,'BC','2025-10'),null);
   assert.equal(monthsOld('2026-10',new Date('2027-01-01T00:03:00Z')),3);
+});
+
+test('old receipts anchor comparisons to the receipt, and the chart restores both areas and counts',()=>{
+  const months=['2017-01','2019-06','2020-06','2025-10','2026-10'];
+  assert.equal(comparisonStart(months,'2020-06'), '2019-06');
+  assert.equal(comparisonStart(months,'2020-06','2017-01'), '2017-01');
+  assert.equal(comparisonStart(months,'2019-06','bad'), '2017-01');
+  assert.equal(comparisonStart(months,'2017-01'), '2017-01');
+  const url=new URL(chartBasket(new Map([['eggs',2],['bread',1]]),['ON','BC'],'2020-06','2019-06'),'https://coolcode.ca/priceatlas/work-time/');
+  assert.equal(url.hash,'#basket');
+  assert.deepEqual(Object.fromEntries(url.searchParams),{product:'eggs',areas:'ON,BC',from:'2019-06',through:'2020-06',month:'2019-06',basket:'eggs:2,bread:1'});
 });

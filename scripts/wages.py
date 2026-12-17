@@ -16,11 +16,23 @@ VECTORS = {
     "BC": (11, 2166779, 2166781)
 }
 URL = "https://www150.statcan.gc.ca/t1/wds/rest/getDataFromVectorsAndLatestNPeriods"
+WINDOW = 160
 SEED = Path(__file__).resolve().parents[1] / "data/hourly.json"
 
 
 def normalize(rows):
-    indexed = {row["object"]["vectorId"]: row["object"] for row in rows if row["status"] == "SUCCESS"}
+    indexed = {}
+    for row in rows:
+        if row["status"] != "SUCCESS":
+            raise ValueError("Wage service returned an unsuccessful series")
+        item = row["object"]
+        vector = item["vectorId"]
+        if vector in indexed:
+            raise ValueError("Duplicate wage vector")
+        indexed[vector] = item
+    if set(indexed) != {v for group in VECTORS.values() for v in group[1:]}:
+        raise ValueError("Wage definition or set of vectors changed")
+    release = None
     result = {"checked": date.today().isoformat(), "areas": {}}
     for code, (geo, avg, med) in VECTORS.items():
         area = result["areas"][code] = {}
@@ -29,17 +41,26 @@ def normalize(rows):
             if rec["productId"] != 14100063 or rec["coordinate"] != f"{geo}.{dimension}.1.1.1.1.0.0.0.0":
                 raise ValueError("Wage definition changed")
             data = {}
+            periods = set()
             for point in rec["vectorDataPoint"]:
                 period = date.fromisoformat(point["refPer"])
                 key = period.isoformat()[:7]
-                if point["frequencyCode"] != 6 or period.day != 1 or point["scalarFactorCode"] != 0 or key in data:
+                if point["frequencyCode"] != 6 or period.day != 1 or point["scalarFactorCode"] != 0 or key in periods:
                     raise ValueError("Unexpected wage unit or period")
+                periods.add(key)
                 val = point["value"]
                 if val is None or point["statusCode"] != 0 or point["symbolCode"] != 0:
                     continue
-                if not isfinite(val) or val <= 0:
+                if type(val) not in (int, float) or not isfinite(val) or val <= 0:
                     raise ValueError("Invalid hourly wage")
                 data[key] = val
+            # Require every source month even if its value is suppressed. All
+            # vectors in this table are requested in one rolling window.
+            month_ids = [int(k[:4]) * 12 + int(k[5:]) for k in periods]
+            if (len(periods) != WINDOW or max(month_ids) - min(month_ids) != WINDOW - 1
+                    or (release is not None and periods != release)):
+                raise ValueError("Incomplete or misaligned wage months")
+            release = periods
             if len(data) < 60:
                 raise ValueError("Incomplete wage series")
             area[field] = {"vector": vector, "rates": data}
@@ -47,7 +68,7 @@ def normalize(rows):
 
 
 def fetch():
-    payload = [{"vectorId": v, "latestN": 160} for group in VECTORS.values() for v in group[1:]]
+    payload = [{"vectorId": v, "latestN": WINDOW} for group in VECTORS.values() for v in group[1:]]
     req = Request(URL, data=json.dumps(payload).encode(), headers={"Content-Type": "application/json",
                   "User-Agent": "CoolCode Canadian Price Atlas (+https://coolcode.ca/priceatlas/)"})
     with urlopen(req, timeout=50) as stream:

@@ -1,4 +1,5 @@
 """Exercise the real built snapshot at the Pages subpath with all geographies."""
+import csv
 from decimal import Decimal
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
@@ -68,6 +69,66 @@ def check_pack_choice(page, home):
     expect(page.locator('#lines')).to_contain_text('$11.34')
     expect(page.locator('#a')).to_have_value('2025-10')
     expect(page.locator('#b')).to_have_value('2026-10')
+
+
+def check_receipt_trip(page, home):
+    # Two dozen eggs and a loaf of bread. The comparison must not drift
+    # with new releases or silently replace the second province.
+    page.goto(home+'?areas=ON,BC&from=2019-06&through=2020-06')
+    page.fill('#search','12 eggs')
+    expect(page.locator('#product')).to_have_value('v1353834290')
+    page.click('#basket-add')
+    page.fill('#basket-items input','2')
+    page.locator('#basket-items input').blur()
+    page.fill('#search','white bread')
+    page.click('#basket-add')
+    page.click('#basket-receipt')
+    expect(page.locator('#rt-total-left')).to_have_text('$9.62')
+    expect(page.locator('#rt-total-right')).to_have_text('$11.58')
+    page.click('#rt-work')
+    expect(page.locator('#place')).to_have_value('ON')
+    expect(page.locator('#a')).to_have_value('2019-06')
+    expect(page.locator('#b')).to_have_value('2020-06')
+    expect(page.locator('#bars')).to_contain_text('$8.82')
+    expect(page.locator('#bars')).to_contain_text('$9.62')
+    page.select_option('#basis','custom')
+    page.fill('#rate-a','91.37')
+    page.fill('#rate-b','87.39')
+    for selector in ['#till-link','#share','#chart-link']:
+        href = page.locator(selector).evaluate('a=>a.href')
+        assert '91.37' not in href and '87.39' not in href
+    page.select_option('#basis','average')
+    page.click('#till-link')
+    expect(page.locator('#rt-left')).to_have_value('ON')
+    expect(page.locator('#rt-right')).to_have_value('BC')
+    expect(page.locator('#rt-total-right')).to_have_text('$11.58')
+    assert 'basis=average' in page.locator('#rt-work').get_attribute('href')
+    page.click('#rt-chart')
+    expect(page.locator('#basket-items input')).to_have_count(2)
+    expect(page.locator('#basket-items input').first).to_have_value('2')
+    expect(page.locator('#basket-totals')).to_contain_text('$11.58')
+    expect(page.locator('#basket-totals')).to_contain_text('$9.62')
+    assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+    for start, months in [('2019-06', 2), ('2020-06', 1)]:
+        page.fill('#from',start)
+        page.dispatch_event('#from','change')
+        expect(page.locator('#basket-head th')).to_have_count(4 if months==2 else 2)
+        with page.expect_download() as download:
+            page.click('#basket-export')
+        with download.value.path().open(encoding='utf-8-sig', newline='') as stream:
+            rows = list(csv.DictReader(stream))
+        assert len(rows)==2*2*months
+        assert len({(r['month'],r['area'],r['StatCan vector']) for r in rows})==len(rows)
+        assert sum(int(r['packages'])*Decimal(r['published package price (CAD)']) for r in rows
+                   if r['month']=='2020-06' and r['area']=='Ontario')==Decimal('9.62')
+    page.goto(home+'work-time/?area=NU&product=absent&a=2000-01&b=2020-06')
+    expect(page.locator('#notice')).to_contain_text('starting basket')
+    expect(page.locator('#notice')).to_contain_text('Showing Canada')
+    expect(page.locator('#a')).to_have_value('2019-06')
+    assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+    page.goto(home+'?basket=v1353834290:2,absent:1#basket')
+    expect(page.locator('#link-warning')).to_contain_text('No packages were added')
+    expect(page.locator('#basket')).to_be_hidden()
 
 
 def check_north(page,base):
@@ -377,6 +438,7 @@ def main():
                 for width in (320,1200):
                     page.set_viewport_size({"width":width,"height":900})
                     check_pack_choice(page, home)
+                    check_receipt_trip(page, home)
                     check_shrink(page, home)
                     page.goto(home+'#year-changes')
                     page.locator('#year-area').select_option('BC')

@@ -11,12 +11,13 @@
 <script defer src="/assets/tool-metrics.js" referrerpolicy="no-referrer"></script>
 <script type="module" src="./work.mjs"></script></head>
 <body data-tool-id="priceatlas">
-<header class="dark"><nav class="wrap" aria-label="Main"><a href="../">← Canadian Price Atlas</a><a href="../receipt-time-machine/" id="till-link">Receipt time machine</a><a href="#notes">Sources</a></nav></header>
+<header class="dark"><nav class="wrap" aria-label="Main"><a id="chart-link" href="../">← Canadian Price Atlas</a><a href="../receipt-time-machine/" id="till-link">Receipt time machine</a><a href="#notes">Sources</a></nav></header>
 <main class="wrap" id="work">
 <h1>How long do you work for groceries?</h1>
 <p>A higher grocery bill can take less time to earn if wages rise faster. Try the same shopping list in two months, before taxes.</p>
 <p id="load" role="status">Loading prices and wages…</p>
 <div id="view" hidden>
+<p id="notice" role="status"></p>
 <div class="entry">
 <div class="settings">
 <label>Grocery prices<select id="place"></select></label>
@@ -34,7 +35,6 @@
 <section class="list"><h2>Shopping list</h2>
 <div class="options"><select id="item" aria-label="Grocery package"></select><button id="single">Just this item</button><button id="add">Add one</button><button id="starter">Staples</button></div>
 <div id="lines"></div>
-<p id="notice" role="status"></p>
 </section>
 <section class="history"><h2>When did it take longest?</h2>
 <p id="range"></p><div id="strip"></div><p id="read"></p>

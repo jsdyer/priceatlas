@@ -1,4 +1,5 @@
-import { receipt, sharedSubtotal, priceGap, groupPackages } from '../basket.mjs';
+import { chartBasket, comparisonStart } from '../choices.mjs';
+import { readBasket, receipt, sharedSubtotal, priceGap, groupPackages } from '../basket.mjs';
 
 const panel = document.getElementById('receipt');
 const el = id => panel.querySelector('#rt-' + id);
@@ -22,24 +23,13 @@ function child(parent, tag, text) {
   return node;
 }
 
-function sharedQuantities(raw, byId) {
-  const quantities = new Map();
-  if (!raw) return quantities;
-  for (const pair of raw.split(',')) {
-    const [id, amount, extra] = pair.split(':');
-    if (extra !== undefined || !byId.has(id) || quantities.has(id) || !/^[1-9]\d?$/.test(amount || '')) return null;
-    quantities.set(id, Number(amount));
-  }
-  return quantities;
-}
-
 function initialize(data) {
   const {months, coverage, products} = data;
   const byId = new Map(products.map(product => [product.id, product]));
   const presets = new Map([...keys.children].map(key => [key.dataset.product, {...key.dataset}]));
   const defaults = new Map([...presets.values()].filter(key => Number(key.initial) > 0).map(key => [key.product, Number(key.initial)]));
   const params = new URLSearchParams(location.search);
-  const quantities = params.has('basket') ? sharedQuantities(params.get('basket'), byId) : defaults;
+  const quantities = !params.has('basket') ? defaults : params.get('basket') ? readBasket(params.get('basket'), byId) : new Map();
   const state = el('state');
   const basket = quantities ?? defaults;
   const notices = [];
@@ -55,6 +45,7 @@ function initialize(data) {
     if (requested && !codes.includes(requested)) notices.push('An area in the link has no published monthly series.');
   }
   if (right.value === left.value) right.value = codes.find(code => code !== left.value);
+  if (params.has('a') && !months.includes(params.get('a'))) notices.push('The starting month is unavailable. Check the dates in Minutes of work.');
   const selectedMonth = months.indexOf(params.get('month'));
   if (params.has('month') && selectedMonth < 0) notices.push('The requested month is outside this edition. Showing the latest month.');
   slider.max = String(months.length - 1);
@@ -162,8 +153,13 @@ function initialize(data) {
     }
     el('slip-date').dateTime = month;
     el('slip-date').textContent = shortMonth(month);
-    document.getElementById('rt-work').href='../work-time/?'+new URLSearchParams({area:left.value,b:month,basket:[...basket].map(([id,q])=>id+':'+q).join(',')});
+    const first=comparisonStart(months,month,params.get('a'));
+    const contents=[...basket].map(([id,q])=>id+':'+q).join(',');
+    const work=new URLSearchParams({area:left.value,right:right.value,a:first,b:month,basket:contents});
+    if (params.get('basis')==='average') work.set('basis','average');
+    document.getElementById('rt-work').href='../work-time/?'+work;
     document.getElementById('rt-work').hidden=!basket.size;
+    document.getElementById('rt-chart').href=chartBasket(basket,areas,first,month);
     el('display').textContent = shortMonth(month);
     slider.setAttribute('aria-valuetext',shortMonth(month));
     el('prev').disabled = index === 0; el('next').disabled = index === months.length - 1;
@@ -189,7 +185,9 @@ function initialize(data) {
     }
     if (sync) {
       state.textContent = '';
-      const sharing = new URLSearchParams({left:left.value, right:right.value, month, basket:[...basket].map(([id,q])=>id+':'+q).join(',')});
+      const sharing = new URLSearchParams({left:left.value, right:right.value, month, basket:contents});
+      if (months.includes(params.get('a'))) sharing.set('a',first);
+      if (work.has('basis')) sharing.set('basis','average');
       history.replaceState(null,'','?'+sharing);
       if (!matchMedia('(prefers-reduced-motion: reduce)').matches && typeof panel.animate === 'function') {
         paperMotion?.cancel();

@@ -1,3 +1,4 @@
+import {chartBasket,comparisonStart} from '../choices.mjs';
 import {calculate,readBasket} from './model.mjs';
 const el=id=>document.getElementById(id);
 const dollar=n=>n===null?'Missing':new Intl.NumberFormat('en-CA',{style:'currency',currency:'CAD'}).format(n);
@@ -11,19 +12,31 @@ function initialize({products,months,coverage,groups,built}, wages) {
   const product=params.get('product');
   const starter=()=>new Map(products.filter(p=>['Eggs, 1 dozen','White bread, 675 grams','Milk, 4 litres','Butter, 454 grams'].includes(p.name)).map(p=>[p.id,1]));
   const saved=readBasket(params.get('basket'),ids);
-  let basket=saved || (ids.has(product)?new Map([[product,1]]):starter());
+  const notices=[];
+  let basket=saved || (!params.has('basket') && ids.has(product)?new Map([[product,1]]):starter());
   if(!basket.size) basket.set(products[0].id,1);
-  if(params.has('basket')&&!saved)el('notice').textContent='The shared list was incomplete or invalid. Showing the starting list.';
+  if(!saved && (params.has('basket') || (params.has('product') && !ids.has(product))))
+    notices.push('The shared list or product is unavailable. The starting basket is shown.');
   const places=Object.keys(coverage).filter(k=>coverage[k].status==='published');
   for(const k of places) el('place').add(new Option(groups[k],k));
   for(const p of products) el('item').add(new Option(p.name,p.id));
   el('item').value=basket.keys().next().value;
   el('place').value=places.includes(params.get('area'))?params.get('area'):places[0];
+  if(params.has('area') && !places.includes(params.get('area')))
+    notices.push('The linked area has no monthly prices in this edition. Showing '+groups[el('place').value]+'.');
   if(params.get('basis')==='average')el('basis').value='average';
+  const through=months.includes(params.get('b'))?params.get('b'):months.at(-1);
+  const first=comparisonStart(months,through,params.get('a'));
   for(const k of ['a','b']){
     for (const m of months) el(k).add(new Option(month(m),m));
-    el(k).value=months.includes(params.get(k))?params.get(k):months.at(k==='a'?-13:-1);
+    el(k).value=k==='a'?first:through;
   }
+  if(['a','b'].some(k=>params.has(k) && !months.includes(params.get(k))))
+    notices.push('A linked month is unavailable. Showing '+month(first)+' and '+month(through)+'.');
+  el('notice').textContent=notices.join(' ');
+  // Initial fallback notices no longer describe a manually edited view.
+  el('view').addEventListener('change',()=>{el('notice').textContent='';},{once:true});
+  const original=el('place').value;
 
   function update(){
     const place=el('place').value;
@@ -60,12 +73,17 @@ function initialize({products,months,coverage,groups,built}, wages) {
     el('why').textContent=!both?(a.total===null||b.total===null?'A price is missing. Change the month or remove the missing item.':own?'Enter both hourly rates.':'A matching wage is missing. Try another month or your own rates.'):
       (priceChange?'Basket '+(priceChange>0?'+':'−')+dollar(Math.abs(priceChange)/100):'Same cost')+' · Pay '+(b.wage>a.wage?'+':'')+((b.wage/a.wage-1)*100).toFixed(1)+'% from the first month to the second.';
     const feature=[...basket].map(([id,n])=>id+':'+n).join(',');
-    const search=new URLSearchParams({area:place,basket:feature,a:dates[0],b:dates[1]});
+    const right=[params.get('right'),original,'NS','BC',...places].find(c=>places.includes(c)&&c!==place);
+    const search=new URLSearchParams({area:place,right,basket:feature,a:dates[0],b:dates[1]});
     if(!own)search.set('basis',el('basis').value);
     history.replaceState(null,'','?'+search);
     el('share').href=location.href;
     el('share').textContent=own?'Link with published wages and the same basket':'Link to this comparison';
-    el('till-link').href='../receipt-time-machine/?'+new URLSearchParams({left:place,month:dates[1],basket:feature,right:place==='NS'?'BC':'NS'});
+    const receipt=new URLSearchParams({left:place,right,month:dates[1],a:dates[0],basket:feature});
+    if (!own && el('basis').value==='average') receipt.set('basis','average');
+    el('till-link').href='../receipt-time-machine/?'+receipt;
+    el('till-link').textContent='Receipt · '+place+' and '+right;
+    el('chart-link').href=chartBasket(basket,[place,right],...dates);
     el('lines').replaceChildren(...[...basket].map(([id,count])=>{
       const row=make('div'),controls=make('span'),name=ids.get(id).name;
       for(const change of [-1,1]){
