@@ -1,6 +1,7 @@
 # Canadian Price Atlas
 
 <!-- coolcode:guide -->
+Type **1L milk**, **milk 1 liter** or **1000 mL milk** to narrow the chart to a published package size. Try the product name alone to compare available sizes.
 Open Did the pack shrink? to compare two receipts privately. In the block cheese example the pack price rises by 40 cents, but buying the old quantity at the new rate costs $2 more. See which part comes from the smaller package and check the same months against the provincial average.
 
 Compare milk prices by the litre, or check loose produce against a bag of potatoes, onions or oranges. Choose a size to see its history. In British Columbia in October 2026, a 4 L container of milk averaged $6.28, or $1.57 per litre. Add the package to your basket and carry your list into the receipt or minutes of work comparison.

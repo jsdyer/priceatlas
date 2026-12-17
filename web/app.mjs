@@ -1,3 +1,4 @@
+import {searchProducts} from './product-search.mjs';
 import {renderPriceCheck} from './price-check.mjs';
 import {focusArea, monthsOld, onwardLinks, yearGap} from './choices.mjs';
 import {renderFlyer, removeOffers} from './flyer-basket.mjs';
@@ -101,13 +102,8 @@ function renderOverview(product, areas) {
   }));
 }
 
-function normalizeSearch(text) {
-  return text.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLocaleLowerCase('en-CA').trim();
-}
-
 function setupProducts(selected) {
-  const terms = normalizeSearch(fields.search.value).split(/\s+/).filter(Boolean);
-  const options = data.products.filter(product => terms.every(term => normalizeSearch(product.name).includes(term)))
+  const options = searchProducts(data.products, fields.search.value)
     .map(product => [product.id, product.name]);
   setOptions(fields.product, options, selected);
   fields.product.disabled = !options.length;
@@ -321,7 +317,7 @@ function render() {
     get('plot').hidden = true;
     get('price-breakdown').hidden = true;
     get('export').disabled = true;
-    showStatus(!product ? fields.search.value ? 'No products match that search.' : 'This link refers to a product we can’t find. Choose a product above.' : !areas.length ? 'Select at least one area.'
+    showStatus(!product ? fields.search.value ? 'No products match that search. Try a product without its size, such as milk.' : 'This link refers to a product we can’t find. Choose a product above.' : !areas.length ? 'Select at least one area.'
       : badRange ? 'Choose months in order from ' + data.months[0] + ' through ' + data.months.at(-1) + '.' : 'No observations for these areas and months.');
     return;
   }
