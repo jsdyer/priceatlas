@@ -7,6 +7,7 @@ from north import publish as write_north
 from nunavut_guides import write_nunavut
 from wages import publish as write_wages
 from receipt import write_receipt
+from price_audit import review_price_rows
 import argparse
 from collections import defaultdict
 import csv
@@ -78,7 +79,10 @@ def unit_size(name):
         return None
     _, amount, raw_unit = found.groups()
     multiplier, unit = CONVERSIONS[raw_unit.lower().removesuffix("s")]
-    return {"quantity": float(amount or 1) * multiplier, "unit": unit}
+    quantity = round(float(amount or 1) * multiplier, 9)
+    if not math.isfinite(quantity) or quantity <= 0:
+        raise ValueError(f"Invalid package size in {name!r}.")
+    return {"quantity": quantity, "unit": unit}
 
 
 def month_range(first, last):
@@ -121,6 +125,13 @@ def normalize(table, historical=False):
         if month in seen:
             raise ValueError(f"Duplicate observation for {name!r}, {geography}, {month}.")
         status = row["STATUS"]
+        if status not in {"", "x", "F", "..", "...", "E", "p", "r"}:
+            raise ValueError(f"Review unrecognized price status {status!r}.")
+        if any(field in row and row[field] != value for field, value in
+               (("UOM_ID", "81"), ("SCALAR_ID", "0"), ("DECIMALS", "2"))):
+            raise ValueError("Unexpected measurement code or price precision.")
+        if not historical and not row["VALUE"] and status not in {"x", "F", "..", "..."}:
+            raise ValueError(f"Unexplained blank price for {name!r}, {geography}, {month}.")
         amount = float(row["VALUE"]) if row["VALUE"] and status not in {"x", "F", "..", "..."} else None
         if amount is not None and (not math.isfinite(amount) or amount <= 0):
             raise ValueError(f"Invalid price for {name!r}, {geography}, {month}.")
@@ -302,13 +313,18 @@ def main():
     parser.add_argument("--input", type=Path, help="Use a saved StatCan source ZIP or uncompressed table CSV.")
     args = parser.parse_args()
     if args.input and args.input.suffix.lower() == ".csv":
-        with args.input.open(encoding="utf-8-sig", newline="") as source:
-            snapshot = normalize(csv.DictReader(source), historical=bool(args.input))
+        raw = args.input.read_bytes()
     else:
         payload = args.input.read_bytes() if args.input else fetch()
         with ZipFile(io.BytesIO(payload)) as archive:
-            with io.TextIOWrapper(archive.open("18100245.csv"), encoding="utf-8-sig", newline="") as source:
-                snapshot = normalize(csv.DictReader(source), historical=bool(args.input))
+            if archive.namelist().count("18100245.csv") != 1 or archive.getinfo("18100245.csv").file_size > LIMIT * 8:
+                raise ValueError("Review the StatCan price archive contents.")
+            raw = archive.read("18100245.csv")
+    with io.TextIOWrapper(io.BytesIO(raw), encoding="utf-8-sig", newline="") as source:
+        snapshot = normalize(csv.DictReader(source, strict=True), historical=bool(args.input))
+    reference = None if args.input else json.loads((ROOT / "data/price-reference.json").read_bytes())
+    snapshot["integrity"], _ = review_price_rows(raw, json.loads(json.dumps(snapshot)), reference)
+    print("StatCan monthly price check", json.dumps(snapshot["integrity"]))
     root = ROOT / "dist"
     with TemporaryDirectory(dir=ROOT) as temporary:
         staging = Path(temporary) / "dist"

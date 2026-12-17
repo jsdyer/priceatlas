@@ -1,4 +1,5 @@
 import {renderPriceCheck} from './price-check.mjs';
+import {focusArea, monthsOld, onwardLinks, yearGap} from './choices.mjs';
 import {renderFlyer, removeOffers} from './flyer-basket.mjs';
 import { annualChanges } from './year-change.mjs';
 import { showMonth } from './month-view.mjs';
@@ -110,6 +111,14 @@ function setupProducts(selected) {
     .map(product => [product.id, product.name]);
   setOptions(fields.product, options, selected);
   fields.product.disabled = !options.length;
+}
+
+function choosePack(id) {
+  fields.search.value='';
+  setupProducts(id);
+  render();
+  const selected=get('size-options').querySelector('[aria-pressed="true"]');
+  if (selected) selected.focus();
 }
 
 function range(months) {
@@ -266,7 +275,8 @@ function render() {
   const badRange = !validMonth(min) || !validMonth(max) || min > max ||
     min < data.months[0] || max > data.months.at(-1);
   const indexes = data.months.map((_, n) => n).filter(n => data.months[n] >= min && data.months[n] <= max);
-  renderPriceCheck(data,product,areas,badRange?null:max);
+  renderPriceCheck(data,product,areas,badRange?null:max,choosePack);
+  get('work-link').hidden=true;
   get('year-link').hidden=get('year-changes').hidden=badRange;
   if (!badRange) {
     if (!indexes.some(i=>data.months[i]===inspectedMonth)) inspectedMonth=max;
@@ -311,7 +321,7 @@ function render() {
     get('plot').hidden = true;
     get('price-breakdown').hidden = true;
     get('export').disabled = true;
-    showStatus(!product ? 'No products match that search.' : !areas.length ? 'Select at least one area.'
+    showStatus(!product ? fields.search.value ? 'No products match that search.' : 'This link refers to a product we can’t find. Choose a product above.' : !areas.length ? 'Select at least one area.'
       : badRange ? 'Choose months in order from ' + data.months[0] + ' through ' + data.months.at(-1) + '.' : 'No observations for these areas and months.');
     return;
   }
@@ -351,15 +361,26 @@ function render() {
     showMonth(tracks, data.months, end, available);
   } else {
     get('compare-month').textContent = unit === 'index' ? 'Compare package prices this month' : 'Compare this month by area';
-    chart({ dates, tracks, format, breakGaps: true, inspectedMonth });
+    const area=focusArea(areas);
+    chart({ dates, tracks, format, breakGaps: true, inspectedMonth, onRead:month=>{
+      get('chart-date').textContent=(unit==='index'?'Index':'Average prices')+' · '+dateLabel(month,month);
+      const delta=yearGap(product,data.months,area,month);
+      const insight=get('annual-gap');
+      insight.hidden=!delta || unit!=='package';
+      if (!insight.hidden) {
+        const trend = delta.change===0 ? 'the same price as' :
+          fmt(Math.abs(delta.change)/100)+(delta.change>0?' more than':' less than');
+        insight.textContent=data.groups[area]+' averaged '+trend+' in '+dateLabel(delta.previous,delta.previous)+'.';
+      }
+    } });
   }
   get('chart-title').textContent = product.name;
   const unitLabel = unit === 'index' ? 'Index · ' + data.months[shared[0]] + ' = 100'
     : unit === 'standard' ? 'CAD per ' + product.unit.unit : 'CAD per published package or price unit';
-  const comparison = shared.length > 1 ? ' · Change from ' + data.months[shared[0]] + ' through ' + data.months[shared.at(-1)] : '';
+  const comparison = shared.length > 1 ? ' · '+dateLabel(data.months[shared[0]],data.months[shared.at(-1)]) : '';
   get('chart-description').textContent = single
     ? unitLabel + ' · Monthly averages from lowest to highest'
-    : unitLabel + comparison;
+    : (unit==='package'?'CAD for this size':unitLabel) + comparison;
   const changes = get('changes');
   changes.hidden = shared.length < 2;
   changes.replaceChildren(...tracks.map(track => {
@@ -381,7 +402,10 @@ function render() {
     ])),
   };
   const query = new URLSearchParams({ product: product.id, areas: areas.join(','), unit, from: min, through: max, month: inspectedMonth });
-  get('work-link').href='./work-time/?'+new URLSearchParams({product:product.id,area:areas[0],a:min,b:max});
+  const area=focusArea(areas);
+  get('work-link').hidden=false;
+  get('work-link').textContent='Minutes of work · '+data.groups[area];
+  get('work-link').href='./work-time/?'+new URLSearchParams({product:product.id,area,a:min,b:max});
   if (yearArea===get('year-area').value) query.set('yearArea',yearArea);
   if (previousView) {
     query.set('backFrom',previousView.first);
@@ -397,6 +421,8 @@ function render() {
 function renderBasket() {
   get('basket-add').disabled = !fields.product.value;
   get('basket-add').textContent = basket.has(fields.product.value) ? 'View in basket' : 'Add to basket';
+  get('quick-add').textContent=get('basket-add').textContent;
+  get('basket-links').hidden=true;
   const section = get('basket');
   section.hidden = basket.size === 0;
   get('return-basket').hidden = section.hidden;
@@ -439,6 +465,14 @@ function renderBasket() {
     basketExport = [];
     return;
   }
+  const links=onwardLinks(basket,products,areas,dates);
+  if (links) {
+    get('basket-links').hidden=false;
+    get('basket-receipt').href=links.receipt;
+    get('basket-receipt').textContent='Compare '+dateLabel(dates[1],dates[1])+' receipts · '+data.groups[links.area]+' and '+data.groups[links.second];
+    get('basket-work').href=links.work;
+    get('basket-work').textContent='Minutes of work for this basket · '+data.groups[links.area];
+  }
   const missing = [];
   basketExport = [];
   const rows = areas.map(area => {
@@ -463,6 +497,7 @@ function renderBasket() {
   get('basket-totals').replaceChildren(...rows);
   get('basket-status').textContent = missing.length ? 'Missing observations — ' + missing.join(' | ') : 'All selected items have prices for both months.';
 }
+get('quick-add').addEventListener('click',()=>get('basket-add').click());
 get('basket-add').addEventListener('click', () => {
   const id = fields.product.value;
   if (!data?.products.some(product => product.id === id)) return;
@@ -518,6 +553,20 @@ async function load() {
     data = await response.json();
     if (!data.months?.length || !data.products?.length || !data.groups || !data.coverage) throw new Error('Invalid snapshot');
     get('reference-month').textContent = data.months[0] + ' to ' + data.months.at(-1);
+    const period=data.months.at(-1);
+    const age=monthsOld(period);
+    get('price-age').hidden=age<3;
+    get('price-age').textContent='Last available month in this edition · '+dateLabel(period,period)+'. Check your store for current prices.';
+    const summary=data.integrity;
+    if (summary) {
+      if (summary.latestMonth!==period || summary.observedRows+summary.unavailableRows!==summary.sourceRows)
+        throw Error('Price snapshot count mismatch');
+      const count=n=>n.toLocaleString('en-CA');
+      get('price-audit').hidden=false;
+      get('audit-totals').textContent='Through '+dateLabel(period,period)+', Statistics Canada supplied '+count(summary.sourceRows)
+        +' records for '+count(summary.seriesCount)+' product and area combinations. We matched '+count(summary.observedRows)
+        +' prices. The remaining '+count(summary.unavailableRows)+' records had no published price.';
+    }
     const query = new URLSearchParams(location.search);
     try {
       openCheckout(data, query);
@@ -526,8 +575,18 @@ async function load() {
       get('till-loading').textContent = 'The checkout could not open. Reload to try again or use the monthly receipt.';
     }
     if (query.get('embed') === '1') return;
-    setupAreas(query.get('areas')?.split(',').filter(code => code in data.groups));
-    setupProducts(query.get('product') ?? data.products.find(row => row.name === 'Eggs, 1 dozen')?.id);
+    const requested=query.get('areas')?.split(',');
+    const areas=requested?.filter(code => data.coverage[code]?.status==='published');
+    const warnings=[];
+    if (areas?.length !== requested?.length) warnings.push('Some linked areas are unavailable in the monthly table. Check the areas shown.');
+    if (['from','through','month'].some(k=>query.has(k) && !data.months.includes(query.get(k))))
+      warnings.push('A linked month falls outside this edition. Check the dates shown.');
+    get('link-warning').hidden=!warnings.length;
+    get('link-warning').textContent=warnings.join(' ');
+    setupAreas(areas);
+    const requestedProduct=query.get('product');
+    setupProducts(requestedProduct ?? data.products.find(row => row.name === 'Eggs, 1 dozen')?.id);
+    if (requestedProduct!==null && fields.product.value!==requestedProduct) fields.product.selectedIndex=-1;
     const unit = query.get('unit');
     if (allowedUnits.includes(unit)) fields.unit.value = unit;
     for (const key of ['from', 'through']) {

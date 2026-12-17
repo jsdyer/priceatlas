@@ -190,10 +190,14 @@ export function createChart(onMonthChange) {
     index = n;
     slider.value = String(n);
     slider.setAttribute('aria-valuetext', model.dates[n]);
-    selected.textContent = model.dates[n] + ' · ' + model.tracks.map(track => {
-      const value = track.values[n];
-      return track.label + ' ' + (Number.isFinite(value) ? model.format(value) : '—');
+    selected.textContent = model.dates[n] + ' · ' + model.tracks.map((track,i) => {
+      const price = track.values[n];
+      const row = legend.children[i];
+      row.dataset.value = Number.isFinite(price) ? model.format(price) : 'No price';
+      row.classList.toggle('missing',!Number.isFinite(price));
+      return track.label + ' ' + (Number.isFinite(price) ? row.dataset.value : '—');
     }).join(' · ');
+    model.onRead?.(model.dates[n]);
     draw();
   }
   slider.addEventListener('input', () => select(Number(slider.value)));

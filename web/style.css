@@ -349,3 +349,40 @@ main:has(.price-stage) { padding-block: 0; }
   .check-history:not(:empty) { padding:.7rem }
   .check-history li { padding:.35rem }
 }
+
+/* Each chart key carries the value of the month selected by the slider. */
+#chart-date { font:700 .78rem/1.2 var(--mono); color:var(--accent); text-transform:uppercase; letter-spacing:.045em; margin:.6rem 0 .36rem }
+#legend { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,8rem),1fr)); gap:.45rem; margin:0 0 .4rem; line-height:1.18 }
+#legend li { padding:.5rem .55rem; border-radius:.45rem; background:#f4ecdf; font-size:.8rem; color:var(--ink); overflow-wrap:anywhere }
+#legend li::before { width:.95rem; margin-right:.3rem }
+#legend li::after { display:block; margin-top:.16rem; content:attr(data-value); font:bold 1.33rem/1.1 var(--mono); color:var(--coal) }
+#legend li.missing::after { font-size:.95rem; color:var(--muted) }
+#selection { position:absolute; clip-path:inset(50%); width:1px; height:1px; min-height:0; overflow:hidden; white-space:nowrap }
+#annual-gap { color:var(--accent); font-size:.91rem; font-weight:650 }
+#price-age, #link-warning { color:var(--signal) }
+.next-actions, #market-actions { display:flex; flex-wrap:wrap; gap:.45rem .85rem; align-items:center; margin-top:.7rem }
+.next-actions a { color:var(--accent); font-size:.88rem; font-weight:bold; text-underline-offset:.16em }
+#quick-add { color:white; background:#6e294d; border-color:#6e294d }
+#quick-add:hover { background:var(--coal) }
+#size-panel { margin-top:1rem; border-top:1px dashed var(--line); padding-top:1rem; scroll-margin-top:1rem }
+#size-title { margin:0 }
+#size-options { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,10.5rem),1fr)); gap:.55rem; margin:.6rem 0 }
+#size-options button { display:flex; flex-direction:column; gap:.17rem; justify-content:start; align-items:start; text-align:left; padding:.75rem; background:#fff9ee; border:1px solid #b99b82 }
+#size-options button[aria-pressed=true] { border:2px solid var(--coal); background:#f6e8ee; padding:calc(.75rem - 1px) }
+#size-options button:hover { background:#fff1c9 }
+#size-options strong { font-size:1.2rem; font-variant-numeric:tabular-nums }
+#size-options b { font-size:.8rem; padding:.12rem .38rem; color:white; background:#215739; border-radius:.25rem }
+#try-milk { margin-top:.75rem }
+#price-check #market-actions small { max-width:28rem }
+@media(max-width:720px) {
+  #history-view .inspector { padding-top:.25rem; margin-top:.2rem }
+  #history-view #legend { grid-template-columns:repeat(auto-fit,minmax(min(100%,5.3rem),1fr)); gap:.27rem; margin-bottom:0 }
+  #legend li { font-size:.71rem; padding:.37rem .28rem; display:flex; flex-direction:column; text-align:center; align-items:center; justify-content:space-between; gap:.12rem }
+  #legend li::after { font-size:1.1rem; margin-top:auto }
+  #legend li::before { margin:0; width:1.2rem }
+  #chart-description { font-size:.78rem }
+  #size-options button { display:grid; grid-template-columns:1fr auto; align-items:center; gap:.2rem .4rem }
+  #size-options strong { font-size:1.1rem }
+  #size-options b { justify-self:start }
+  #history-view .chart { height:clamp(145px,40vw,212px) }
+}

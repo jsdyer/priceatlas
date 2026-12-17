@@ -37,14 +37,16 @@
       <div class="price-intro">
         <div class="market-name"><img src="./basket.webp" width="80" height="79" alt="">Canadian Price Atlas</div>
         <h1 id="price-heading">Compare grocery price history across Canada</h1>
-        <p>Monthly averages in Canadian dollars. <a href="#sale-prices">Sale prices count.</a> <a id="work-link" href="./work-time/">Minutes of work</a> · <a id="check-link" href="#price-check" hidden>Check a shelf price</a> · <a id="year-link" href="#year-changes" hidden>What got cheaper?</a></p>
+        <p>Monthly averages in CAD · <a href="#sale-prices">Sales included</a><br><a id="check-link" href="#price-check" hidden>Check a shelf price</a> · <a id="year-link" href="#year-changes" hidden>What got cheaper?</a></p>
         <div id="product-pickers" hidden>
           <label>Find a product<input id="search" type="search" placeholder="Coffee, eggs, milk…"></label>
-          <label>Product · gaps marked<select id="product" aria-describedby="product-stock"></select></label>
+          <label>Product and size<select id="product" aria-describedby="product-stock"></select></label>
           <label>Compare areas<select id="comparison"></select></label>
         </div>
       </div>
       <div class="price-visual">
+        <p id="link-warning" hidden></p>
+        <p id="price-age" hidden></p>
         <p id="status" role="status">Loading monthly averages…</p>
         <div id="history-range" hidden>
           <span id="history-span" class="support"></span>
@@ -55,7 +57,7 @@
         <button type="button" id="retry" hidden>Retry loading</button>
         <!-- opening-history -->
         <article class="frame" id="plot" hidden>
-          <div class="head"><h2 id="chart-title" tabindex="-1">Monthly averages</h2><a href="https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1810024501">Statistics Canada ↗</a></div>
+          <div class="head"><h2 id="chart-title" tabindex="-1">Monthly averages</h2><a href="https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1810024501">Statistics Canada</a></div>
           <p id="chart-description" class="support"></p>
           <div id="single-month" hidden>
             <div class="month-step">
@@ -68,14 +70,21 @@
             <ol id="price-order" role="list" aria-label="Monthly averages from lowest to highest"></ol>
           </div>
           <div id="history-view">
+            <p id="chart-date" aria-hidden="true"></p>
+            <ul id="legend" class="legend" aria-hidden="true"></ul>
             <canvas id="chart" class="chart" aria-hidden="true"></canvas>
-            <ul id="legend" class="legend" aria-label="Areas in display order"></ul>
             <div class="inspector">
               <label for="inspect">Inspect a month</label>
               <input type="range" id="inspect" min="0" max="0" value="0">
               <output id="selection" for="inspect"></output>
             </div>
+            <p id="annual-gap" hidden></p>
             <button type="button" id="compare-month">Compare this month by area</button>
+          </div>
+          <div class="next-actions">
+            <button type="button" id="quick-add">Add to basket</button>
+            <a id="work-link" href="./work-time/">Minutes of work</a>
+            <a href="#price-check" id="jump-packs">Compare pack sizes</a>
           </div>
         </article>
       </div>
@@ -99,11 +108,23 @@
     <button id="check-example" type="button" hidden>Try $5.89 for 400 g</button>
     <div id="check-result" class="check-history"></div>
     <small>Statistics Canada area averages include sale prices. Brands and grades vary.</small>
+    <div id="market-actions">
+      <button type="button" id="send-average">Use this average in Basket Math</button>
+      <small id="average-note">Sends the published package and average only.</small>
+      <output id="average-error"></output>
+    </div>
     <div id="check-transfer" hidden>
       <button id="check-send" type="button">Compare whole packs in Basket Math</button>
       <small>Only this button sends your pack, price and the monthly average. They stay in this tab.</small>
       <output id="check-error"></output>
     </div>
+    <article id="size-panel" hidden>
+      <h3 id="size-title">Which size costs less per litre?</h3>
+      <p id="size-label"></p>
+      <div id="size-options"></div>
+      <small>Choose a size to check its history. Monthly averages include different brands and promotions.</small>
+    </article>
+    <button type="button" id="try-milk" hidden>Compare 1, 2 and 4 L milk prices →</button>
   </section>
   <section id="filters" aria-labelledby="filters-heading">
     <div class="head"><h2 id="filters-heading">Compare areas and dates</h2><button type="button" id="export" disabled>Download CSV ↓</button></div>
@@ -164,6 +185,11 @@
       <div id="flyer-lines"></div>
     </details>
     <p id="basket-status" role="status"></p>
+    <div class="next-actions" id="basket-links" hidden>
+      <a id="basket-receipt"></a>
+      <a id="basket-work"></a>
+      <small>Opens your selected packages and quantities. Flyer entries stay here.</small>
+    </div>
     <div class="table-scroll"><table aria-label="Basket totals"><thead><tr><th scope="col">Area</th><th scope="col">From</th><th scope="col">Through</th><th scope="col">Change</th></tr></thead><tbody id="basket-totals"></tbody></table></div>
     <p class="support">A total appears only when every item has a published price in that area and month. Missing prices are listed above. These illustrative totals use monthly averages, not a store quote.</p>
   </section>
@@ -179,6 +205,11 @@
   <!-- staple-links -->
   <section id="sources" class="section" aria-labelledby="sources-heading">
     <h2 id="sources-heading">Data &amp; methodology</h2>
+    <details id="price-audit" hidden><summary>How many monthly prices did we check?</summary>
+      <p id="audit-totals"></p>
+      <p>Each price is checked against the product, location, Statistics Canada series number and month in the source file. Missing prices stay blank. The newest published month can be earlier than the build date.</p>
+      <a href="./snapshot.json" download>Download the monthly data and verification totals (JSON)</a>
+    </details>
     <h3 id="sale-prices">Do sale prices count?</h3>
     <p>Yes. Participating retailers report checkout transactions. When shoppers buy a product on promotion, the price they pay goes into the monthly average. Prices are weighted by how many units sell. A popular sale can move the average even if the regular shelf price stays the same.</p>
     <p>For example, if the same package sells three times at $4 and once at $6, those four purchases average $4.50. The published table combines regular and discounted purchases. It cannot tell you which stores ran a sale or what you would pay today. This explanation applies to the Statistics Canada series. The Nunavut shelf survey has its own method.</p>

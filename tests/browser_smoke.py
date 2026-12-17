@@ -20,6 +20,46 @@ class QuietHandler(SimpleHTTPRequestHandler):
         pass
 
 
+def check_pack_choice(page, home):
+    page.goto(home+'?product=unknown&areas=CA,XX&through=1900-01')
+    expect(page.locator('#status')).to_contain_text('Choose a product')
+    expect(page.locator('#plot')).to_be_hidden()
+    expect(page.locator('#link-warning')).to_contain_text('Check the dates')
+    page.select_option('#product','v1353834285')
+    expect(page.locator('#plot')).to_be_visible()
+    page.goto(home+'?product=v1353834285&areas=CA,BC&from=2025-10&through=2026-10')
+    expect(page.locator('#chart-date')).to_contain_text('Oct 2026')
+    expect(page.locator('#annual-gap')).to_contain_text('$0.19 more')
+    expect(page.locator('#legend li').nth(1)).to_have_attribute('data-value', '$6.28')
+    expect(page.locator('#check-area')).to_have_value('BC')
+    expect(page.locator('#work-link')).to_have_attribute('href', re.compile('area=BC'))
+    page.locator('#jump-packs').click()
+    options=page.locator('#size-options button')
+    expect(options).to_have_count(3)
+    expect(options.last).to_contain_text('$1.57 / L')
+    expect(options.last).to_contain_text('Lowest unit price')
+    assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+    options.nth(1).click()
+    expect(page.locator('#product')).to_have_value('v1353834284')
+    expect(page.locator('#check-size')).to_have_value('2')
+    expect(page.locator('#check-unit')).to_have_value('L')
+    expect(page.locator('#check-result')).to_contain_text('average for 2 L')
+    expect(page.locator('#check-area')).to_have_value('BC')
+    page.locator('#quick-add').click()
+    page.locator('#basket-items input').fill('2')
+    page.locator('#basket-items input').blur()
+    work=page.locator('#basket-work').evaluate('a=>a.href')
+    assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+    page.locator('#basket-receipt').click()
+    expect(page.locator('#rt-total-left')).to_have_text('$11.34')
+    page.goto(work)
+    expect(page.locator('#place')).to_have_value('BC')
+    expect(page.locator('#lines')).to_contain_text('Milk, 2 litres')
+    expect(page.locator('#lines')).to_contain_text('$11.34')
+    expect(page.locator('#a')).to_have_value('2025-10')
+    expect(page.locator('#b')).to_have_value('2026-10')
+
+
 def check_north(page,base):
     page.goto(base+'nunavut-food-price-survey/arctic-bay/')
     page.get_by_role('link',name='How much does Nutrition North pay per kilogram here?').click()
@@ -326,6 +366,7 @@ def main():
                 home = f'http://127.0.0.1:{server.server_port}/priceatlas/'
                 for width in (320,1200):
                     page.set_viewport_size({"width":width,"height":900})
+                    check_pack_choice(page, home)
                     page.goto(home+'#year-changes')
                     page.locator('#year-area').select_option('BC')
                     expect(page.locator('#year-total')).to_contain_text('British Columbia')

@@ -1,6 +1,8 @@
 # Canadian Price Atlas
 
 <!-- coolcode:guide -->
+Compare milk prices by the litre, or check loose produce against a bag of potatoes, onions or oranges. Choose a size to see its history. In British Columbia in October 2026, a 4 L container of milk averaged $6.28, or $1.57 per litre. Add the package to your basket and carry your list into the receipt or minutes of work comparison.
+
 Choose a product and open Check a shelf price. Enter a pack size and price to see how many of the last 12 monthly averages were lower in your area. Try $5.89 for 400 g of block cheese in BC through October 2026. Eight months were cheaper even though the October average works out to $5.93. Open the monthly prices or send the comparison to Basket Math to check whole packs.
 
 See which groceries got cheaper or more expensive in a year. Choose an area, inspect a month and open any ranked product on the chart. Only published packages priced in both months count.
@@ -13,6 +15,12 @@ Set From and Through to the same month to rank the selected areas by price. Step
 Compare the same shopping list in minutes of paid work. Choose a provincial median or average, or enter your own gross hourly rates for both months.
 Open Check my flyer in the basket or try a staple guide. A hypothetical $6.49 for 400 g of block cheese works out to $8.11 for 500 g, $0.70 above British Columbia’s October 2026 monthly average. Send the average alone or add your offer to check whole packs in Basket Math.
 <!-- /coolcode:guide -->
+
+### Pick a package and take the same list with you
+
+[Compare British Columbia milk sizes in October 2026](https://coolcode.ca/priceatlas/?product=v1353834285&areas=CA%2CBC&from=2025-10&through=2026-10#price-check). Chart prices follow the inspected month. The annual dollar difference uses the exact month a year earlier for the same package and area. It stays hidden in index and standard-unit modes and when either price is missing. The shelf checker and package choices use the Through month and the area on that checker. Published packages can cover different brands and promotions. The lowest price per litre or kilogram is marked only when there are at least two prices and one has a unique low after rounding to cents. See the reviewed package families in `web/choices.mjs`.
+
+Add one or more products, set package counts, then open the receipt for the Through month or compare the two endpoint months in minutes of work. The links name the selected comparison areas before you follow them. They carry public product IDs and quantities, areas and dates. Typed shelf prices stay out of these URLs. Basket Math can receive the published average by itself or the average plus a valid offer after an explicit button click.
 
 ### Check a shelf price
 
@@ -134,6 +142,10 @@ python3 -m http.server 8080 --directory dist
 The Python 3.11+ build uses only the standard library and validates the source schema, dates, units and expected coverage before publishing the snapshot. Use `--input FILE` to build from a previously downloaded source ZIP or the original StatCan table CSV. Historical imports keep their original date/product coverage and can omit newer areas; absent areas are shown as unavailable. A normal scheduled download requires all thirteen currently published national/provincial/city areas and fails if an unreviewed geography or incompatible unit appears. Failed collection does not publish a replacement site. Local CSS, modules and snapshot requests share a content version so an updated page cannot reuse an incompatible cached module or dataset. The generated site uses relative paths for the CoolCode GitHub Pages subdirectory.
 
 Each StatCan vector must identify a single product and area, and scheduled downloads require a national identifier for every product. A series may start later than others. From its first month through the end of the table, a missing row stops the build for review. An explicit unpublished or suppressed row still shows as unavailable.
+
+The build independently reads the original price CSV a second time and checks every vector, product, place, month and price against a JSON round trip. The `integrity` field records the CSV SHA-256, latest month, series count, source rows, prices and unavailable rows. The source section shows these counts. After three calendar months the main chart also shows a reminder of the latest available period.
+
+For scheduled downloads, `data/price-reference.json` pins the reviewed history through its stated month. Its canonical digest uses sorted vector, month, geography, label, status and cent values. New months and row reordering are allowed. A history change or rollback stops publication. To investigate, keep the current reference, save the provider ZIP and build locally with `python3 scripts/build.py --input /path/to/archive.zip`. This offline path allows older editions and skips the history pin. Run `python3 scripts/price_audit.py /path/to/archive.zip` against that same build to print the counts and a candidate reference. Compare the affected series and months against the last good snapshot and Statistics Canada’s revision notes. Only after confirming the revisions, update the reference with the reviewed digest and run the standard build and tests. Never copy the candidate automatically.
 
 Browser checks run after the real data build in the Pages workflow. Locally, install `tests/browser-requirements.txt`, then run `CHROMIUM_PATH=/path/to/chrome python3 tests/browser_smoke.py` (or install Playwright’s Chromium). The checks cover all areas, northern missing data, shared-month indexes, basket totals, CSV downloads, shareable filters and the mobile layout.
 

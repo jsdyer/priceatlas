@@ -39,7 +39,7 @@ export function priceHistory(history, base, offer) {
   return {rows,cost,count:available.length,low:prices[0],high:prices.at(-1),...counts};
 }
 
-export function showHistory(target, history, base, offer, compact=false) {
+export function showHistory(target, history, base, offer, compact=false, productName='') {
   const result=priceHistory(history,base,offer);
   const open=target.querySelector('details')?.open;
   target.replaceChildren();
@@ -50,7 +50,8 @@ export function showHistory(target, history, base, offer, compact=false) {
   const {rows,cost,count,low,high,lower,equal,higher}=result;
   const latest=rows.at(-1);
   const months=dateLabel(rows[0].month)+' to '+dateLabel(latest.month);
-  const size=offer.quantity+' '+(offer.unit==='each' ? (Number(offer.quantity)===1?'item':'items') : offer.unit);
+  const item=productName.endsWith(' dozen')?'egg':productName==='Tea (20 bags)'?'tea bag':'item';
+  const size=offer.quantity+' '+(offer.unit==='each' ? item+(Number(offer.quantity)===1?'':'s') : offer.unit);
   const lead=element('div');
   lead.setAttribute('role','status');
   const published=latest.value!==undefined;
