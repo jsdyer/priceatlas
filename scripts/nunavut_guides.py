@@ -3,21 +3,14 @@ import csv
 from html import escape
 import json
 from pathlib import Path
-import re
 from urllib.parse import urlencode
 
 from grocery_guides import BASE, link, record_shell
+from nunavut_archive import archive_link, write_archive
+from nunavut_common import HISTORY, NOTICE, ROUTE, options, price, slug
+from import_nunavut import CREDIT, TERMS
 
-ROUTE = "nunavut-food-price-survey/"
 DATA = Path(__file__).resolve().parents[1] / "data/nunavut-2025.json"
-
-
-def price(cents):
-    return "Unavailable" if cents is None else f"${cents / 100:,.2f}"
-
-
-def slug(name):
-    return re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-")
 
 
 def difference(a, b):
@@ -31,18 +24,6 @@ def row(label, a, b):
             f'<td>{difference(a,b)}</td></tr>')
 
 
-def options(places, picked):
-    labels = []
-    for kind in ("community", "region", "territory"):
-        labels.append(f'<optgroup label="{kind.title()}">')
-        for name in sorted(n for n, v in places.items() if v["type"] == kind):
-            selected = " selected" if name == picked else ""
-            labels.append(f'<option{selected}>{escape(name)}</option>')
-        labels.append("</optgroup>")
-    return "".join(labels)
-
-
-HISTORY = "2018-and-2025/"
 EXPORT = "nunavut-march-2018-and-2025.csv"
 PREVIOUS = DATA.with_name("nunavut-2018.json")
 JULY = "https://www.gov.nu.ca/sites/default/files/documents/2022-11/food_price_survey_-_comparison_of_24_select_food_items_statsupdate_2018%20-.pdf"
@@ -145,7 +126,7 @@ def write_history(stage, revised):
         writer = csv.writer(file)
         writer.writerow(["geography", "geography_type", "2018_column", "measure", "survey_size",
                          "march_2018_cad", "march_2025_cad", "2025_minus_2018_cad", "basket_note",
-                         "comparison_limit", "2018_workbook", "2025_workbook"])
+                         "comparison_limit", "2018_workbook", "2025_workbook", "copyright", "terms"])
         for name, values in pairs.items():
             labels = [("Published basket total", "24 items"), *products]
             for i, ((item, size), (x, y)) in enumerate(zip(labels, values, strict=True)):
@@ -153,7 +134,7 @@ def write_history(stage, revised):
                 writer.writerow([name, revised["places"][name]["type"], earlier["places"][name]["sourceLabel"],
                                  item, size, *("" if v is None else f"{v/100:.2f}" for v in (x,y,delta)),
                                  notes[name] if i == 0 or x is None else "", "Two snapshots. March 2025 is a new baseline.",
-                                 earlier["source"], revised["source"]])
+                                 earlier["source"], revised["source"], CREDIT, TERMS])
     urls = []
     for name, values in pairs.items():
         old, new = earlier["places"][name], revised["places"][name]
@@ -184,7 +165,7 @@ def write_history(stage, revised):
         same_year = prefix + "../" + ("" if territorial else local)
         body = f"""<p>Nunavut Food Price Survey · Free to use · No account or ads</p>
 <h1>{escape(title)}</h1>
-<p><a href="{prefix}#places">Compare 25 communities</a> · <a href="#packages">See all 24 packages</a> · <a href="#sources">Sources and CSV</a></p>
+<p><a href="{prefix}#places">Compare 25 communities</a> · {archive_link(prefix+"../",name)} · <a href="#packages">See all 24 packages</a> · <a href="#sources">Sources and CSV</a></p>
 <div class="guide-card edition-summary"><h2>Published 24-item basket</h2>{bars}
 <strong>Gap in Canadian dollars &nbsp; {difference(y,x)}</strong></div>
 {warning}
@@ -203,7 +184,7 @@ def write_history(stage, revised):
 <li>{link(revised['report']+'#page=11', 'Revised report, printed page 10')} · The bureau did not publish 2021 results and cautions against treating this gap as a trend.</li></ul>
 <details><summary>Why do some totals differ?</summary>
 <p>The September 2018 workbook reports $174.13 for Nunavut. The earlier {link(JULY, 'July 2018 bulletin')} gave $170.01. We use the later workbook for every area.</p>
-<p>Iqaluit and Sanirajak have zero entries. Arviat and Baker Lake have decimal-comma entries in 2018. A separate 2018 Kitikmeot regional total and five 2025 community totals in Kitikmeot differ between worksheets. The affected pages and CSV show the discrepancies.</p></details></section>"""
+<p>Iqaluit and Sanirajak have zero entries. Arviat and Baker Lake have decimal-comma entries in 2018. A separate 2018 Kitikmeot regional total and five 2025 community totals in Kitikmeot differ between worksheets. The affected pages and CSV show the discrepancies.</p></details>{NOTICE}</section>"""
         page = record_shell(title, desc, path, body, None if territorial else "2018 and 2025")
         (destination / "index.html").write_text(page, encoding="utf-8")
         urls.append(BASE + path)
@@ -219,13 +200,13 @@ def write_nunavut(stage):
     (root / "survey.json").write_text(json.dumps(data, separators=(",", ":"), ensure_ascii=False))
     with (root / "nunavut-prices-march-2025.csv").open("w", newline="", encoding="utf-8") as file:
         writer = csv.writer(file)
-        writer.writerow(["survey_month","geography","geography_type","region","measure","survey_size","price_cad","source_workbook"])
+        writer.writerow(["survey_month","geography","geography_type","region","measure","survey_size","price_cad","source_workbook","copyright","terms"])
         for name, place in places.items():
             rows = [("Published basket total","24 items",place["basket"])]
             rows.extend((item["name"], item["unit"], cents) for item, cents in zip(items, place["prices"], strict=True))
             for label, unit, cents in rows:
                 writer.writerow([data["period"],name,place["type"],place["region"],label,unit,
-                                 "" if cents is None else f"{cents/100:.2f}",data["source"]])
+                                 "" if cents is None else f"{cents/100:.2f}",data["source"],CREDIT,TERMS])
     ranked = sorted(communities, key=lambda name: places[name]["basket"])
     lowest, highest = ranked[0], ranked[-1]
     ceiling = places[highest]["basket"]
@@ -239,6 +220,7 @@ def write_nunavut(stage):
                  '<th>Region</th><th>24-item basket</th></tr></thead><tbody>'+''.join(listing)+'</tbody></table></section>')
     territory = places["Nunavut"]["basket"]
     urls = write_history(stage, data)
+    urls.append(write_archive(stage, json.loads(PREVIOUS.read_text())))
     for community in [None, *communities]:
         a, b = (community, "Nunavut") if community else ("Iqaluit", "Arviat")
         prefix = "../" if community else "./"
@@ -280,7 +262,7 @@ def write_nunavut(stage):
         subsidy = "/priceatlas/nutrition-north/" + ("?a="+slug(community) if community else "")
         history = link(prefix+HISTORY+(slug(community)+"/" if community else ""), "Compare March 2018 and March 2025")
         total_note = escape(discrepancy(first, 2025))
-        body = (f'<p>Nunavummit Kiglisiniartiit · March 2025 survey · Free to use · No account or ads</p><h1>{escape(title)}</h1><p>{history} · <a href="#compare">Compare two places in 2025</a></p><p>{escape(desc)} {total_note}</p>{context}<p>Some prices were estimated. {browse} · <a href="#survey-source">Source and CSV</a></p><p><a href="{subsidy}">How much does Nutrition North pay per kilogram here?</a> Compare air and seasonal shipping subsidies separately from these survey prices.</p>'
+        body = (f'<p>Nunavummit Kiglisiniartiit · March 2025 survey · Free to use · No account or ads</p><h1>{escape(title)}</h1><p>{history} · {archive_link(prefix,a)} · <a href="#compare">Compare two places in 2025</a></p><p>{escape(desc)} {total_note}</p>{context}<p>Some prices were estimated. {browse} · <a href="#survey-source">Source and CSV</a></p><p><a href="{subsidy}">How much does Nutrition North pay per kilogram here?</a> Compare air and seasonal shipping subsidies separately from these survey prices.</p>'
                 '<section id="compare"><h2>Compare two survey areas in 2025</h2>'+controls+summary+
                 '<p id="survey-warning" hidden class="edition-warning"></p>'+
                 '<div id="gaps" hidden><h3>Largest price differences by package</h3><p id="gap-note"></p><ol></ol></div>'
@@ -297,7 +279,7 @@ def write_nunavut(stage):
                 '<p>The bureau identifies 2025 as a new baseline. The monthly Statistics Canada series uses a different method and '
                 'does not cover Nunavut. '+link("/priceatlas/","Explore the Statistics Canada monthly series")+'.</p>'
                 '<p>'+link(data["source"],"Revised Government of Nunavut workbook")+' · '+link(data["report"],"Revised survey report")
-                +' · '+link(prefix+"nunavut-prices-march-2025.csv","Download survey prices and basket totals (CSV)")+'</p></section>'
+                +' · '+link(prefix+"nunavut-prices-march-2025.csv","Download survey prices and basket totals (CSV)")+'</p>'+NOTICE+'</section>'
                 '<script type="module" src="/priceatlas/nunavut.mjs"></script>')
         (destination/"index.html").write_text(record_shell(title,desc,path,body),encoding="utf-8")
         urls.append(BASE + path)

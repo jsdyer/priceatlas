@@ -7,6 +7,8 @@ from pathlib import Path
 import re
 
 ROOT = Path(__file__).resolve().parents[1]
+CREDIT = "Copyright © Government of Nunavut"
+TERMS = "https://www.gov.nu.ca/en/copyright"
 REGIONS = ("Qikiqtaaluk", "Kivalliq", "Kitikmeot")
 SOURCE = "https://www.gov.nu.ca/sites/default/files/documents/2026-08/2025-_Nunavut_Food_Price_Survey-24_Select_Food_Basket_Items_-Revised.xlsx"
 REPORT = "https://www.gov.nu.ca/sites/default/files/documents/2026-08/2025_Nunavut_Food_Price_Survey_Report-Nunavummit_Kiglisiniartiit-Revised_.pdf"
@@ -62,7 +64,7 @@ def import_workbook(path):
                          "prices":[cents(row[4]) for row in territory[2:26]]}
     if len(places) != 29 or set(places) != set(totals):
         raise ValueError("Incomplete community, regional or territorial coverage")
-    return {"period":"2025-03","source":SOURCE,"report":REPORT,"sha256":sha256(path.read_bytes()).hexdigest(),
+    return {"period":"2025-03","credit":CREDIT,"terms":TERMS,"source":SOURCE,"report":REPORT,"sha256":sha256(path.read_bytes()).hexdigest(),
             "products":products,"places":places}
 
 

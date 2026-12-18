@@ -26,7 +26,7 @@ class NunavutTests(unittest.TestCase):
             urls = write_nunavut(out)
             write_guides(out, {"products":[]}, urls)
             locations = [v.text for v in ET.parse(out/"sitemap.xml").findall(".//{*}loc")]
-            self.assertEqual(len(set(locations)), 26 + 29)
+            self.assertEqual(len(set(locations)), 26 + 29 + 1)
             directory = (out/ROUTE/"index.html").read_text()
             self.assertIn("Nunavut Food Price Survey", directory)
             self.assertIn("$71.85 more", directory)

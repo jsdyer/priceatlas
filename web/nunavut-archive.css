@@ -1,0 +1,40 @@
+#history {padding:clamp(.65rem,2vw,1.3rem);border-left-color:#176b6f;scroll-margin-top:1rem}
+.archive-controls {display:grid;grid-template-columns:1.6fr 1fr 1fr;gap:.75rem}
+.archive-controls label {display:grid;min-width:0;font-weight:700;font-size:.9rem;gap:.18rem}
+.archive-controls select {font-size:1rem;min-height:44px;padding:.45rem .35rem}
+.archive-presets {font-size:.88rem;margin:1rem 0 1.4rem;line-height:1.75}
+#history-result {margin:.6rem 0 .9rem}
+#history-chart>div {display:grid;grid-template-columns:4rem repeat(2,minmax(0,1fr));align-items:center;gap:.75rem;padding:.24rem 0}
+#history-chart a {padding:.65rem .1rem;text-align:left}
+#history-chart div+div {border-top:1px solid var(--line)}
+#history-chart button {min-height:44px;display:grid;gap:.34rem;font-variant-numeric:tabular-nums;border:1px solid transparent;background:transparent;padding:.25rem;text-align:left}
+#history-chart button:hover {border-color:var(--second);background:var(--paper)}
+#history-chart i {display:block;background:#883757;height:.7rem;border-radius:.1rem}
+#history-chart button+button i {background:#176b6f}
+.archive-legend span {font-size:.9rem;overflow-wrap:anywhere;font-weight:700}
+.archive-legend span:nth-child(2) {color:#883757}
+.archive-legend span:nth-child(3) {color:#176b6f}
+.archive-proof {background:#eaf4ef;padding:.8rem;font-size:.9rem;overflow-wrap:anywhere}
+.archive-proof span {display:block;margin-top:.3rem}
+.archive-grid {overflow:auto;max-width:100%;border:1px solid var(--line);background:var(--white)}
+.archive-grid table {min-width:43rem}
+.archive-grid th:first-child {position:sticky;left:0;background:var(--paper);max-width:7.8rem;overflow-wrap:anywhere}
+.archive-grid td,.archive-grid thead th:not(:first-child) {text-align:right;white-space:nowrap}
+.archive-grid tr.current-area,.archive-grid tr.current-area th:first-child {background:#e1f0ec;font-weight:700}
+@media (max-width:720px) {
+ .archive-controls {grid-template-columns:1fr 1fr}
+ .archive-controls label:first-child {grid-column:1/-1}
+ #history-chart>div {grid-template-columns:3rem repeat(2,minmax(0,1fr));gap:.35rem}
+ #history-chart button {font-size:.83rem}
+}
+@media (max-width:440px) {
+ .archive-controls {grid-template-columns:1fr}
+}
+@media print{
+ .archive-grid {overflow:visible}
+ .archive-grid table {min-width:0;font-size:8pt}
+ .archive-grid th:first-child {position:static}
+ .archive-controls,.archive-presets{display:none}
+ #history {break-inside:avoid}
+ #history-chart i {print-color-adjust:exact}
+}

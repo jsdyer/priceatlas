@@ -234,7 +234,7 @@ def version_assets(stage):
     # package history and its reader on the same version as the main chart.
     for page in [*stage.glob("records/**/*.html"), *stage.glob("nunavut-food-price-survey/**/*.html")]:
         text = page.read_text(encoding="utf-8")
-        for asset in ("shelf.mjs", "style.css", "nunavut.mjs", "nunavut-editions.mjs"):
+        for asset in ("shelf.mjs", "style.css", "nunavut.mjs", "nunavut-editions.mjs", "nunavut-archive.mjs", "nunavut-archive.css"):
             text = text.replace(f'"/priceatlas/{asset}"', f'"/priceatlas/{asset}?v={version}"')
         page.write_text(text, encoding="utf-8")
     return version

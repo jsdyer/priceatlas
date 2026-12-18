@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 import re
 
-from import_nunavut import ROOT, REGIONS, cents
+from import_nunavut import ROOT, REGIONS, cents, CREDIT, TERMS
 
 SOURCE = "https://www.gov.nu.ca/sites/default/files/documents/2022-11/2018-2017_nunavut_food_price_survey_-_comparison_of_24_select_food_items_basket.xlsx"
 ALIASES = {"Cape Dorset": "Kinngait", "Hall Beach": "Sanirajak", "Baffin": "Qikiqtaaluk"}
@@ -74,7 +74,7 @@ def extract(tables):
             places[name] = place
     if len(places) != 29 or set(places) != set(totals):
         raise ValueError("Incomplete survey coverage")
-    return {"period": "2018-03", "source": SOURCE, "products": products, "places": places}
+    return {"period": "2018-03", "credit": CREDIT, "terms": TERMS, "source": SOURCE, "products": products, "places": places}
 
 
 def import_workbook(path):
