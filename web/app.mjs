@@ -1,3 +1,4 @@
+import {showTimeline} from './basket-timeline.mjs';
 import {searchProducts} from './product-search.mjs';
 import {renderPriceCheck} from './price-check.mjs';
 import {focusArea, monthsOld, onwardLinks, receiptPair, yearGap} from './choices.mjs';
@@ -11,6 +12,7 @@ import { createChart, createTable, csvDownload, element, get, setOptions, subtra
 
 const fields = Object.fromEntries(['search', 'product', 'unit', 'from', 'through'].map(id => [id, get(id)]));
 let areaBoxes = [];
+let basketOrder = [];
 const days = [...document.querySelectorAll('[data-months]')];
 let inspectedMonth = new URLSearchParams(location.search).get('month');
 const chart = createChart(month => {
@@ -40,6 +42,8 @@ function showStatus(message, isError = false) {
 
 function setupAreas(requested) {
   geographyCodes = Object.keys(data.groups);
+  // Preserve the two named receipt columns when restoring a shared basket.
+  if (basket.size && requested?.length === 2) basketOrder = requested;
   const checked = requested?.length ? requested : ['CA', 'BC', 'NS'];
   get('areas').replaceChildren(...geographyCodes.map(code => {
     const label = element('label');
@@ -411,15 +415,34 @@ function render() {
   }
   const game = new URLSearchParams(location.search);
   for (const key of ['till', 'shelf']) if (game.has(key)) query.set(key, game.get(key));
+  keepTimelineBasket(query);
   history.replaceState(null, '', '?' + query + location.hash);
 }
 
 
+// Ordinary charts keep baskets local. A shared timeline must survive reload
+// with the same package IDs and counts, never personal flyer prices.
+function keepTimelineBasket(query) {
+  if (location.hash !== '#basket-timeline') return;
+  if (basket.size) query.set('basket',[...basket].map(([id,count]) => id+':'+count).join(','));
+  else query.delete('basket');
+  const areas = query.get('areas')?.split(',');
+  if (areas?.length === 2 && new Set(basketOrder).size === 2 && basketOrder.every(c=>areas.includes(c))) {
+    query.set('areas',basketOrder.join(','));
+  }
+}
+
 function renderBasket() {
+  if (location.hash === '#basket-timeline') {
+    const url = new URL(location.href);
+    keepTimelineBasket(url.searchParams);
+    history.replaceState(null,'',url);
+  }
   get('basket-add').disabled = !fields.product.value;
   get('basket-add').textContent = basket.has(fields.product.value) ? 'View in basket' : 'Add to basket';
   get('quick-add').textContent=get('basket-add').textContent;
   get('basket-links').hidden=true;
+  get('basket-timeline').hidden=true;
   const section = get('basket');
   section.hidden = basket.size === 0;
   get('return-basket').hidden = section.hidden;
@@ -462,9 +485,13 @@ function renderBasket() {
     basketExport = [];
     return;
   }
-  const links=onwardLinks(basket,products,areas,dates);
+  const pairOrder = areas.length === 2 && new Set(basketOrder).size === 2 &&
+    basketOrder.every(code => areas.includes(code)) ? basketOrder : areas;
+  const links=onwardLinks(basket,products,pairOrder,dates);
   if (links) {
     get('basket-links').hidden=false;
+    showTimeline(get('basket-timeline'), {data, items:basket, areas:[links.area,links.second],
+      start:dates[0], end:dates[1], month:inspectedMonth});
     get('basket-receipt').href=links.receipt;
     get('basket-receipt').textContent='Compare '+dateLabel(dates[1],dates[1])+' receipts · '+data.groups[links.area]+' and '+data.groups[links.second];
     get('basket-work').href=links.work;
@@ -620,6 +647,7 @@ async function load() {
     render();
     const initial = get('opening-observation');
     if (initial) initial.hidden = true;
+    if (location.hash === '#basket-timeline' && basket.size) get('basket-timeline').scrollIntoView();
     if (location.hash === '#basket' && basket.size) get('basket-heading').scrollIntoView();
     if (location.hash === '#price-check') get('price-check').scrollIntoView();
     if (location.hash === '#year-changes') get('year-changes').scrollIntoView();

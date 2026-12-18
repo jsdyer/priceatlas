@@ -119,6 +119,53 @@ def check_pack_choice(page, home):
     expect(page.locator('#b')).to_have_value('2026-10')
 
 
+def check_basket_timeline(page, home, screenshots):
+    page.goto(home)
+    page.get_by_role('link', name='Which item flipped the total?', exact=False).click()
+    root = page.locator('#basket-timeline')
+    result = root.locator('.flip-result')
+    expect(root.locator('.flip-months button')).to_have_count(5)
+    page.reload()
+    expect(root).to_contain_text('1 leader change')
+    expect(root.locator('[data-month="2026-06"]')).to_contain_text('White bread')
+    expect(root.locator('[data-month="2026-07"]')).to_contain_text('New leader')
+    expect(root.locator('[data-month="2026-07"]')).to_contain_text('Apples')
+    expect(result).to_contain_text('BC $25.01')
+    expect(result).to_contain_text('NS $25.94')
+    expect(result).to_contain_text('$0.98 more in NS')
+    expect(result).to_contain_text('$0.05 more in BC')
+    assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+    width = page.viewport_size['width']
+    root.screenshot(path=str(screenshots / f'basket-timeline-{width}.png'))
+    full = result.get_by_role('link',name='Open this month in Receipt time machine').evaluate('a => a.href')
+    result.get_by_role('link',name='Open this shorter receipt').click()
+    expect(page.locator('#rt-total-left')).to_have_text('$20.59')
+    expect(page.locator('#rt-total-right')).to_have_text('$20.54')
+    expect(page.locator('#rt-delta')).to_have_text('$0.05 more in British Columbia')
+    page.goto(full)
+    expect(page.locator('#rt-total-left')).to_have_text('$25.01')
+    root.locator('[data-month="2026-06"]').click()
+    expect(page.locator('#rt-total-left')).to_have_text('$27.67')
+    expect(page.locator('#rt-total-right')).to_have_text('$27.64')
+    expect(root.locator('[data-month="2026-06"]')).to_have_attribute('aria-pressed','true')
+    expect(result).to_contain_text('White bread')
+    page.reload()
+    expect(root.locator('.flip-months button')).to_have_count(5)
+    expect(page.locator('#rt-total-left')).to_have_text('$27.67')
+    expect(root.locator('[data-month="2026-06"]')).to_have_attribute('aria-pressed','true')
+    assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+    basket = parse_qs(urlsplit(full).query)['basket'][0]
+    page.goto(home+'receipt-time-machine/?left=BC&right=NS&month=2023-06&a=2023-05&basket='+basket+'#basket-timeline')
+    expect(result).to_contain_text('Tied for the largest gap')
+    expect(result).to_contain_text('$0.50 more in BC')
+    expect(result).to_contain_text('$0.50 more in NS')
+    page.locator('#rt-right').select_option('YT')
+    expect(result).to_contain_text('No complete comparison')
+    expect(root.locator('.flip-months li').first).to_contain_text('Missing prices')
+    expect(root.locator('.flip-reversal')).to_have_count(0)
+    assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+
+
 def check_receipt_trip(page, home):
     # Two dozen eggs and a loaf of bread. The comparison must not drift
     # with new releases or silently replace the second province.
@@ -487,6 +534,7 @@ def main():
                     page.set_viewport_size({"width":width,"height":900})
                     check_pack_choice(page, home)
                     check_receipt_trip(page, home)
+                    check_basket_timeline(page, home, screenshots)
                     check_shrink(page, home)
                     page.goto(home+'#year-changes')
                     page.locator('#year-area').select_option('BC')

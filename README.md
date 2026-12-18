@@ -1,6 +1,8 @@
 # Canadian Price Atlas
 
 <!-- coolcode:guide -->
+Try **Which item flipped the total?** for BC and Nova Scotia. White bread had the biggest price gap in June 2026, then apples took the lead in July. The six-item basket cost $25.01 in BC and $25.94 in Nova Scotia in October. Leave out a kilogram of apples and BC costs five cents more. Choose any month to check the line prices or open a shorter receipt.
+
 Try **12 eggs** and **white bread**. Add two cartons and one loaf, then compare Ontario and BC. Follow your basket through Receipt time machine and Minutes of work. Use Canadian Price Atlas at the top to return with your shopping list. A one-month basket download lists each package once per area.
 
 Type **1L milk**, **milk 1 liter** or **1000 mL milk** to narrow the chart to a published package size. Try the product name alone to compare available sizes.
@@ -124,6 +126,16 @@ Each Pages build runs `python scripts/north.py`. A warning retains the reviewed 
 The difference uses the two complete basket totals. The largest line difference uses the absolute extended price difference at the chosen quantity and retains the direction and any ties. Missing prices suppress the affected full total and full comparison. A separate subtotal compares only packages priced on both sides. Whitehorse and Yellowknife are represented as cities. The separately sourced Nunavut community survey has its own route.
 
 Every regular build writes a crawlable default receipt and its canonical sitemap entry from the same Statistics Canada edition as the interactive chart. The browser reads the same versioned monthly snapshot. No secondary collection schedule is needed.
+
+### Which item flipped the total?
+
+[Open the six-item basket from June through October 2026](https://coolcode.ca/priceatlas/?areas=BC,NS&from=2026-06&through=2026-10&basket=v1353834291:1,v1353834294:1,v1353834287:1,v1353834290:1,v1353834283:1,v1353834326:1#basket-timeline). It includes one kilogram each of apples and bananas, 454 g of butter, a dozen eggs, a litre of milk and 675 g of white bread. In October 2026, Nova Scotia cost $0.93 more overall and apples alone cost $0.98 more there. Remove the apples and BC totals $20.59 compared with $20.54 in Nova Scotia.
+
+The basket timeline uses the pair named in the receipt link and the full From–Through range. Select a month to see both totals, every leading line, and each single line whose removal would reverse which area costs more. Follow the package link to its price chart, use the source disclosure for exact Statistics Canada vectors, or open the shorter receipt to check the arithmetic. In Receipt time machine the selected month also updates the printed receipt. The timeline starts with the linked range or the preceding year through the selected month. Moving the slider outside the range extends it. Share the receipt link to preserve the month, range, areas and quantities.
+
+For each line we multiply the published price in cents by the package quantity before comparing the two areas. Bars use the largest absolute line gap in the selected period as the scale. Changing the leading package or tied group counts once between consecutive complete months. A tie retains each line's direction. A missing price withholds that month's leaders and reversals, and the next complete month starts a fresh comparison. Equal prices on every line earn no lead. Offsetting differences can still produce equal totals. Only a strict reversal counts, so removing a line to make the totals level does not qualify.
+
+The timeline reads the existing monthly snapshot in the browser. To verify a change, run the build and tests below. The browser checks replay the example above, the June 2023 tie and the Whitehorse coverage gap at phone and desktop widths. The existing Pages workflow publishes tested changes from main and refreshes the data on its usual schedule.
 
 ## Geographic coverage
 

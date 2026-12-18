@@ -1,3 +1,4 @@
+import {showTimeline} from '../basket-timeline.mjs';
 import { chartBasket, comparisonStart } from '../choices.mjs';
 import { readBasket, receipt, sharedSubtotal, priceGap, groupPackages } from '../basket.mjs';
 
@@ -52,6 +53,11 @@ function initialize(data) {
   slider.value = String(selectedMonth < 0 ? months.length - 1 : selectedMonth);
   el('first').textContent = shortMonth(months[0]);
   el('last').textContent = shortMonth(months.at(-1));
+  const original = months[Number(slider.value)];
+  const anchor = comparisonStart(months, original, params.get('a'));
+  const through = months.includes(params.get('through')) ? params.get('through') : original;
+  let start = months.includes(params.get('from')) ? params.get('from') : (anchor < through ? anchor : through);
+  let end = anchor > through ? anchor : through;
   let cataloguePair;
 
   function packageLabel(product) {
@@ -109,7 +115,7 @@ function initialize(data) {
   }
   keys.replaceChildren();
   let paperMotion;
-  function update(sync) {
+  function update(sync, fromTimeline = false) {
     const index = Number(slider.value);
     const month = months[index];
     const areas = [left.value,right.value];
@@ -183,10 +189,20 @@ function initialize(data) {
       const drivers = gaps.filter(row => Math.abs(row.gap) === largest);
       el('driver').textContent = largest ? 'Largest line difference · ' + drivers.map(row => row.label + ' costs ' + dollars(largest) + ' more in ' + shortArea(areas[row.gap>0?1:0])).join(' · ') + '.' : 'All selected lines have the same price in both areas.';
     }
+    if (month < start) start = month;
+    if (month > end) end = month;
+    if (!fromTimeline) {
+      showTimeline(document.getElementById('basket-timeline'), {
+        data, items:basket, areas, start, end, month, basis:params.get('basis'),
+        onMonth: picked => { slider.value = String(months.indexOf(picked)); update(true, true); }
+      });
+    }
     if (sync) {
       state.textContent = '';
       const sharing = new URLSearchParams({left:left.value, right:right.value, month, basket:contents});
       if (months.includes(params.get('a'))) sharing.set('a',first);
+      sharing.set('from',start);
+      sharing.set('through',end);
       if (work.has('basis')) sharing.set('basis','average');
       history.replaceState(null,'','?'+sharing);
       if (!matchMedia('(prefers-reduced-motion: reduce)').matches && typeof panel.animate === 'function') {
@@ -204,6 +220,7 @@ function initialize(data) {
   update(false);
   state.textContent=notices.join(' ');
   el('controls').hidden = false;
+  if (location.hash === '#basket-timeline') document.getElementById('basket-timeline').scrollIntoView();
 }
 
 el('state').hidden = false;

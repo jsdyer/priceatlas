@@ -5,10 +5,10 @@
 <link rel="icon" href="../basket.png">
 <link rel="canonical" href="https://coolcode.ca/priceatlas/receipt-time-machine/">
 <meta property="og:title" content="Grocery Receipt Time Machine · Canadian Price Atlas"><meta property="og:url" content="https://coolcode.ca/priceatlas/receipt-time-machine/"><meta property="og:type" content="website">
-<link rel="stylesheet" href="./receipt.css"><script type="module" src="./receipt.mjs"></script><script defer src="/assets/tool-metrics.js" referrerpolicy="no-referrer"></script></head><body data-tool-id="priceatlas">
+<link rel="stylesheet" href="./receipt.css"><link rel="stylesheet" href="../basket-timeline.css"><script type="module" src="./receipt.mjs"></script><script defer src="/assets/tool-metrics.js" referrerpolicy="no-referrer"></script></head><body data-tool-id="priceatlas">
 <nav class="rt-nav" aria-label="Main navigation"><a id="rt-chart" href="../"><img src="../basket.webp" width="28" height="28" alt=""> Canadian Price Atlas</a><a id="rt-work" href="../work-time/">Minutes of work</a><a href="https://coolcode.ca/">CoolCode</a></nav>
 <main id="receipt">
-  <header class="rt-heading"><div><p class="rt-kicker">Canadian grocery prices</p><h1>Receipt time machine</h1></div><p>Ring up the same basket in two places, then move the till back a month or a year. Each line uses the published price for the package you choose.</p></header>
+  <header class="rt-heading"><div><p class="rt-kicker">Canadian grocery prices</p><h1>Receipt time machine</h1></div><p>Ring up the same basket in two places, then move the till back a month or a year. Each line uses the published price for the package you choose. <a href="#basket-timeline">Check the biggest gaps by month</a>.</p></header>
   <div class="rt-machine">
     <div class="rt-printer">
       <div class="rt-printer-lip" aria-hidden="true"><span></span></div>
@@ -30,6 +30,7 @@
       <div class="rt-readout" aria-live="polite" aria-atomic="true"><span class="rt-kicker">Basket difference</span><strong id="rt-delta">@@DELTA@@</strong><p id="rt-driver">@@DRIVER@@</p></div>
     </div>
   </div>
+  <section id="basket-timeline" aria-label="Monthly basket differences" hidden></section>
   <noscript><p>The receipt uses the latest month in this edition. Enable JavaScript to change its month, basket or areas.</p></noscript>
   <p class="rt-method">Monthly averages in Canadian dollars <a href="../#sale-prices">include sale purchases</a>. Quantities use the units printed on the receipt. A missing price leaves the full total incomplete. Any subtotal uses the same products on both sides. Whitehorse and Yellowknife cover those cities only. For Nunavut, see the <a href="../nunavut-food-price-survey/">March 2025 community survey</a>. <a href="https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1810024501">Statistics Canada table 18-10-0245-01</a> · <a href="../">Price Atlas chart and CSV exports</a></p>
 </main>

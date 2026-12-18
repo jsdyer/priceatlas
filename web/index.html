@@ -12,6 +12,7 @@
   <meta property="og:image:alt" content="Canadian Price Atlas grocery basket">
   <link rel="stylesheet" href="./style.css">
   <link rel="stylesheet" href="./checkout.css">
+  <link rel="stylesheet" href="./basket-timeline.css">
   <script src="./display.mjs" type="module"></script>
   <script src="./app.mjs" type="module"></script>
 <script defer src="/assets/tool-metrics.js" referrerpolicy="no-referrer"></script>
@@ -88,7 +89,7 @@
           </div>
         </article>
       </div>
-      <nav class="price-views" aria-label="Price Atlas views"><small id="product-stock"></small><a href="./grocery-watch/"><strong>City baskets and weekly prices · GroceryPulse and Vynn</strong></a><a href="#filters">Areas, dates and comparison basket</a><a href="./receipt-time-machine/">Receipt time machine</a><a href="./nunavut-food-price-survey/">Compare Nunavut communities</a><a href="./nunavut-food-price-survey/2018-and-2025/">Nunavut groceries in 2018 and 2025</a><a href="./nutrition-north/">Northern grocery subsidies</a></nav>
+      <nav class="price-views" aria-label="Price Atlas views"><small id="product-stock"></small><a href="./grocery-watch/"><strong>City baskets and weekly prices · GroceryPulse and Vynn</strong></a><a href="#filters">Areas, dates and comparison basket</a><a href="./receipt-time-machine/">Receipt time machine</a><a href="?areas=BC,NS&amp;from=2026-06&amp;through=2026-10&amp;basket=v1353834291:1,v1353834294:1,v1353834287:1,v1353834290:1,v1353834283:1,v1353834326:1#basket-timeline">Which item flipped the total? · BC and Nova Scotia</a><a href="./nunavut-food-price-survey/">Compare Nunavut communities</a><a href="./nunavut-food-price-survey/2018-and-2025/">Nunavut groceries in 2018 and 2025</a><a href="./nutrition-north/">Northern grocery subsidies</a></nav>
     </div>
   </section>
   <div class="wrap price-details">
@@ -174,6 +175,7 @@
   <section class="section" id="basket" aria-labelledby="basket-heading" hidden>
     <div class="head"><h2 id="basket-heading">Your comparison basket</h2><button type="button" id="basket-export" disabled>Download basket CSV ↓</button></div>
     <p><a href="#explore">Choose another product</a> to add to this basket. Compare published package prices for the selected areas and exact From and Through months. Quantities count published packages.</p>
+    <p><a href="#basket-timeline">See the monthly basket timeline</a></p>
     <div id="basket-items"></div>
     <details id="flyer" class="frame">
       <summary>Check my flyer</summary>
@@ -192,6 +194,7 @@
       <small>Opens your selected packages and quantities. Flyer entries stay here.</small>
     </div>
     <div class="table-scroll"><table aria-label="Basket totals"><thead><tr id="basket-head"><th scope="col">Area</th><th scope="col">From</th><th scope="col">Through</th><th scope="col">Change</th></tr></thead><tbody id="basket-totals"></tbody></table></div>
+    <section id="basket-timeline" aria-label="Monthly basket differences" hidden></section>
     <p class="support">A total appears only when every item has a published price in that area and month. Missing prices are listed above. These illustrative totals use monthly averages, not a store quote.</p>
   </section>
   <section id="year-changes" class="section" aria-labelledby="year-heading" hidden>
