@@ -232,9 +232,9 @@ def version_assets(stage):
         path.write_text(references.sub(lambda match: local_reference(match, path.parent), path.read_text(encoding="utf-8")), encoding="utf-8")
     # Generated staple pages use site-root asset links. Keep the embedded
     # package history and its reader on the same version as the main chart.
-    for page in stage.glob("records/**/*.html"):
+    for page in [*stage.glob("records/**/*.html"), *stage.glob("nunavut-food-price-survey/**/*.html")]:
         text = page.read_text(encoding="utf-8")
-        for asset in ("shelf.mjs", "style.css"):
+        for asset in ("shelf.mjs", "style.css", "nunavut.mjs", "nunavut-editions.mjs"):
             text = text.replace(f'"/priceatlas/{asset}"', f'"/priceatlas/{asset}?v={version}"')
         page.write_text(text, encoding="utf-8")
     return version

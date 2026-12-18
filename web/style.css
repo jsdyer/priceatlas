@@ -386,3 +386,23 @@ main:has(.price-stage) { padding-block: 0; }
   #size-options b { justify-self:start }
   #history-view .chart { height:clamp(145px,40vw,212px) }
 }
+
+/* Nunavut's two survey dates are separate observations. */
+.edition-summary a {display:grid;grid-template-columns:1fr auto;gap:.2rem 1rem;margin:1rem 0}
+.edition-summary .survey-bar {grid-column:1/-1;height:.85rem}
+.edition-warning {padding:.8rem 1rem;border-left:.3rem solid var(--second);background:var(--white)}
+.edition-table small {display:block;color:var(--muted);font-size:.85em}
+.edition-table td,.edition-table thead th:not(:first-child) {text-align:right}
+.edition-table tr:target {background:var(--signal)}
+.edition-table tr {scroll-margin-top:6rem}
+.edition-table a {padding:.3rem 0}
+.edition-table th {line-height:1.65}
+#edition-counts {font-weight:650;color:var(--accent)}
+#edition-controls {display:flex;align-items:end;flex-wrap:wrap;gap:1rem}
+#edition-controls label {min-width:0;flex:1 1 19rem}
+#edition-controls select {min-height:44px;display:block}
+#edition-controls a {padding:.55rem 0}
+@media(max-width:38rem){
+  .edition-table th:first-child {width:31%}
+  .edition-table th:last-child {width:23%}
+}

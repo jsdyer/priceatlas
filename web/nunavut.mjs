@@ -54,6 +54,13 @@ async function start() {
     const a = places[first.value], b = places[second.value];
     result.textContent = first.value+' '+price(a.basket)+' · '+second.value+' '+price(b.basket)
       +' · difference '+difference(a.basket,b.basket)+'.';
+    const warning = document.querySelector('#survey-warning');
+    warning.textContent = Array.from(new Set([first.value, second.value]))
+      .filter(name => places[name].detailBasket != null)
+      .map(name => name+' has two published totals. The summary gives '+price(places[name].basket)
+        +' and the Kitikmeot sheet gives '+price(places[name].detailBasket)+'. We use the summary.')
+      .join(' ');
+    warning.hidden = !warning.textContent;
     showGaps(products,a,b);
     const shared = new URL(location.href);
     shared.search = new URLSearchParams({a:first.value,b:second.value});

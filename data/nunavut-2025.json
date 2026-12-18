@@ -813,7 +813,8 @@
         1779,
         1299,
         951
-      ]
+      ],
+      "detailBasket": 20234
     },
     "Gjoa Haven": {
       "type": "community",
@@ -844,7 +845,8 @@
         909,
         899,
         754
-      ]
+      ],
+      "detailBasket": 18372
     },
     "Kugaaruk": {
       "type": "community",
@@ -875,7 +877,8 @@
         1196,
         2829,
         809
-      ]
+      ],
+      "detailBasket": 20865
     },
     "Kugluktuk": {
       "type": "community",
@@ -906,7 +909,8 @@
         899,
         2379,
         761
-      ]
+      ],
+      "detailBasket": 18468
     },
     "Taloyoak": {
       "type": "community",
@@ -937,7 +941,8 @@
         1196,
         2839,
         879
-      ]
+      ],
+      "detailBasket": 23016
     },
     "Kitikmeot": {
       "type": "region",

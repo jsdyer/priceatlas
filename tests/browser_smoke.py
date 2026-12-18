@@ -22,6 +22,54 @@ class QuietHandler(SimpleHTTPRequestHandler):
         pass
 
 
+def check_nunavut_editions(page, reader, base, screenshots):
+    survey = base+'nunavut-food-price-survey/'
+    home = survey+'2018-and-2025/'
+    page.goto(survey)
+    page.locator('#survey-a').select_option('Cambridge Bay')
+    expect(page.locator('#survey-warning')).to_contain_text('$202.34')
+    page.locator('#survey-a').select_option('Iqaluit')
+    expect(page.locator('#survey-warning')).to_be_hidden()
+    page.get_by_role('link', name='Compare March 2018 and March 2025').click()
+    assert page.url == home
+    for width in (320, 1280):
+        page.set_viewport_size({'width':width, 'height':850})
+        page.goto(home)
+        expect(page.locator('.edition-summary')).to_contain_text('+$23.82')
+        expect(page.locator('#places tbody tr')).to_have_count(25)
+        assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+        expect(page.locator('#edition-counts')).to_contain_text('21 higher · 4 lower')
+        page.locator('#edition-item').select_option('bananas')
+        expect(page.locator('#edition-counts')).to_contain_text('9 higher · 15 lower · 24 of 25')
+        link = page.locator('#edition-link').get_attribute('href')
+        assert link == home+'?item=bananas#places'
+        page.goto(link)
+        page.reload()
+        expect(page.locator('#edition-item')).to_have_value('bananas')
+        row = page.locator('#places tbody tr').filter(has_text='Sanirajak')
+        expect(row.locator('td').first).to_have_text('Unavailable')
+        assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+        page.screenshot(path=screenshots/f'nunavut-{width}.png')
+        row.locator('a').click()
+        assert page.url == home+'sanirajak/#item-bananas'
+        expect(page.locator('#item-bananas td').last).to_have_text('Unavailable')
+        expect(page.locator('main')).to_contain_text('Hall Beach')
+        expect(page.locator('#packages tbody tr')).to_have_count(24)
+        assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+        page.goto(home+'?item=unknown#places')
+        expect(page.locator('#edition-item')).to_have_value('basket')
+        page.goto(survey+'iqaluit/')
+        page.get_by_role('link', name='Compare March 2018 and March 2025').click()
+        expect(page.locator('.edition-summary')).to_contain_text('+$26.00')
+        assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+        page.screenshot(path=screenshots/f'nunavut-iqaluit-{width}.png')
+    reader.goto(home)
+    reader.get_by_role('link',name='Cambridge Bay',exact=True).click()
+    expect(reader.locator('.edition-warning')).to_contain_text('$202.34')
+    expect(reader.locator('#packages tbody tr')).to_have_count(24)
+    assert reader.evaluate('document.documentElement.scrollWidth <= innerWidth')
+
+
 def check_pack_choice(page, home):
     page.goto(home+'?product=unknown&areas=CA,XX&through=1900-01')
     expect(page.locator('#status')).to_contain_text('Choose a product')
@@ -662,6 +710,7 @@ def main():
                 assert reader.locator('#survey-items tr').count() == 24
                 assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
                 assert reader.evaluate("document.documentElement.scrollWidth <= innerWidth")
+                check_nunavut_editions(page, reader, base, screenshots)
                 check_checkout(page, base, snapshot, screenshots)
                 check_receipt(page, reader, base, snapshot, screenshots)
                 check_north(page,base)

@@ -46,11 +46,16 @@ def import_workbook(path):
         if products and items != products:
             raise ValueError("Regional table uses different packages")
         products = items
+        detail_rows = [row for row in rows if row[0] == "Total Cost of Food Basket"]
+        if region == "Kitikmeot" and len(detail_rows) != 1:
+            raise ValueError("Recheck Kitikmeot regional sheet totals against the summary")
         for index, name in enumerate(headers[2:-1],2):
             if name in places:
                 raise ValueError("Duplicate community")
             places[name] = {"type":"community", "region":region, "basket":totals[name],
                             "prices":[cents(by_name[item][index]) for item in names]}
+            if detail_rows and cents(detail_rows[0][index]) != totals[name]:
+                places[name]["detailBasket"] = cents(detail_rows[0][index])
         places[region] = {"type":"region", "region":region, "basket":totals[region],
                           "prices":[cents(row[offset]) for row in territory[2:26]]}
     places["Nunavut"] = {"type":"territory","region":None,"basket":totals["Nunavut"],
