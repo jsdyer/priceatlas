@@ -1,0 +1,122 @@
+/* Supermarket shelf labels and a detachable receipt. */
+#market-list, #basket {
+  scroll-margin-top:1.25rem;
+  margin-block:1.8rem;
+  border:1px solid var(--line);
+  background:white;
+  color:var(--ink);
+  padding:clamp(.9rem,2.3vw,1.55rem);
+  border-radius:14px;
+  overflow-wrap:anywhere;
+}
+#market-list>p, #basket>p {max-width:79ch;margin:.6rem 0;color:var(--muted)}
+#market-list a, #basket>p a, #market-receipt a {color:var(--blue);font-weight:700}
+#market-list .list-cards {
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.85rem;margin-top:1rem;
+}
+.list-cards article {
+  padding:1rem;display:flex;flex-direction:column;align-items:start;
+  border:1px solid #e9debc;border-top:5px solid var(--yellow);
+  border-radius:10px;background:var(--cream);
+}
+.list-cards article:nth-child(2) {border-top-color:var(--red)}
+.list-cards article:nth-child(3) {border-top-color:var(--blue)}
+.list-cards p {margin:.55rem 0 1rem;font-size:.92rem;line-height:1.4;color:var(--muted)}
+#market-list button, #market-print {
+  background:var(--blue);color:white;border:1px solid var(--blue);min-height:44px;
+  font-size:.9rem;font-weight:700;border-radius:8px;padding:.55rem .9rem;margin-top:auto;
+}
+#market-list button:hover:enabled, #market-print:hover {background:var(--ink)}
+#market-list button:disabled {background:transparent;opacity:1;color:var(--muted);border-color:var(--line)}
+#basket-heading {scroll-margin-top:1.4rem}
+#basket:has(#basket-timeline[hidden])>p:has(a[href="#basket-timeline"]) {display:none}
+#basket .receipt-head {display:flex;gap:.6rem;align-items:center;justify-content:space-between;flex-wrap:wrap}
+#market-receipt {margin-top:1rem;padding:1rem;border:1px solid #d1dcf6;border-radius:12px;background:#f0f5ff}
+#market-receipt .list-totals {
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr));gap:.7rem;margin:.85rem 0;
+}
+#market-receipt .list-totals>div {padding:.85rem;border-radius:9px;background:white;border:1px solid #d7e0f2}
+#market-receipt .list-totals label {display:grid;gap:.3rem;color:var(--muted);font-size:.84rem;font-weight:700}
+#market-receipt .list-totals label span {font-size:1rem;color:var(--ink)}
+#market-receipt select {min-height:44px;text-overflow:ellipsis;background:white;font-size:1rem}
+#market-receipt .list-totals strong {
+  display:block;line-height:1.2;margin-top:.45rem;letter-spacing:-.04em;font-variant-numeric:tabular-nums;
+  font-family:var(--display);font-weight:800;font-size:clamp(1.55rem,2.6vw,2.15rem);color:var(--blue);
+}
+#market-receipt small {font-size:.88rem;color:var(--muted)}
+#market-receipt .list-message {margin:.2rem 0;font-weight:700}
+#market-receipt .list-gap {
+  display:block;margin:.65rem 0;padding:.55rem .85rem;background:var(--cream);
+  font-size:.94rem;font-weight:400;border-left:4px solid var(--yellow);border-radius:3px;
+}
+#market-receipt .list-gap strong {display:block}
+#basket-items {margin-block:.5rem 1rem}
+#basket .basket-item {display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:.55rem 1rem;border-bottom:1px dashed #abb6ca;padding:.85rem .25rem}
+#basket .basket-item>span {font-weight:700}
+#basket .line-cost {display:block;margin-top:.3rem;white-space:pre-wrap;font-variant-numeric:tabular-nums;color:var(--blue);font-size:.86rem}
+#basket .basket-item>button {
+  color:var(--red);border:0;background:transparent;text-decoration:underline;text-underline-offset:.18em;
+  min-height:44px;padding:.45rem;
+}
+#basket .basket-item>button:hover {text-decoration-thickness:2px}
+#basket .list-stepper {display:inline-flex;align-items:center}
+#basket .list-stepper button {font-size:1.3rem;border-radius:9px 0 0 9px;min-width:44px;min-height:44px;padding:0;color:var(--blue);background:#eef4ff;border:1px solid #acbbd8}
+#basket .list-stepper button:last-child {border-radius:0 9px 9px 0}
+#basket .list-stepper button:hover:enabled {background:var(--yellow)}
+#basket .list-stepper label {font-size:0;display:block}
+#basket .list-stepper input {
+  border:1px solid #acbbd8;background:white;text-align:center;
+  padding:0;border-radius:0;font-size:1rem;appearance:textfield;width:3.25rem;height:44px;border-inline:0;
+}
+#basket .list-stepper input::-webkit-inner-spin-button, #basket .list-stepper input::-webkit-outer-spin-button {
+  appearance:none;margin:0;
+}
+#basket #flyer {border-radius:10px;padding:1rem;background:var(--cream);border:1px solid #eadfbf}
+#basket #flyer summary {color:var(--ink)}
+#basket #flyer fieldset {border-radius:10px;background:white}
+#basket #basket-links {margin:.8rem 0 1rem}
+#basket #basket-links a {color:var(--blue)}
+#basket #basket-links small {width:100%;color:var(--muted)}
+#basket>.table-scroll table {width:100%;font-size:.97rem;border-top:2px dashed #b1bbce;border-bottom:2px dashed #b1bbce}
+#basket :is(#basket-head,#basket-totals) :not(:first-child):is(th,td) {text-align:right}
+#basket>.table-scroll thead {background:#f2f5fa}
+#basket #basket-timeline {background:var(--ink);border-radius:14px;font-family:inherit}
+#basket #basket-timeline h2, #basket #basket-timeline h3 {font-family:var(--display);font-weight:800}
+#basket #basket-timeline h2 {font-size:clamp(1.5rem,3vw,2.1rem)}
+#basket #basket-timeline .flip-header span {color:var(--yellow)}
+#basket #basket-timeline .flip-result {background:var(--cream);color:var(--ink);border-radius:10px}
+#basket #basket-timeline .flip-result a {color:var(--blue)}
+#basket #basket-timeline .flip-months button {background:#0e2341;border-color:#405d88;border-left-color:#9dbcee;border-radius:7px}
+#basket #basket-timeline .flip-months button:hover {background:#294b7d}
+#basket #basket-timeline .flip-months button[aria-pressed=true] {background:#284b7b;border-color:var(--yellow)}
+#basket #basket-timeline .flip-months small {color:#d5e6ff}
+#basket #basket-timeline .flip-months span:first-child small {color:var(--yellow)}
+#basket #basket-timeline .flip-note {color:#d2dff3}
+@media (max-width:720px) {
+  #market-list .list-cards {grid-template-columns:1fr}
+  #market-list .list-cards article {padding:.8rem}
+  #market-list .list-cards p {margin:.4rem 0 .65rem}
+  #market-list .list-cards button {width:100%}
+  #basket .basket-item {grid-template-columns:minmax(0,1fr) auto;gap:.5rem}
+  #basket .basket-item>span {grid-column:1/-1}
+  #basket .basket-item>button {padding-inline:.1rem}
+  #basket>.table-scroll :is(td,th) {font-size:.82rem;padding:.5rem .2rem}
+  #basket #market-receipt {padding:.7rem}
+  #market-receipt .list-totals>div {padding:.6rem}
+}
+#market-print-sheet {display:none}
+@media print {
+  /* The dedicated print action includes only the two public comparisons. */
+  body:has(>#market-print-sheet)>:not(#market-print-sheet) {display:none!important}
+  #flyer, #price-check, #check-transfer {display:none!important}
+  body:has(>#market-print-sheet) {background:white;color:black;margin:0;padding:0}
+  #market-print-sheet {display:block!important;max-width:none;font:10.5pt/1.35 sans-serif}
+  #market-print-sheet h1 {font:700 17pt/1.25 sans-serif;margin:0}
+  #market-print-sheet table {font:inherit;font-variant-numeric:tabular-nums;table-layout:fixed}
+  #market-print-sheet table :is(td,th) {font-size:10.5pt;text-align:right;padding:5pt 3pt;vertical-align:top}
+  #market-print-sheet tr>:first-child {width:44%;text-align:left}
+  #market-print-sheet tbody th {font-weight:400}
+  #market-print-sheet tbody th::before {content:"";display:inline-block;margin-right:.5em;width:.75em;height:.75em;border:1px solid black}
+  #market-print-sheet tfoot {font-weight:700;border-top:1pt dashed black}
+  #market-print-sheet tr {break-inside:avoid}
+}

@@ -38,3 +38,40 @@ test('a carton is an exact egg count and thousands separators preserve the numer
   assert.deepEqual(searchProducts(goods,'milk 1 000 millilitres'), [goods[0]]);
   assert.deepEqual(searchProducts(goods,'1,000 g apples'), [goods[4]]);
 });
+
+test('rank whole grocery names before less direct and partial matches', () => {
+  const products = [
+    'Apple juice, 2 litres', 'Apples, per kilogram',
+    'Crackers and crisp breads, 200 grams', 'Flatbread and pita, 500 grams', 'White bread, 675 grams',
+    'Frozen french fried potatoes, 750 grams', 'Potatoes, 4.54 kilograms', 'Potatoes, per kilogram',
+    'Sweet potatoes, per kilogram', 'Frozen strawberries, 600 grams', 'Strawberries, 454 grams',
+    'Chicken thigh, per kilogram', 'Canned peach, 398 millilitres', 'Cookies and sweet biscuits, 300 grams',
+  ].map(name => ({name}));
+  const results = q => searchProducts(products, q).map(item => products.indexOf(item));
+  assert.deepEqual(results('apple'), [1,0]);
+  assert.deepEqual(results('apple juice'), [0]);
+  assert.deepEqual(results('bread'), [4,2,3]);
+  assert.deepEqual(results('flatbr'), [3]);
+  for (const q of ['potato','potatoes']) assert.deepEqual(results(q), [6,7,8,5]);
+  assert.deepEqual(results('sweet potato'), [8]);
+  assert.deepEqual(results('strawberry'), [10,9]);
+  assert.deepEqual(results('frozen strawberry'), [9]);
+  assert.deepEqual(results('chicken thighs'), [11]);
+  assert.deepEqual(results('peaches'), [12]);
+  assert.deepEqual(results('cookie'), [13]);
+  assert.deepEqual(searchProducts(products, ''), products);
+});
+
+test('one-pound butter is an alias for the 454 g brick only', () => {
+  const products = [
+    ...goods,
+    {name:'Peanut butter, 454 grams', unit:{quantity:0.454,unit:'kg'}},
+    {name:'Butter, 450 grams', unit:{quantity:0.45,unit:'kg'}},
+  ];
+  for (const q of ['1 lb butter', '1lb butter', 'one pound of butter', 'butter 1 pound']) {
+    assert.deepEqual(searchProducts(products, q), [goods[3]], q);
+  }
+  for (const q of ['2 lb butter','1 lb milk','1 lb peanut butter','butter 453 g','1 lb']) {
+    assert.deepEqual(searchProducts(products, q), [], q);
+  }
+});

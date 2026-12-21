@@ -75,6 +75,9 @@ export function createTable() {
 
 export function createChart(onMonthChange) {
   const canvas = get('chart');
+  // The weekly index and other views use the original chart and legend colours.
+  const market = canvas.closest('#explore');
+  const palette = market ? ['#1948ac', '#cf421f', '#007969', ...PALETTE.slice(3)] : PALETTE;
   const selected = get('selection');
   const slider = get('inspect');
   const legend = get('legend');
@@ -116,11 +119,11 @@ export function createChart(onMonthChange) {
     low -= spread;
     high += spread;
     const y = value => bottom - (value - low) / (high - low) * (bottom - top);
-    ctx.font = (w < 450 ? '10' : '12') + 'px monospace';
+    ctx.font = (w < 450 ? '11' : '12') + (market ? 'px "DM Sans", sans-serif' : 'px monospace');
     ctx.textBaseline = 'middle';
     ctx.textAlign = 'right';
-    ctx.fillStyle = '#525f50';
-    ctx.strokeStyle = '#dce0d0';
+    ctx.fillStyle = market ? '#526681' : '#525f50';
+    ctx.strokeStyle = market ? '#dfe5ed' : '#dce0d0';
     for (let i = 0; i < 5; i++) {
       const value = low + (high - low) * i / 4;
       const yy = y(value);
@@ -138,9 +141,10 @@ export function createChart(onMonthChange) {
       ctx.fillText(shortDate.format(timestamps[ix]), position(ix), h - 10);
     }
     tracks.forEach((track, i) => {
-      ctx.strokeStyle = PALETTE[i % PALETTE.length];
-      ctx.fillStyle = PALETTE[i % PALETTE.length];
-      ctx.lineWidth = 2;
+      ctx.strokeStyle = palette[i % palette.length];
+      ctx.fillStyle = palette[i % palette.length];
+      ctx.lineJoin = 'round';
+      ctx.lineWidth = market ? 2.5 : 2;
       ctx.setLineDash(DASHES[i % DASHES.length]);
       ctx.beginPath();
       let previous = null;
@@ -162,7 +166,7 @@ export function createChart(onMonthChange) {
           const value = track.values[n];
           if (!Number.isFinite(value)) continue;
           ctx.beginPath();
-          ctx.arc(position(n), y(value), 2.6, 0, 2 * Math.PI);
+          ctx.arc(position(n), y(value), market ? 2.2 : 2.6, 0, 2 * Math.PI);
           ctx.fill();
         }
       }
@@ -175,12 +179,18 @@ export function createChart(onMonthChange) {
     ctx.moveTo(marker, top);
     ctx.lineTo(marker, bottom);
     ctx.stroke();
+    ctx.setLineDash([]);
     tracks.forEach((track, i) => {
       const value = track.values[index];
       if (!Number.isFinite(value)) return;
-      ctx.fillStyle = PALETTE[i % PALETTE.length];
+      ctx.fillStyle = palette[i % palette.length];
       ctx.beginPath();
-      ctx.arc(marker, y(value), 4.5, 0, 2 * Math.PI);
+      ctx.arc(marker, y(value), market ? 5 : 4.5, 0, 2 * Math.PI);
+      if (market) {
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = '#fff';
+        ctx.stroke();
+      }
       ctx.fill();
     });
   }

@@ -1,6 +1,8 @@
 """Exercise the real built snapshot at the Pages subpath with all geographies."""
 import csv
 from decimal import Decimal
+from market_shelf import check_shelf
+from market_browser import check_market
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -578,6 +580,8 @@ def main():
                 for width in (320,1200):
                     page.set_viewport_size({"width":width,"height":900})
                     check_pack_choice(page, home)
+                    check_market(page, home)
+                    check_shelf(page, home)
                     check_receipt_trip(page, home)
                     check_basket_timeline(page, home, screenshots)
                     check_shrink(page, home)

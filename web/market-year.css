@@ -1,0 +1,98 @@
+/* Annual changes use a single scale across both sides of the comparison. */
+#year-changes {
+  --down: #086145;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: white;
+  padding: clamp(.8rem, 2.2vw, 1.6rem);
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+#year-changes .head { align-items: end; gap: 1rem }
+#year-changes .mover-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: .65rem;
+  min-width: 0;
+}
+#year-changes label { flex: 1 1 9rem; font-size: .84rem; font-weight: 700 }
+#year-changes .head label:first-child { flex-basis: 13rem }
+#year-changes :is(input,select) {
+  margin: .3rem 0 0; min-height: 44px; font-size: 1rem;
+  color: var(--ink); background: white; border: 1px solid #96a7bd; border-radius: 8px;
+}
+#year-total {
+  background: #eef4ff;
+  padding: .7rem .9rem;
+  border-radius: 9px;
+  font-size: .94rem;
+  line-height: 1.5;
+  max-width: none;
+  font-variant-numeric: tabular-nums;
+}
+#year-picks { margin: 1rem 0; gap: clamp(.65rem, 1.6vw, 1.1rem) }
+#year-picks:empty { display: none }
+#year-picks > div, #year-changes button[data-product] { --bar: var(--down) }
+#year-picks [data-movement="up"], #year-changes button[data-direction="up"] { --bar: var(--red) }
+#year-changes button[data-direction="same"] { --bar: var(--muted) }
+#year-picks > div {
+  min-width: 0; border-radius: 12px; border: 1px solid var(--line);
+  background: #fff; overflow: hidden;
+}
+#year-picks > div > p { padding: 0 .9rem; color: var(--muted) }
+#year-picks h3 {
+  margin: 0; padding: .3rem .7rem .3rem .95rem; display: flex; gap: .25rem .75rem;
+  flex-wrap: wrap; justify-content: space-between; align-items: center; min-height: 3.35rem;
+  color: var(--bar); background: #e5f6ec; font: 800 1.2rem/1.2 var(--display);
+}
+#year-picks [data-movement="up"] h3 { background: #fff0e9 }
+#year-changes button:not([data-product]) {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: auto; min-height: 44px; padding: .35rem .6rem; font: inherit; font-size: .9rem;
+  color: var(--blue); background: white; font-weight: 700; border: 1px solid var(--line); border-radius: 8px;
+}
+#year-changes button:not([data-product])::after { content: none }
+#year-picks h3 button:not([data-product]) {
+  background: transparent; color: inherit; border: 0; font-size: .88rem; text-decoration: underline; text-underline-offset: .18em;
+}
+#year-changes button:not([data-product]):hover { background: var(--yellow); color: var(--ink) }
+#year-changes :is(ul,li) { padding: 0; margin: 0; min-width: 0 }
+#year-changes button[data-product] {
+  text-align: left; align-items: center; gap: .3rem .6rem;
+  color: var(--ink); background: white; padding: .75rem .9rem; border: 0;
+  border-radius: 0; line-height: 1.32; font-variant-numeric: tabular-nums;
+}
+#year-changes button[data-product]:is(:hover,:focus-visible) { background: var(--cream); outline-offset: -3px }
+#year-picks li + li { border-top: 1px dashed #bac9d8 }
+#year-changes button[data-product] b { font-size: .98rem; text-decoration: none }
+#year-changes button[data-product]:is(:hover,:focus-visible) b { text-decoration: underline; text-underline-offset: .17em }
+#year-changes button[data-product] strong {
+  color: var(--bar); font: 800 1.17rem/1.1 var(--display);
+  letter-spacing: -.025em; text-align: right;
+}
+#year-changes button[data-product] span { grid-column: 1; color: var(--muted); font-size: .9rem }
+#year-changes button[data-product] small { text-align: right; color: var(--bar); font-size: .87rem }
+#year-changes button[data-product]::after {
+  margin-top: .22rem; height: .34rem;
+  background: linear-gradient(to right, var(--bar) var(--extent), #e8edf2 var(--extent));
+}
+#year-more { border-top: 0; padding: 0; scroll-margin-top: 1rem }
+#year-more summary {
+  display: list-item; padding: .72rem .85rem; border-radius: 9px;
+  background: var(--blue); color: white; font-weight: 700; font-size: .98rem;
+}
+#year-more summary:hover { text-decoration: underline }
+#year-more .mover-tools { margin: 1rem 0 .6rem }
+#year-more .mover-tools label:first-child { flex: 2 1 15rem }
+#year-matches { font-size: .88rem; color: var(--muted); margin: .65rem 0 }
+#year-all ul { display: grid; gap: .65rem; grid-template-columns: repeat(auto-fit,minmax(min(100%,20rem),1fr)) }
+#year-all button[data-product] { height: 100%; border: 1px solid var(--line); border-radius: 10px }
+#year-back { display: inline-block; padding: .65rem 0 }
+#year-changes .support { max-width: 91ch }
+#year-changes a { color: var(--blue); font-weight: 700 }
+@media(max-width: 640px) {
+  #year-changes .mover-tools { width: 100% }
+  #year-changes button[data-product] { padding: .7rem }
+  #year-picks h3 { font-size: 1.1rem; padding-inline: .7rem .45rem }
+}

@@ -41,11 +41,13 @@ export function priceHistory(history, base, offer) {
 
 export function showHistory(target, history, base, offer, compact=false, productName='') {
   const result=priceHistory(history,base,offer);
-  const open=target.querySelector('details')?.open;
+  // Keep the table open while the shopper edits a size through an empty field.
+  const open=target.querySelector('details')?.open ?? target.hasAttribute('data-history-expanded');
+  target.toggleAttribute('data-history-expanded',open);
   target.replaceChildren();
   if (result.error) {
     target.append(element('p',result.error));
-    return;
+    return result;
   }
   const {rows,cost,count,low,high,lower,equal,higher}=result;
   const latest=rows.at(-1);
@@ -94,4 +96,5 @@ export function showHistory(target, history, base, offer, compact=false, product
   }
   detail.append(list,element('small','Statistics Canada monthly averages scaled to your package and rounded to cents. Brands and grades vary. These figures cannot predict your local store’s price.'));
   target.append(detail);
+  return result;
 }

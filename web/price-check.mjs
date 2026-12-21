@@ -8,6 +8,36 @@ const panel=get('price-check'), result=get('check-result'), example=get('check-e
 let previousProduct, previousAreas;
 const units={g:['g','kg','lb'],mL:['mL','L'],each:['each']};
 
+const tools=element('div'), reset=element('button','Reset price and size');
+tools.className='shelf-tools';
+reset.type='button';
+reset.id='check-reset';
+example.before(tools);
+tools.append(example,reset,element('small','Your entry stays in this tab.'));
+
+// A month-by-month answer for the shopper's package. The equivalent table
+// below the strip includes the complete dates, prices and comparison labels.
+function markMonths(comparison) {
+  const {rows,cost,count}=comparison;
+  if (cost===undefined || count<2) return;
+  const strip=element('div');
+  strip.className='shelf-months';
+  strip.setAttribute('aria-hidden','true');
+  for (const {month,value} of rows) {
+    const cell=element('span');
+    const sign=value===undefined?'–':value===cost?'=':value<cost?'↓':'↑';
+    cell.dataset.level=value===undefined?'missing':value===cost?'equal':value<cost?'lower':'higher';
+    cell.title=dateLabel(month)+' · '+(value===undefined?'No price':money(value));
+    cell.append(element('small',dateLabel(month).split(' ')[0]),element('b',sign));
+    strip.append(cell);
+  }
+  const key=element('span','Monthly averages vs. your price');
+  key.append(element('span','↓ lower · ↑ higher · = tied'+(count<12?' · – missing':'')));
+  key.className='shelf-key';
+  key.setAttribute('aria-hidden','true');
+  result.querySelector('details').before(key,strip);
+}
+
 function otherSizes(data, product, end, choose) {
   const rows=packPrices(data.products,product,select.value,data.months.indexOf(end));
   const panel=get('size-panel');
@@ -58,25 +88,49 @@ export function renderPriceCheck(data, product, areas, end, choose) {
   const action=get('check-transfer');
   action.hidden=get('market-actions').hidden=true;
   get('check-fields').hidden=!base;
-  example.hidden=!base || product.name!=='Block cheese, 500 grams';
+  tools.hidden=!base;
   if (!base) {
     result.replaceChildren('This product has no supported package conversion. Choose another product above.');
     previousProduct=null;
     return;
   }
+  // Start with the published shopping unit (4 L instead of 4000 mL).
+  const wholeUnit=product.unit?.quantity>=1;
+  const defaultSize=wholeUnit?String(product.unit.quantity):base.quantity;
+  const defaultUnit=wholeUnit?product.unit.unit:base.unit;
   if (product.id!==previousProduct) {
     price.value='';
-    // Start with the published shopping unit (4 L instead of 4000 mL).
-    const wholeUnit=product.unit?.quantity>=1;
-    size.value=wholeUnit?String(product.unit.quantity):base.quantity;
+    size.value=defaultSize;
     const countName=product.name==='Tea (20 bags)'?'tea bags':product.name.endsWith(' dozen')?'eggs':'items';
-    setOptions(unit,units[base.unit].map(value=>[value,value==='each'?countName:value]),wholeUnit?product.unit.unit:base.unit);
+    setOptions(unit,units[base.unit].map(value=>[value,value==='each'?countName:value]),defaultUnit);
     previousProduct=product.id;
   }
   function update() {
     const history=priceWindow(data.months,product.regions[select.value],end);
     const draft={quantity:size.value,unit:unit.value,price:price.value};
-    showHistory(result,history,base,draft,false,product.name);
+    const comparison=showHistory(result,history,base,draft,false,product.name);
+    markMonths(comparison);
+    const untouched=price.value==='' && size.value===defaultSize && unit.value===defaultUnit;
+    reset.hidden=untouched;
+    example.hidden=!untouched || !!comparison.error;
+    if (!example.hidden) {
+      // The original cheese example teaches conversion between pack sizes.
+      // Elsewhere use a published low month for the exact selected package.
+      const cheese=product.name==='Block cheese, 500 grams';
+      const lowest=comparison.rows.find(row=>row.value===comparison.low);
+      example.textContent=cheese?'Try $5.89 for 400 g':'Try '+money(comparison.low)+' · '+dateLabel(lowest.month)+' average';
+      example.onclick=()=>{
+        if (cheese) {
+          size.value='400';
+          unit.value='g';
+          price.value='5.89';
+        } else {
+          price.value=(Number(comparison.low)/100).toFixed(2);
+        }
+        update();
+        price.focus({preventScroll:true});
+      };
+    }
     const ref=reference(product,data.groups[select.value],end,history.at(-1)[1]);
     const offer=ref && compareOffer(ref.base,draft).offer;
     get('check-error').textContent='';
@@ -90,12 +144,12 @@ export function renderPriceCheck(data, product, areas, end, choose) {
   }
   get('check-fields').oninput=update;
   select.onchange=()=>{linkReceipts();otherSizes(data,product,end,choose);update();};
-  example.onclick=()=>{
-    size.value='400';
-    unit.value='g';
-    price.value='5.89';
+  reset.onclick=()=>{
+    size.value=defaultSize;
+    unit.value=defaultUnit;
+    price.value='';
     update();
-    price.focus();
+    price.focus({preventScroll:true});
   };
   update();
 }

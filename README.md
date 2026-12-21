@@ -25,6 +25,14 @@ Compare the same shopping list in minutes of paid work. Choose a provincial medi
 Open Check my flyer in the basket or try a staple guide. A hypothetical $6.49 for 400 g of block cheese works out to $8.11 for 500 g, $0.70 above British Columbia’s October 2026 monthly average. Send the average alone or add your offer to check whole packs in Basket Math.
 <!-- /coolcode:guide -->
 
+## Start with a shopping list
+
+[Compare essentials in Nova Scotia and British Columbia](https://coolcode.ca/priceatlas/?areas=NS,BC&from=2025-10&through=2026-10#market-list). Add the six essentials and try changing the quantity of apples. The receipt shows the biggest price difference and what would happen if you left that whole line out. Both totals use the same quantities. If prices are missing, only packages with observations on both sides count towards the matched subtotals.
+
+Choose **Print shopping list** for a checklist with the two sets of monthly averages. The printout excludes your flyer and shelf entries. **Copy chart link** includes only product, areas, date range, unit and inspected month. The basket timeline has its own link for sharing package IDs and counts.
+
+On the chart, choose any combination of published areas, step through months and switch between the history and a single-month ranking. **What got cheaper in a year?** can rank comparable packages by dollars or percent. Search within the list or filter by the direction of the change.
+
 ### [Which flyer deal costs less?](https://coolcode.ca/priceatlas/flyer-deals/)
 
 Use one fixed price for a complete offer and the number of packs required. Set a target and, if relevant, how much you can use or store. The smaller checkout total wins. The unit rate and cost after discarding any amount over your limit are separate comparisons. The calculation uses integer cents and fixed-point mass, volume or count, rounds up to whole offers and excludes taxes, deposits and store restrictions. A store that permits a single pack at the sale rate can be checked as a one-pack offer.
@@ -202,6 +210,10 @@ The tool uses the summary sheets throughout and flags discrepancies beside affec
 Rebuild the earlier edition locally with openpyxl by running `python3 scripts/import_nunavut_2018.py /path/to/2018-workbook.xlsx`. It reads only the Mar-2018 columns, checks the repeated territorial values and records the workbook SHA-256 in `data/nunavut-2018.json`. Rerun the tests before accepting any source revision.
 
 The weekly build reads the committed reference editions, including the 2025 data in `data/nunavut-2025.json`. Rebuild that file independently, for a reviewed revision, by downloading the revised 24-item workbook linked in the explorer, installing openpyxl in a development environment, and running `python3 scripts/import_nunavut.py /path/to/workbook.xlsx`. The import records the SHA-256 digest. No additional dependency or live territorial fetch runs in the existing weekly build. A later cycle needs its own dated route and reviewed workbook mapping. The monthly Statistics Canada check date does not describe a new Nunavut survey.
+
+## Customize the grocery comparison
+
+Edit the quick choices in `web/market.mjs` and the starter lists in `web/market-list.mjs`. Use exact package names from the snapshot. A starter appears only when every named package exists in that edition. The shopper can still see missing prices for individual areas or months. The illustration and the OFL-licensed DM Sans and Bricolage Grotesque fonts are served from this project.
 
 ## Build
 
