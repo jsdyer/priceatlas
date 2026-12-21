@@ -1,8 +1,11 @@
 """Read 22 monthly all-industry employee hourly wage vectors in one request."""
 import json
-from datetime import date
+import time
+from datetime import date, datetime, timezone
+from http.client import HTTPException
 from math import isfinite
 from pathlib import Path
+from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 
 # 14-10-0063-01, both full- and part-time employees, total gender, ages 15+.
@@ -16,8 +19,10 @@ VECTORS = {
     "BC": (11, 2166779, 2166781)
 }
 URL = "https://www150.statcan.gc.ca/t1/wds/rest/getDataFromVectorsAndLatestNPeriods"
+HOME = "https://coolcode.ca/priceatlas/work-time/"
 WINDOW = 160
 SEED = Path(__file__).resolve().parents[1] / "data/hourly.json"
+SOURCE_ERRORS = (OSError, HTTPException, ValueError, KeyError, TypeError, OverflowError)
 
 
 def normalize(rows):
@@ -33,7 +38,7 @@ def normalize(rows):
     if set(indexed) != {v for group in VECTORS.values() for v in group[1:]}:
         raise ValueError("Wage definition or set of vectors changed")
     release = None
-    result = {"checked": date.today().isoformat(), "areas": {}}
+    result = {"checked": datetime.now(timezone.utc).date().isoformat(), "areas": {}}
     for code, (geo, avg, med) in VECTORS.items():
         area = result["areas"][code] = {}
         for field, dimension, vector in [("average", 2, avg), ("median", 4, med)]:
@@ -71,25 +76,80 @@ def fetch():
     payload = [{"vectorId": v, "latestN": WINDOW} for group in VECTORS.values() for v in group[1:]]
     req = Request(URL, data=json.dumps(payload).encode(), headers={"Content-Type": "application/json",
                   "User-Agent": "CoolCode Canadian Price Atlas (+https://coolcode.ca/priceatlas/)"})
-    with urlopen(req, timeout=50) as stream:
-        return normalize(json.load(stream))
+    for attempt in range(2):
+        try:
+            with urlopen(req, timeout=50) as stream:
+                return normalize(json.load(stream))
+        except (OSError, HTTPException) as exc:
+            if attempt or (isinstance(exc, HTTPError) and exc.code < 500):
+                raise
+            time.sleep(3)
+
+
+def validate_snapshot(snapshot, baseline):
+    """Check the compact published format, which omits suppressed observations."""
+    checked = date.fromisoformat(snapshot["checked"])
+    if (checked.isoformat() != snapshot["checked"] or checked > datetime.now(timezone.utc).date()
+            or snapshot["checked"] < baseline["checked"]):
+        raise ValueError("Invalid or regressed wage check date")
+    if set(snapshot["areas"]) != set(VECTORS) or set(snapshot) - {"areas", "checked", "fallback"}:
+        raise ValueError("Unexpected wage snapshot")
+    months = set()
+    for code, (_, avg, med) in VECTORS.items():
+        area = snapshot["areas"][code]
+        if set(area) != {"average", "median"}:
+            raise ValueError("Missing wage measure")
+        for key, vector in (("average", avg), ("median", med)):
+            series = area[key]
+            if set(series) != {"rates", "vector"} or series["vector"] != vector:
+                raise ValueError("Wage vector changed")
+            rates = series["rates"]
+            if not isinstance(rates, dict) or not 60 <= len(rates) <= WINDOW:
+                raise ValueError("Incomplete wage series")
+            if max(rates) < max(baseline["areas"][code][key]["rates"]):
+                raise ValueError("Wage coverage regressed")
+            for key_month, val in rates.items():
+                month = date.fromisoformat(key_month + "-01")
+                if month.isoformat()[:7] != key_month or month > checked:
+                    raise ValueError("Unexpected wage month")
+                months.add(month.year * 12 + month.month)
+                if type(val) not in (int, float) or not isfinite(val) or val <= 0:
+                    raise ValueError("Invalid hourly wage")
+    if max(months) - min(months) >= WINDOW:
+        raise ValueError("Misaligned wage months")
+    return snapshot
+
+
+def update(seed):
+    # Pages builds start from the committed seed, even after newer deployments.
+    req = Request(HOME + "hourly.json", headers={"Cache-Control": "no-cache"})
+    try:
+        with urlopen(req, timeout=15) as stream:
+            saved = json.loads(stream.read(512_000))
+        # A separately refreshed local capture can legitimately be newer than Pages.
+        # Verify both against the older edition before deciding which to keep.
+        if isinstance(saved, dict) and isinstance(saved.get("checked"), str) and saved["checked"] < seed["checked"]:
+            previous = validate_snapshot(seed, validate_snapshot(saved, saved))
+        else:
+            previous = validate_snapshot(saved, seed)
+    except SOURCE_ERRORS as exc:
+        print(f"::warning::Could not verify published hourly wages ({type(exc).__name__})")
+        previous = None
+    try:
+        return validate_snapshot(fetch(), previous or seed)
+    except SOURCE_ERRORS as exc:
+        if previous is None:
+            raise RuntimeError("Neither current nor published hourly wages could be verified") from exc
+        print(f"::warning::Wage update failed ({type(exc).__name__}). Keeping wages checked {previous['checked']}.")
+        return dict(previous, fallback=True)
 
 
 def publish(stage, online):
     snapshot = json.loads(SEED.read_text())
     if online:
-        try:
-            latest = fetch()
-            for code, area in snapshot["areas"].items():
-                for key, series in area.items():
-                    if max(latest["areas"][code][key]["rates"]) < max(series["rates"]):
-                        raise ValueError("Wage coverage regressed")
-            snapshot = latest
-        except (OSError, ValueError, KeyError, TypeError) as exc:
-            print(f"::warning::Using the dated hourly wage snapshot ({type(exc).__name__})")
-            snapshot["fallback"] = True
+        snapshot = update(snapshot)
     (stage / "work-time/hourly.json").write_text(json.dumps(snapshot, separators=(",", ":")))
-    return "https://coolcode.ca/priceatlas/work-time/"
+    return HOME
 
 
 if __name__ == "__main__":
