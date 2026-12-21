@@ -48,7 +48,10 @@ export function renderPriceCheck(data, product, areas, end, choose) {
     setOptions(select,available.map(code=>[code,data.groups[code]]),preferred.length===1?preferred[0]:areas[0]);
     previousAreas=areaKey;
   }
-  const linkReceipts=()=>{get('shrink-shelf').href='./shrinkflation/?'+new URLSearchParams({product:product.id,area:select.value})};
+  const linkReceipts=()=>{
+    get('shrink-shelf').href='./shrinkflation/?'+new URLSearchParams({product:product.id,area:select.value});
+    get('flyer-shelf').href='./flyer-deals/?'+new URLSearchParams({product:product.id,area:select.value,through:end});
+  };
   linkReceipts();
   otherSizes(data,product,end,choose);
   const base=packageSize(product);

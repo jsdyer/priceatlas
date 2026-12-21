@@ -1,6 +1,8 @@
 # Canadian Price Atlas
 
 <!-- coolcode:guide -->
+Open **Compare two flyer deals**. Read two cropped specials or type their terms. For 450 g of cheese, one 500 g pack at $5.49 beats two 400 g packs for $8 by $2.51 at checkout. Change the target to 550 g to see the winner flip. Check how each deal compares with 12 months of local averages.
+
 Try **Which item flipped the total?** for BC and Nova Scotia. White bread had the biggest price gap in June 2026, then apples took the lead in July. The six-item basket cost $25.01 in BC and $25.94 in Nova Scotia in October. Leave out a kilogram of apples and BC costs five cents more. Choose any month to check the line prices or open a shorter receipt.
 
 Try **12 eggs** and **white bread**. Add two cartons and one loaf, then compare Ontario and BC. Follow your basket through Receipt time machine and Minutes of work. Use Canadian Price Atlas at the top to return with your shopping list. A one-month basket download lists each package once per area.
@@ -22,6 +24,14 @@ Set From and Through to the same month to rank the selected areas by price. Step
 Compare the same shopping list in minutes of paid work. Choose a provincial median or average, or enter your own gross hourly rates for both months.
 Open Check my flyer in the basket or try a staple guide. A hypothetical $6.49 for 400 g of block cheese works out to $8.11 for 500 g, $0.70 above British Columbia’s October 2026 monthly average. Send the average alone or add your offer to check whole packs in Basket Math.
 <!-- /coolcode:guide -->
+
+### [Which flyer deal costs less?](https://coolcode.ca/priceatlas/flyer-deals/)
+
+Use one fixed price for a complete offer and the number of packs required. Set a target and, if relevant, how much you can use or store. The smaller checkout total wins. The unit rate and cost after discarding any amount over your limit are separate comparisons. The calculation uses integer cents and fixed-point mass, volume or count, rounds up to whole offers and excludes taxes, deposits and store restrictions. A store that permits a single pack at the sale rate can be checked as a one-pack offer.
+
+Type both deals, paste each clipping or crop a photo. Photo reading uses the local `web/cc-lens/` worker and model on demand. Check all proposed figures and membership or quantity restrictions before comparing. Recognition can miss conditions and numbers. Inputs and photos stay in the tab. Each explicit Basket Math transfer sends a single complete offer as an indivisible package plus the selected monthly reference through the same short-lived tab entry as the shelf checker. The chart carries only the public series, place and month. No new feed or refresh is required.
+
+Edit `web/flyer-deals/model.mjs` and its tests together for quantities or printed terms. The benchmark reuses `web/price-history.mjs` and the latest built snapshot. Products use compatible dimensions and require a shopper-selected match. Missing monthly prices stay missing and a missing end month disables transfer.
 
 ### [Did the price rise or the package shrink?](https://coolcode.ca/priceatlas/shrinkflation/)
 

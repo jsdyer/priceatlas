@@ -1,7 +1,7 @@
 {
   "id": "priceatlas",
   "title": "Canadian Grocery Price Comparison",
-  "description": "Compare grocery bills across provinces and months, separate price increases from smaller packages, and check the cost in minutes of work.",
+  "description": "Compare prices across provinces and months, check flyer deals and smaller packages, and measure grocery costs in minutes of work.",
   "category": "money",
   "tags": [
     "statcan",
@@ -24,6 +24,7 @@
     "minutes of work",
     "hourly wages",
     "flyer comparison",
+    "multi-buy deals",
     "Basket Math",
     "shrinkflation",
     "price per 100 g",
@@ -54,7 +55,8 @@
       "nutrition-north/",
       "grocery-watch/",
       "work-time/",
-      "shrinkflation/"
+      "shrinkflation/",
+      "flyer-deals/"
     ]
   }
 }

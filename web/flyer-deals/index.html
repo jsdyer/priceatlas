@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en-CA"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Check two Canadian grocery flyer offers, including multi-buys, required quantities and leftovers. Compare the result with 12 months of Statistics Canada prices.">
+<meta name="theme-color" content="#382039">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; img-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Grocery flyer comparison and multi-buy calculator | Canadian Price Atlas</title>
+<link rel="canonical" href="https://coolcode.ca/priceatlas/flyer-deals/">
+<meta property="og:title" content="Which flyer offer costs less at checkout?">
+<meta property="og:description" content="Check two Canadian multi-buy deals against your shopping target and 12 months of published prices.">
+<meta property="og:url" content="https://coolcode.ca/priceatlas/flyer-deals/">
+<meta property="og:image" content="https://coolcode.ca/priceatlas/basket.webp">
+<meta property="og:type" content="website">
+<link rel="icon" href="../basket.png">
+<link rel="stylesheet" href="./style.css">
+<script type="module" src="./app.mjs"></script>
+<script defer src="/assets/tool-finder.js" referrerpolicy="no-referrer"></script>
+</head>
+<body>
+<header><nav><a href="https://coolcode.ca/">CoolCode.ca</a> / <a href="../">Price Atlas</a> / Flyer deals</nav>
+<div class="hero">
+<div><p class="kicker">Grocery specials · Canadian dollars</p>
+<h1>Which offer costs less at checkout?</h1>
+<p>Compare the same grocery item in two flyers. Include the whole bundle when a sale requires several packs.</p>
+</div>
+<div class="tag" aria-hidden="true"><b>2</b> for <b>$8</b><span>2 × 400 g</span></div></div>
+<p class="trust">Free · No account or ads · Your clippings stay on this device</p></header>
+<main>
+<div class="menu"><button type="button" id="example">Try a block cheese deal</button><button type="button" id="clear">Start fresh</button>
+<span role="status" id="mode"></span></div>
+<section class="goal" aria-label="Shopping target">
+  <label>Amount needed<input id="need" inputmode="decimal" autocomplete="off" maxlength="12" placeholder="450"></label>
+  <label>Unit<select id="unit" autocomplete="off"></select></label>
+  <label>Most you can use, freeze or share <span>(optional)</span><input id="limit" inputmode="decimal" maxlength="12" autocomplete="off" placeholder="Use everything"></label>
+</section>
+<div class="pair" id="offers"></div>
+<p class="hint">Enter the total for one complete offer. For a single item, use one pack. If the store sells singles at the same rate, enter the single-pack price. For photos, crop one offer with the fine print and check every suggested figure.</p>
+<div class="go"><button type="button" id="compare">Compare offers</button><span role="status" id="error"></span></div>
+<div id="result" hidden tabindex="-1">
+  <section class="banner" aria-labelledby="winner"><p class="kicker" id="basis"></p><h2 id="winner"></h2><p id="contrast"></p></section>
+  <div id="totals" class="pair"></div>
+  <p id="waste"></p>
+  <section class="bench"><p class="kicker">Statistics Canada · Monthly retail prices</p>
+    <h2>How good is the deal locally?</h2>
+    <p>Choose the closest product. Brands, grades and stores vary. Published averages include specials.</p>
+    <div class="picks">
+      <label>Published product<select id="product" disabled></select></label>
+      <label>Area<select id="area" disabled></select></label>
+      <label>Through<select id="through" disabled></select></label>
+    </div>
+    <p id="source" role="status"></p>
+    <div id="histories" class="pair"></div>
+    <p id="handoff" role="status"></p>
+    <p><a id="chart" hidden>Explore this series in Price Atlas →</a></p>
+    <p><a href="https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1810024501" rel="noreferrer">Statistics Canada table 18-10-0245-01</a></p>
+  </section>
+</div>
+<noscript>Enable JavaScript for the calculator. For the example, 450 g requires either two 400 g packs for $8 or one 500 g pack for $5.49. The single pack saves $2.51 today.</noscript>
+<footer>
+<h2>How to read the comparison</h2>
+<p>Each deal repeats in whole bundles until it covers your target. The unit price divides the bundle price by its size. Usable cost divides your entire purchase by the amount you can keep. Taxes, deposits, individual store limits and mix-and-match specials are outside this estimate.</p>
+<p>Images, recognized text and prices stay in this tab. Nothing is saved automatically. Only an explicit transfer to Basket Math sends the selected bundle size, total and published comparison through temporary tab storage. It opens as one indivisible package. Chart links carry the public product, area and month.</p>
+<p><a href="../">Grocery prices</a> · <a href="/basketmath/">Basket Math</a> · <a href="/mealreceipt/">Meal Receipt</a> · <a href="https://github.com/jsdyer/priceatlas">Source code</a> · <a href="https://coolcode.ca/report/?tool=priceatlas">Report an issue</a></p>
+</footer></main>
+<template id="offer">
+<fieldset>
+<legend></legend>
+<div class="tools"><div class="camera"></div><button type="button" class="paste">Paste flyer text</button></div>
+<div class="extract" hidden>
+<label>Offer text<textarea rows="2" maxlength="5000" autocomplete="off" placeholder="400 g, 2 for $8"></textarea></label>
+<button type="button" class="parse">Read text</button>
+<button type="button" class="cancel">Use manual entry</button>
+<p role="status"></p>
+</div>
+<div class="terms">
+<label>Packs in deal<input data-key="packs" inputmode="numeric" autocomplete="off" maxlength="3" value="1"></label>
+<label>Total ($)<input data-key="price" inputmode="decimal" autocomplete="off" maxlength="8" placeholder="0.00"></label>
+<label>Size per pack<input data-key="size" inputmode="decimal" autocomplete="off" maxlength="12" placeholder="400"></label>
+<label>Unit<select data-key="unit" autocomplete="off"></select></label>
+</div>
+<label class="confirmed" hidden><input type="checkbox" autocomplete="off"> I checked the terms, sizes, limits and price eligibility.</label>
+</fieldset>
+</template>
+</body></html>
