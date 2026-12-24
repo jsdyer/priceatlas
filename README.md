@@ -1,13 +1,13 @@
 # Canadian Price Atlas
 
 <!-- coolcode:guide -->
-Open **Compare two flyer deals**. Read two cropped specials or type their terms. For 450 g of cheese, one 500 g pack at $5.49 beats two 400 g packs for $8 by $2.51 at checkout. Change the target to 550 g to see the winner flip. Check how each deal compares with 12 months of local averages.
+Open Compare two flyer deals. Read two cropped specials or type their terms. For 450 g of cheese, one 500 g pack at $5.49 beats two 400 g packs for $8 by $2.51 at checkout. Change the target to 550 g to see the winner flip. Check how each deal compares with 12 months of local averages.
 
-Try **Which item flipped the total?** for BC and Nova Scotia. White bread had the biggest price gap in June 2026, then apples took the lead in July. The six-item basket cost $25.01 in BC and $25.94 in Nova Scotia in October. Leave out a kilogram of apples and BC costs five cents more. Choose any month to check the line prices or open a shorter receipt.
+Try Which item flipped the total? for BC and Nova Scotia. White bread had the biggest price gap in June 2026, then apples took the lead in July. The six-item basket cost $25.01 in BC and $25.94 in Nova Scotia in October. Leave out a kilogram of apples and BC costs five cents more. Choose any month to check the line prices or open a shorter receipt.
 
-Try **12 eggs** and **white bread**. Add two cartons and one loaf, then compare Ontario and BC. Follow your basket through Receipt time machine and Minutes of work. Use Canadian Price Atlas at the top to return with your shopping list. A one-month basket download lists each package once per area.
+Try 12 eggs and white bread. Add two cartons and one loaf, then compare Ontario and BC. Follow your basket through Receipt time machine and Minutes of work. Use Canadian Price Atlas at the top to return with your shopping list. A one-month basket download lists each package once per area.
 
-Type **1L milk**, **milk 1 liter** or **1000 mL milk** to narrow the chart to a published package size. Try the product name alone to compare available sizes.
+Type 1L milk, milk 1 liter or 1000 mL milk to narrow the chart to a published package size. Try the product name alone to compare available sizes.
 Open Did the pack shrink? to compare two receipts privately. In the block cheese example the pack price rises by 40 cents, but buying the old quantity at the new rate costs $2 more. See which part comes from the smaller package and check the same months against the provincial average.
 
 Compare milk prices by the litre, or check loose produce against a bag of potatoes, onions or oranges. Choose a size to see its history. In British Columbia in October 2026, a 4 L container of milk averaged $6.28, or $1.57 per litre. Add the package to your basket and carry your list into the receipt or minutes of work comparison.
@@ -18,7 +18,7 @@ See which groceries got cheaper or more expensive in a year. Choose an area, ins
 
 Compare a 50-item basket across local chains with GroceryPulse, then move through the weekly Vynn Canadian Grocery Price Index. Each chart shows its own dates.
 
-[Compare weekly food costs for four](https://coolcode.ca/priceatlas/northern-food-basket/). In March 2026, Iqaluit’s estimate was $591 and Old Crow’s was $778. Retailers supplied 87% and 52% of item prices respectively on average in 2025–26.
+Compare weekly food costs for four. In March 2026, Iqaluit’s estimate was $591 and Old Crow’s was $778. Retailers supplied 87% and 52% of item prices respectively on average in 2025–26.
 
 Compare federal Nutrition North subsidies for a shipment to two of 124 communities, then check separately dated Nunavut shelf prices. Try the grocery checkout. Drag a box of cereal over the scanner or tap it, then compare your receipt with another place or a year earlier. When a price is missing, compare subtotals for the packages priced on both sides. Look up individual staples in the grocery price guides. Each guide gives the monthly average for its published package and a conversion you can compare with a flyer. Compare all ten provinces and Canada, plus Whitehorse and Yellowknife where monthly prices are published. The northern series cover those cities only. In the Nunavut archive, compare a dozen eggs in Iqaluit and the territory each March from 2013 to 2018. Choose a price for its source cell. Separately, compare March 2018 and March 2025 shelf prices for 24 packages across 25 communities, three regions and the territory. The bureau treats 2025 as a new baseline. The gap shows two observations and cannot measure annual inflation. See which packages have the largest price differences between two places. Add package quantities to a basket and compare exact endpoint months. Ring up the same basket in two places, scrub through the monthly receipt and see which item accounts for the largest line difference. Missing prices remain missing, and CSV exports retain Statistics Canada vector identifiers.
 
