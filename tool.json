@@ -34,7 +34,10 @@
     "Nunavut food basket",
     "Nunavut food price history",
     "Nunavut Food Price Survey",
-    "Iqaluit"
+    "Iqaluit",
+    "Revised Northern Food Basket",
+    "northern food costs",
+    "Old Crow"
   ],
   "icon": "shopping-basket",
   "url": "/priceatlas/",
@@ -43,7 +46,7 @@
   "access": "browser",
   "data_info": {
     "mode": "snapshot",
-    "detail": "Statistics Canada monthly retail prices for Canada, ten provinces, Whitehorse and Yellowknife. Work time uses monthly national or provincial employee wages. The Nunavut archive covers ten communities in March 2013 and 25 each March from 2014 to 2018. March 2025 starts a new baseline. Federal subsidy rates have a separate review date. Separate charts show dated GroceryPulse baskets and the weekly Vynn Canadian Grocery Price Index.",
+    "detail": "Statistics Canada monthly retail prices for Canada, ten provinces, Whitehorse and Yellowknife. Work time uses monthly national or provincial employee wages. The Nunavut archive covers ten communities in March 2013 and 25 each March from 2014 to 2018. March 2025 starts a new baseline. Nutrition North weekly basket estimates cover March 2025 to March 2026 with a March 2011 reference. Shipment subsidies are separate. Separate charts show dated GroceryPulse baskets and the weekly Vynn Canadian Grocery Price Index.",
     "cadence": "Weekly"
   },
   "result_directory": {
@@ -53,6 +56,7 @@
       "nunavut-food-price-survey/",
       "receipt-time-machine/",
       "nutrition-north/",
+      "northern-food-basket/",
       "grocery-watch/",
       "work-time/",
       "shrinkflation/",

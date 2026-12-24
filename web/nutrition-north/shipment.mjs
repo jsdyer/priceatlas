@@ -17,6 +17,9 @@ function add(parent,tag,text,cls){
  return node;
 }
 function render(){
+ el('weekly-link').href='../northern-food-basket/?'+new URLSearchParams({
+   a:dest[0].selectedOptions[0].dataset.basket,b:dest[1].selectedOptions[0].dataset.basket
+ });
  const weight=kg.valueAsNumber;
  out.replaceChildren();
  for(const b of document.querySelectorAll('[data-kind]'))b.setAttribute('aria-pressed',String(+b.dataset.kind===kind));

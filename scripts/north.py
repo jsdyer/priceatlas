@@ -5,6 +5,7 @@ from html import escape
 import json
 from urllib.request import urlopen
 from grocery_guides import BASE, record_shell
+from northern_basket import basket_id
 from nunavut_guides import slug, DATA
 
 PATH = 'nutrition-north/'
@@ -59,7 +60,7 @@ def publish(stage):
         code=escape(key)
         label=escape(name+' · '+region)
         numbers=','.join('' if n is None else str(n) for n in values)
-        options.append(f'<option value="{code}" data-cents="{numbers}" data-survey="{survey_path}">{label}</option>')
+        options.append(f'<option value="{code}" data-cents="{numbers}" data-survey="{survey_path}" data-basket="{basket_id(short)}">{label}</option>')
         cells=''.join('<td>'+('—' if n is None else f'${n/100:.2f}')+'</td>' for n in values)
         table.append(f'<tr><th scope="row">{label}</th>{cells}</tr>')
     if seen!={k for k,v in survey.items() if v['type']=='community'} or len({o.split(' data-cents')[0] for o in options})!=len(data['rows']):
@@ -77,6 +78,7 @@ def publish(stage):
 <p>Choose a shipment. The bars show the subsidy for the same weight in every category.</p>
 <div class="picks" role="group" aria-label="Shipment">{''.join(f'<button data-kind="{i}">{s}</button>' for i,s in enumerate(['Frozen fruit','Fresh fruit','Canned fruit','Seasonal surface']))}</div>
 <div aria-live="polite" aria-atomic="true" id="result"></div><a id="share">Link to this shipment</a></section>
+<p><a id="weekly-link" href="../northern-food-basket/">Compare weekly food costs for these communities →</a> The federal basket measures a separate grocery estimate for a family of four.</p>
 <h2>Why does the packaging matter?</h2>
 <p>For air freight, frozen fruit gets the high rate, fresh fruit the medium rate and canned fruit the low rate. Even the juice container matters. An individual carton of unsweetened juice up to 250 mL gets the medium rate. A can or a larger container gets the low rate.</p>
 <p>Eligible shipments by seasonal winter road, barge or sealift use a separate community rate. A dash means the map lists no surface rate. Confirm the route and item with the program. Country food and local production can have separate rules.</p>

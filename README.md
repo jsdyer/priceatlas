@@ -18,6 +18,8 @@ See which groceries got cheaper or more expensive in a year. Choose an area, ins
 
 Compare a 50-item basket across local chains with GroceryPulse, then move through the weekly Vynn Canadian Grocery Price Index. Each chart shows its own dates.
 
+[Compare weekly food costs for four](https://coolcode.ca/priceatlas/northern-food-basket/). In March 2026, Iqaluit’s estimate was $591 and Old Crow’s was $778. Retailers supplied 87% and 52% of item prices respectively on average in 2025–26.
+
 Compare federal Nutrition North subsidies for a shipment to two of 124 communities, then check separately dated Nunavut shelf prices. Try the grocery checkout. Drag a box of cereal over the scanner or tap it, then compare your receipt with another place or a year earlier. When a price is missing, compare subtotals for the packages priced on both sides. Look up individual staples in the grocery price guides. Each guide gives the monthly average for its published package and a conversion you can compare with a flyer. Compare all ten provinces and Canada, plus Whitehorse and Yellowknife where monthly prices are published. The northern series cover those cities only. In the Nunavut archive, compare a dozen eggs in Iqaluit and the territory each March from 2013 to 2018. Choose a price for its source cell. Separately, compare March 2018 and March 2025 shelf prices for 24 packages across 25 communities, three regions and the territory. The bureau treats 2025 as a new baseline. The gap shows two observations and cannot measure annual inflation. See which packages have the largest price differences between two places. Add package quantities to a basket and compare exact endpoint months. Ring up the same basket in two places, scrub through the monthly receipt and see which item accounts for the largest line difference. Missing prices remain missing, and CSV exports retain Statistics Canada vector identifiers.
 
 Set From and Through to the same month to rank the selected areas by price. Step through adjacent months with the arrows or open the history ending in that month. On a history chart, inspect any month and choose Compare this month by area.
@@ -136,6 +138,20 @@ For the interactive homepage, embed `/priceatlas/?embed=1#play` with scrolling e
 [Compare a shipment](https://coolcode.ca/priceatlas/nutrition-north/). The federal map supplies four rates in CAD per kg. The dated file stores integer cents, with null for unavailable surface rates. Query parameters a, b, kg and kind reproduce a calculation. All 25 Nunavut pages link both ways. Survey prices and shipment subsidies describe different things and periods.
 
 Each Pages build runs `python scripts/north.py`. A warning retains the reviewed edition if the map differs or is unavailable. To review, fetch QUERY from scripts/north.py, compare rates(json.load(response)) with data/nutrition-north.json rows, verify eligibility, units, package examples and program rules against the linked federal pages, then replace rows and reviewed together. Recheck location aliases, fixed examples, tests and catalogue counts. Review product rules separately since the comparison only covers map data.
+
+## A week of groceries for four in the North
+
+[Compare Iqaluit and Old Crow](https://coolcode.ca/priceatlas/northern-food-basket/?a=iqaluit&b=old-crow&month=2026-03) · [Download all 15 tables](https://coolcode.ca/priceatlas/northern-food-basket/weekly-costs.csv) · [Federal source](https://www.nutritionnorthcanada.gc.ca/eng/1791378570955/1791378626803)
+
+Nutrition North Canada reports the estimated weekly cost in Canadian dollars of a standard nutritious diet for a reference family of four. Its 2025–26 Revised Northern Food Basket tables list 124 communities. We show the 87 with prices from March 2025 to March 2026 alongside the gaps, plus a March 2011 comparison for 63 places. The separately published average is for eligible communities with pricing data. The March 2026 comparison subtracts $591 from $778 for a $187 weekly gap. The paired bars start at zero and use the larger of the two series’ maximum prices as their common scale.
+
+Annual submission coverage averages the share of item prices supplied by retailers during 2025–26. Nutrition North uses substitutes when individual prices are missing. The coverage percentage cannot describe a particular month or the 2011 reference. A dash marks an unpublished price, exported as a blank cell. Each source link identifies the original community name and the report section. The shipment calculator measures a separate subsidy per kilogram. The Nunavut shelf-price survey has a different basket and protocol. These measures should never be summed or subtracted.
+
+### Refresh or extend the weekly basket
+
+This fixed report was last modified October 9, 2026 and checked December 24, 2026. Run `python3 scripts/northern_basket.py` to verify the official download, or supply `--input path/to/report.html`. The importer checks 15 tables, 14 cost columns, coverage, expected community counts and a digest of the reviewed rows. The default build reads the checked local JSON without querying this report. The subsidy page and Nunavut survey link to the same places, preserving Kinngait (Cape Dorset) and Sanirajak (Hall Beach). The build checks a one-to-one mapping to the 124 subsidy destinations.
+
+For a new edition preserve the existing JSON and route, review the federal notes and column labels, and verify missing values and place names against the new source before changing the date and digest constants in `scripts/northern_basket.py`. Refresh the worked comparison, annual coverage notes, metadata, tests and guide. Use the build and publication workflow below. The weekly basket keeps its own fixed date independent of the scheduled retail series.
 
 ## Receipt time machine
 

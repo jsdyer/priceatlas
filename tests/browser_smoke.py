@@ -272,6 +272,48 @@ def check_receipt_trip(page, home):
     expect(page.locator('#basket')).to_be_hidden()
 
 
+def check_weekly_basket(page,base,screenshots):
+    home=base+'northern-food-basket/'
+    for width in (320,390,768,1280):
+        page.set_viewport_size({'width':width,'height':920})
+        page.goto(base)
+        page.locator('#north-links a[href="./northern-food-basket/"]').click()
+        expect(page.locator('#gap')).to_contain_text('$187 more per week')
+        expect(page.locator('#cost-a')).to_contain_text('87%')
+        expect(page.locator('#cost-b')).to_contain_text('52%')
+        expect(page.locator('#directory-rows button')).to_have_count(124)
+        assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+        if width in (390,1280):
+            page.screenshot(path=screenshots/f'weekly-{width}.png',full_page=True)
+        page.locator('#timeline button').first.click()
+        expect(page.locator('#gap')).to_contain_text('March 2025')
+        expect(page.locator('#gap')).to_contain_text('$182')
+        page.select_option('#first','fox-lake')
+        expect(page.locator('#gap')).to_contain_text('No comparison')
+        expect(page.locator('#cost-a')).to_contain_text('No estimate')
+        page.fill('#query','Kinngait')
+        expect(page.locator('#directory-rows button')).to_have_count(1)
+        page.locator('#directory-rows button').click()
+        expect(page.locator('#first')).to_have_value('kinngait')
+        page.select_option('#month','0')
+        expect(page.locator('#cost-a')).to_contain_text('No 2011 coverage')
+        page.goto(page.locator('#permalink').get_attribute('href'))
+        page.reload()
+        expect(page.locator('#first')).to_have_value('kinngait')
+        expect(page.locator('#month')).to_have_value('0')
+        page.click('#example')
+        page.click('#shipment')
+        expect(page.locator('#A')).to_have_value('iqaluit')
+        expect(page.locator('#B')).to_have_value('old-crow-yukon')
+        page.select_option('#A','sanirajak')
+        page.click('#weekly-link')
+        expect(page.locator('#first')).to_have_value('sanirajak')
+        expect(page.locator('#second')).to_have_value('old-crow')
+        assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+    page.goto(home+'?a=average&b=old-crow&month=2026-03')
+    expect(page.locator('#gap')).to_contain_text('$178 more per week')
+
+
 def check_north(page,base):
     page.goto(base+'nunavut-food-price-survey/arctic-bay/')
     page.get_by_role('link',name='How much does Nutrition North pay per kilogram here?').click()
@@ -812,6 +854,7 @@ def main():
                 check_checkout(page, base, snapshot, screenshots)
                 check_receipt(page, reader, base, snapshot, screenshots)
                 check_north(page,base)
+                check_weekly_basket(page,base,screenshots)
                 for width in (320, 1280):
                     page.set_viewport_size({"width":width, "height":840})
                     page.goto(base+'grocery-watch/')

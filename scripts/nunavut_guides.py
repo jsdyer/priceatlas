@@ -260,9 +260,10 @@ def write_nunavut(stage):
                     '<div class="survey-actions"><button type="button" id="survey-swap">Swap places</button>'
                     '<a id="survey-link" href="#compare">Link to this comparison</a></div></div>')
         subsidy = "/priceatlas/nutrition-north/" + ("?a="+slug(community) if community else "")
+        weekly = "/priceatlas/northern-food-basket/" + ("?a="+slug(community) if community else "")
         history = link(prefix+HISTORY+(slug(community)+"/" if community else ""), "Compare March 2018 and March 2025")
         total_note = escape(discrepancy(first, 2025))
-        body = (f'<p>Nunavummit Kiglisiniartiit · March 2025 survey · Free to use · No account or ads</p><h1>{escape(title)}</h1><p>{history} · {archive_link(prefix,a)} · <a href="#compare">Compare two places in 2025</a></p><p>{escape(desc)} {total_note}</p>{context}<p>Some prices were estimated. {browse} · <a href="#survey-source">Source and CSV</a></p><p><a href="{subsidy}">How much does Nutrition North pay per kilogram here?</a> Compare air and seasonal shipping subsidies separately from these survey prices.</p>'
+        body = (f'<p>Nunavummit Kiglisiniartiit · March 2025 survey · Free to use · No account or ads</p><h1>{escape(title)}</h1><p>{history} · {archive_link(prefix,a)} · <a href="#compare">Compare two places in 2025</a></p><p>{escape(desc)} {total_note}</p>{context}<p>Some prices were estimated. {browse} · <a href="#survey-source">Source and CSV</a></p><p><a href="{subsidy}">How much does Nutrition North pay per kilogram here?</a> Compare air and seasonal shipping subsidies separately from these survey prices. <a href="{weekly}">Compare a week of groceries for four</a> using the federal food basket.</p>'
                 '<section id="compare"><h2>Compare two survey areas in 2025</h2>'+controls+summary+
                 '<p id="survey-warning" hidden class="edition-warning"></p>'+
                 '<div id="gaps" hidden><h3>Largest price differences by package</h3><p id="gap-note"></p><ol></ol></div>'
