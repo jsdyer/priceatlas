@@ -5,3 +5,6 @@ __pycache__/
 /node_modules/
 
 /browser-checks/
+
+/merged/*/dist/
+/merged/*/browser-checks/

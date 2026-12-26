@@ -1,6 +1,8 @@
 # Canadian Price Atlas
 
 <!-- coolcode:guide -->
+Choose a grocery price and open Price a meal. Enter how much you need per portion, what you have on hand and any local price. Compare the value of the ingredients used with the full packs you need to buy.
+
 Open Compare two flyer deals. Read two cropped specials or type their terms. For 450 g of cheese, one 500 g pack at $5.49 beats two 400 g packs for $8 by $2.51 at checkout. Change the target to 550 g to see the winner flip. Check how each deal compares with 12 months of local averages.
 
 Try Which item flipped the total? for BC and Nova Scotia. White bread had the biggest price gap in June 2026, then apples took the lead in July. The six-item basket cost $25.01 in BC and $25.94 in Nova Scotia in October. Leave out a kilogram of apples and BC costs five cents more. Choose any month to check the line prices or open a shorter receipt.
@@ -26,6 +28,12 @@ Set From and Through to the same month to rank the selected areas by price. Step
 Compare the same shopping list in minutes of paid work. Choose a provincial median or average, or enter your own gross hourly rates for both months.
 Open Check my flyer in the basket or try a staple guide. A hypothetical $6.49 for 400 g of block cheese works out to $8.11 for 500 g, $0.70 above British Columbia’s October 2026 monthly average. Send the average alone or add your offer to check whole packs in Basket Math.
 <!-- /coolcode:guide -->
+
+## Meal Receipt
+
+[Open Meal Receipt](https://coolcode.ca/priceatlas/mealreceipt/). Its source, backup data, documentation and tests live in [merged/mealreceipt](merged/mealreceipt/). The main build runs that project’s build and publishes its output under `/priceatlas/mealreceipt/`, keeping the `mealreceipt` metrics ID. Its original source was [jsdyer/mealreceipt at a1fef3c033](https://github.com/jsdyer/mealreceipt/tree/a1fef3c033f7978a4414e6875b2cf4854e17ec27).
+
+Run `node --test tests/*.test.mjs` and `python3 -m unittest discover -s tests` in both directories. After the main build, run `python3 tests/browser_smoke.py` in each. The parent test checks the handoff and the nested test covers the backup data.
 
 ## Start with a shopping list
 

@@ -25,6 +25,28 @@ class QuietHandler(SimpleHTTPRequestHandler):
         pass
 
 
+def check_meal(page, home):
+    page.goto(home+'?product=v1353834290&areas=CA,BC&from=2024-01&through=2024-06&month=2024-04#plot')
+    expect(page.locator('#meal-link')).to_contain_text('British Columbia')
+    page.click('#inspect-before')
+    expect(page.locator('#meal-link')).to_have_attribute('href', './mealreceipt/?product=v1353834290&area=BC&month=2024-03')
+    page.click('#meal-link')
+    expect(page.locator('#meal')).to_have_value('atlas')
+    expect(page.locator('#area')).to_have_value('BC')
+    expect(page.locator('#month')).to_have_value('2024-03')
+    expect(page.locator('#rows legend')).to_have_text('Eggs')
+    fields = page.locator('#rows input')
+    fields.nth(2).fill('6')
+    expect(page.locator('#checkout')).to_have_text('$6.00')
+    expect(page.locator('#used')).to_have_text('$1.00')
+    fields.nth(1).fill('2')
+    expect(page.locator('#checkout')).to_have_text('$0.00')
+    assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+    page.click('#atlas')
+    expect(page.locator('#meal-link')).to_have_attribute('href', './mealreceipt/?product=v1353834290&area=BC&month=2024-03')
+    assert 'pantry' not in page.url and 'price=' not in page.url
+
+
 def check_nunavut_editions(page, reader, base, screenshots):
     survey = base+'nunavut-food-price-survey/'
     home = survey+'2018-and-2025/'
@@ -621,6 +643,7 @@ def main():
                 home = f'http://127.0.0.1:{server.server_port}/priceatlas/'
                 for width in (320,1200):
                     page.set_viewport_size({"width":width,"height":900})
+                    check_meal(page, home)
                     check_pack_choice(page, home)
                     check_market(page, home)
                     check_shelf(page, home)

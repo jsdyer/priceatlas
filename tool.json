@@ -1,7 +1,7 @@
 {
   "id": "priceatlas",
   "title": "Canadian Grocery Price Comparison",
-  "description": "Compare prices across provinces and months, check flyer deals and smaller packages, and measure grocery costs in minutes of work.",
+  "description": "Compare grocery prices, flyer deals and package sizes across Canada. Price a meal with pantry supplies and see what you’ll pay for whole packs.",
   "category": "money",
   "tags": [
     "statcan",
@@ -37,7 +37,18 @@
     "Iqaluit",
     "Revised Northern Food Basket",
     "northern food costs",
-    "Old Crow"
+    "Old Crow",
+    "Meal Receipt",
+    "meal planning",
+    "recipe cost",
+    "grocery budget",
+    "servings",
+    "portions",
+    "Statistics Canada",
+    "pantry",
+    "leftovers",
+    "food prices",
+    "pack sizes"
   ],
   "icon": "shopping-basket",
   "url": "/priceatlas/",
@@ -46,7 +57,7 @@
   "access": "browser",
   "data_info": {
     "mode": "snapshot",
-    "detail": "Statistics Canada monthly retail prices for Canada, ten provinces, Whitehorse and Yellowknife. Work time uses monthly national or provincial employee wages. The Nunavut archive covers ten communities in March 2013 and 25 each March from 2014 to 2018. March 2025 starts a new baseline. Nutrition North weekly basket estimates cover March 2025 to March 2026 with a March 2011 reference. Shipment subsidies are separate. Separate charts show dated GroceryPulse baskets and the weekly Vynn Canadian Grocery Price Index.",
+    "detail": "Statistics Canada monthly retail prices for Canada, ten provinces, Whitehorse and Yellowknife. Work time uses monthly national or provincial employee wages. The Nunavut archive covers ten communities in March 2013 and 25 each March from 2014 to 2018. March 2025 starts a new baseline. Nutrition North weekly basket estimates cover March 2025 to March 2026 with a March 2011 reference. Shipment subsidies are separate. Separate charts show dated GroceryPulse baskets and the weekly Vynn Canadian Grocery Price Index. Meal Receipt uses the same monthly prices with a dated backup. Pantry amounts and price overrides stay in your tab.",
     "cadence": "Weekly"
   },
   "result_directory": {
@@ -60,7 +71,8 @@
       "grocery-watch/",
       "work-time/",
       "shrinkflation/",
-      "flyer-deals/"
+      "flyer-deals/",
+      "mealreceipt/"
     ]
   }
 }

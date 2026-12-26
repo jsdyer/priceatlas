@@ -1,3 +1,4 @@
+import {mealPackage} from './mealreceipt/model.mjs';
 import {renderMarketList} from './market-list.mjs';
 import {renderMovers} from './market-year.mjs';
 import {setupMarket, refreshTools, showMatches, moveNotice} from './market.mjs';
@@ -80,6 +81,16 @@ function setupAreas(requested) {
       element('td', String(area.products)), element('td', area.scope === 'city' ? 'City only; not the entire territory' : area.status === 'published' ? 'Published area average' : code === 'NU' ? 'Separate Nunavut food-price survey linked below' : 'Not published in this source edition'));
     return row;
   }));
+}
+
+function mealLink(product,areas,month) {
+  const link = get('meal-link');
+  const area = focusArea(areas);
+  const value = product?.regions[area]?.[data.months.indexOf(month)];
+  link.hidden = !Number.isFinite(value) || !mealPackage(product);
+  if (link.hidden) return;
+  link.href = './mealreceipt/?'+new URLSearchParams({product:product.id,area,month});
+  link.textContent = 'Price a meal · '+data.groups[area];
 }
 
 function renderOverview(product, areas) {
@@ -253,6 +264,7 @@ function render() {
   const indexes = data.months.map((_, n) => n).filter(n => data.months[n] >= min && data.months[n] <= max);
   renderPriceCheck(data,product,areas,badRange?null:max,choosePack);
   refreshTools(areas, product, badRange);
+  get('meal-link').hidden=true;
   get('work-link').hidden=true;
   get('year-link').hidden=get('year-changes').hidden=badRange;
   if (!badRange) {
@@ -336,10 +348,12 @@ function render() {
     const end = indexes[0];
     const available = areas.some(code => product.regions[code].slice(Math.max(0, end - 11), end + 1).some(Number.isFinite));
     showMonth(tracks, data.months, end, available);
+    mealLink(product,areas,inspectedMonth);
   } else {
     get('compare-month').textContent = unit === 'index' ? 'Compare package prices this month' : 'Compare this month by area';
     const area=focusArea(areas);
     chart({ dates, tracks, format, breakGaps: true, inspectedMonth, onRead:month=>{
+      mealLink(product,areas,month);
       get('inspect-before').disabled = month === dates[0];
       get('inspect-after').disabled = month === dates.at(-1);
       get('share-feedback').replaceChildren();
