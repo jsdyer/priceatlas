@@ -69,3 +69,23 @@ footer p{margin-top:8px}
 @media(max-width:805px){.intro svg{display:none}.dates{grid-template-columns:1fr}}
 @media(max-width:690px){.pair{gap:10px}.answer{display:block}.bars{margin-top:14px}.fields{grid-template-columns:1fr}.fields,.dates{gap:8px}fieldset{padding:10px}label{font-size:.82rem}label input,label select{padding:7px}input[type=month]{font-size:.93rem;padding:3px}legend{font-size:.92rem}output{font-size:.9rem}.breakdown{grid-template-columns:1fr;gap:6px}.breakdown div{grid-template-columns:auto auto;justify-content:space-between;align-items:center;padding:10px}.breakdown span{grid-column:1/-1}.breakdown b{font-size:1.05rem}.toolbar button{font-size:.88rem}#context .pair{grid-template-columns:1fr}#plot ol{columns:2}}
 @media(max-width:365px){fieldset{padding:7px}legend{font-size:.8rem}.pair{gap:6px}input[type=month]{font-size:.85rem}#plot ol{columns:1}}
+
+nav.explore{display:flex;flex-wrap:wrap;gap:4px 16px;padding:0 0 8px;font-size:.9rem}
+.explore a{display:inline-flex;align-items:center;min-height:32px}
+.explore .question{color:var(--gold)}
+header a:focus-visible{outline-color:var(--gold)}
+#preview .answer{margin:8px 0 16px}
+#receipts{margin-top:16px}
+#state{margin-top:0}
+@media(max-width:690px){
+  nav{padding:8px 0;font-size:.9rem}
+  .intro{padding:14px 0 10px}
+  h1{font-size:1.72rem}
+  .intro p:not(.kicker){font-size:.93rem}
+  .answer{padding:12px}
+  .answer h2{font-size:1.55rem}
+  .bars{margin-top:8px}
+  #meaning{font-size:.93rem}
+  .bar>div{font-size:.9rem}
+  .bar meter{height:18px}
+}

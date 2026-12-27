@@ -53,6 +53,8 @@ Edit `web/flyer-deals/model.mjs` and its tests together for quantities or printe
 
 ### [Did the price rise or the package shrink?](https://coolcode.ca/priceatlas/shrinkflation/)
 
+The direct link opens a fictional cheese example with its unit prices and chart above the editable receipts. Start fresh places the answer below the fields. The local search, facts and bread links load no shared scripts. Check both modes at 320 pixels in `tests/shrink_browser.py`.
+
 Enter two actual line totals after discounts, the number of packs and the size of each pack. Match tax treatment, product and variant. Different or incomplete barcode pairs need confirmation. A resized package alone cannot establish a manufacturer's intent. Mass, volume and item counts stay separate. Imported oz means avoirdupois weight.
 
 All calculations use exact scaled integers before rounding. The first effect changes the pack price at the old size. The second scales the new pack price to the original quantity. This order assigns the interaction to the size effect. Subtracting rounded pack amounts keeps the two displayed effects additive, even for multi-buys. The percentage change uses unrounded ratios. It is unavailable when the older purchase was free.

@@ -5,6 +5,16 @@ from playwright.sync_api import expect
 
 
 def check_shrink(page, home):
+    page.goto(home+'shrinkflation/')
+    expect(page.locator('#preview #headline')).to_contain_text('33.3% more')
+    expect(page.locator('#preview #meaning')).to_contain_text('$6.00 for 500 g → $6.40 for 400 g')
+    expect(page.locator('#preview #bars')).to_be_in_viewport(ratio=1)
+    expect(page.locator('nav.explore a[rel=noreferrer]')).to_have_count(3)
+    assert not page.locator('script[src*="/assets/"]').count()
+    assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+    page.locator('#clear').click()
+    expect(page.locator('#answer')).to_be_hidden()
+    expect(page.locator('#preview')).to_be_empty()
     page.goto(home+'?product=v1353834288&areas=BC&through=2026-10#price-check')
     page.locator('#check-price').fill('3.47')
     query=parse_qs(urlsplit(page.locator('#shrink-shelf').get_attribute('href')).query)

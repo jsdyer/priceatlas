@@ -26,6 +26,9 @@ function set(id,values) {
 
 function load(a,b,label,product='',area='CA') {
   set('a',a);set('b',b);
+  // Lead with the worked example. For a blank form the answer belongs
+  // below the inputs so entering the last number keeps focus in place.
+  (a.paid && b.paid ? $('preview') : $('analysis')).prepend($('answer'));
   source=label;
   $('state').textContent=label;
   $('confirm').checked=false;
@@ -50,17 +53,18 @@ function draw(){
     }
   }
   active=null;
-  $('analysis').hidden=true;
+  $('analysis').hidden=$('answer').hidden=true;
   $('warning').textContent=problem;
   if(problem||!a.quantity||!b.quantity||!a.paid||!b.paid)return;
   try {active=compare(a,b,$('confirm').checked)}
   catch(e){$('warning').textContent=e.message;return}
   const {x,y,basis,unitChange:delta,priceEffect,sizeEffect,sizeChange,change,normalized}=active;
-  $('analysis').hidden=false;
+  $('analysis').hidden=$('answer').hidden=false;
   $('unit-basis').textContent='Cost per '+basis;
   $('headline').textContent=delta===null? (y.cash===0n?'Both packs were free':'Earlier pack was free'):
     delta===0?'Same unit price':pct(delta)+(delta>0?' more':' less');
-  $('meaning').textContent=(sizeChange===0?'The size stayed the same.':'The pack is '+pct(sizeChange)+(sizeChange<0?' smaller.':' larger.'))+
+  $('meaning').textContent=money(x.each)+' for '+inputSize(a)+' → '+money(y.each)+' for '+inputSize(b)+'. '+
+    (sizeChange===0?'The size stayed the same.':'The pack is '+pct(sizeChange)+(sizeChange<0?' smaller.':' larger.'))+
     ' The new rate works out to '+money(normalized)+' for the old '+inputSize(a)+'.';
   $('bars').replaceChildren();
   const max=Math.max(x.perUnit,y.perUnit)||1;
