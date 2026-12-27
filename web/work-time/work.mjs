@@ -1,5 +1,5 @@
 import {chartBasket,comparisonStart} from '../choices.mjs';
-import {calculate,readBasket} from './model.mjs';
+import {calculate,readBasket,compareMonths} from './model.mjs';
 const el=id=>document.getElementById(id);
 const dollar=n=>n===null?'Missing':new Intl.NumberFormat('en-CA',{style:'currency',currency:'CAD'}).format(n);
 const month=key=>new Date(key+'-01T12:00:00Z').toLocaleDateString('en-CA',{month:'short',year:'numeric',timeZone:'UTC'});
@@ -25,8 +25,13 @@ function initialize({products,months,coverage,groups,built}, wages) {
   if(params.has('area') && !places.includes(params.get('area')))
     notices.push('The linked area has no monthly prices in this edition. Showing '+groups[el('place').value]+'.');
   if(params.get('basis')==='average')el('basis').value='average';
-  const through=months.includes(params.get('b'))?params.get('b'):months.at(-1);
-  const first=comparisonStart(months,through,params.get('a'));
+  // A saved basket always keeps its own range. Only a fresh visit starts
+  // at the two verified October observations printed in the static example.
+  const sample=el('sample');
+  const fresh=sample && !['a','b','product','basket','area','basis'].some(key=>params.has(key));
+  const through=fresh?sample.dataset.last:months.includes(params.get('b'))?params.get('b'):months.at(-1);
+  const first=fresh?sample.dataset.first:comparisonStart(months,through,params.get('a'));
+  let bill=params.get('measure')==='bill';
   for(const k of ['a','b']){
     for (const m of months) el(k).add(new Option(month(m),m));
     el(k).value=k==='a'?first:through;
@@ -53,31 +58,42 @@ function initialize({products,months,coverage,groups,built}, wages) {
     const wageLabel=groups[code]+' · '+el('basis').value+' pay';
     el('scope').textContent=own?'Enter positive hourly rates to the cent. They stay on this device.':(code===place?wageLabel+' for each month.':'These city prices use the Canadian '+el('basis').value+' wage. No city wage is available here.');
     el('credit').textContent='Prices built '+built.slice(0,10)+' · Wage data checked '+wages.checked+(wages.fallback?' (saved copy, refresh unavailable)':'')+(own?'':' · '+wageLabel+' · v'+series.vector);
-    const maximum=Math.max(...times.map(t=>t.time||0));
+    const chosen=el('basis').value;
+    const payName=own?'your pay':(code===place?'':'Canadian ')+chosen+' pay';
+    el('place-name').textContent=groups[place]+' · '+payName+' before taxes';
+    const staples=starter();
+    const familiar=staples.size===4 && basket.size===4 && [...basket].every(([id,n])=>staples.get(id)===n);
+    const contents=familiar?'Butter, eggs, milk and white bread':basket.size===1?
+      basket.values().next().value+' × '+ids.get(basket.keys().next().value).name:basket.size+' grocery items';
+    el('contents').textContent=contents+' ↓';
+    for(const [id,isCurrent] of [['show-time',!bill],['show-bill',bill]]){
+      el(id).setAttribute('aria-pressed',String(isCurrent));
+      el(id).toggleAttribute('data-coolcode-action',!isCurrent);
+    }
+    const value=t=>bill?t.total:t.time;
+    const maximum=Math.max(...times.map(t=>value(t)||0));
     el('bars').replaceChildren(...times.map((t,i)=>{
       const row=make('div'), meter=make('meter');
-      row.append(make('b',month(dates[i])),make('strong',minutes(t.time)));
-      if(t.time!==null){
-        meter.max=maximum || 1;meter.value=t.time;meter.setAttribute('aria-hidden','true');
+      const price=t.total===null?'Incomplete basket':dollar(t.total/100);
+      row.append(make('b',month(dates[i])),make('strong',bill?price:minutes(t.time)));
+      if(value(t)!==null){
+        meter.max=maximum || 1;meter.value=value(t);meter.setAttribute('aria-hidden','true');
         row.append(meter);
       }
       const pay=Number.isFinite(t.wage)&&t.wage>=.01?dollar(t.wage)+'/hour':'No wage';
-      row.append(make('small',(t.total===null?'Incomplete basket':dollar(t.total/100))+' · '+pay));
+      row.append(make('small',(bill?minutes(t.time):price)+' · '+pay));
       return row;
     }));
-    const gap=b.time-a.time;
-    const both=times.every(t=>t.time!==null);
-    const less=Math.abs(gap)<.05;
-    el('delta').textContent=!both?'One more input needed':dates[0]===dates[1]&&!own?'Same month':less?'Within 0.05 min':minutes(Math.abs(gap))+(gap>0?' more':' less')+' in '+month(dates[1]);
-    const priceChange=b.total-a.total;
-    el('why').textContent=!both?(a.total===null||b.total===null?'A price is missing. Change the month or remove the missing item.':own?'Enter both hourly rates.':'A matching wage is missing. Try another month or your own rates.'):
-      (priceChange?'Basket '+(priceChange>0?'+':'−')+dollar(Math.abs(priceChange)/100):'Same cost')+' · Pay '+(b.wage>a.wage?'+':'')+((b.wage/a.wage-1)*100).toFixed(1)+'% from the first month to the second.';
+    const {headline,detail}=compareMonths(a,b,bill,month(dates[1]),own);
+    el('delta').textContent=headline;
+    el('why').textContent=detail;
     const feature=[...basket].map(([id,n])=>id+':'+n).join(',');
     const right=[params.get('right'),original,'NS','BC',...places].find(c=>places.includes(c)&&c!==place);
     const search=new URLSearchParams({area:place,right,basket:feature,a:dates[0],b:dates[1]});
+    if(bill)search.set('measure','bill');
     if(!own)search.set('basis',el('basis').value);
-    history.replaceState(null,'','?'+search);
-    el('share').href=location.href;
+    if(!fresh || !sample.isConnected)history.replaceState(null,'','?'+search);
+    el('share').href='?'+search;
     el('share').textContent=own?'Link with published wages and the same basket':'Link to this comparison';
     const receipt=new URLSearchParams({left:place,right,month:dates[1],a:dates[0],basket:feature});
     if (!own && el('basis').value==='average') receipt.set('basis','average');
@@ -137,7 +153,9 @@ function initialize({products,months,coverage,groups,built}, wages) {
   el('single').onclick=()=>{basket=new Map([[el('item').value,1]]);update()};
   el('starter').onclick=()=>{const list=starter();if(list.size)basket=list;update()};
   el('add').onclick=()=>{const id=el('item').value;basket.set(id,(basket.get(id)||0)+1);update()};
-  update();el('view').hidden=false;el('load').hidden=true;
+  el('show-bill').onclick=()=>{if(!bill){bill=true;update()}};
+  el('show-time').onclick=()=>{if(bill){bill=false;update()}};
+  update();el('view').hidden=false;el('load').hidden=true;sample?.remove();
 }
 try{
   const read=async url=>{const r=await fetch(url);if(!r.ok)throw Error();return r.json()};

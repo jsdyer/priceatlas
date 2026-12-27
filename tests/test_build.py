@@ -7,7 +7,7 @@ import tempfile
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
-from build import AREAS, GEOGRAPHIES, ROOT, month_range, normalize, quick_prices, unit_size, version_assets
+from build import AREAS, GEOGRAPHIES, ROOT, month_range, normalize, opening_wage_example, quick_prices, unit_size, version_assets
 
 FIELDS = ['REF_DATE', 'GEO', 'Products', 'UOM', 'SCALAR_FACTOR', 'VECTOR', 'VALUE', 'STATUS']
 
@@ -31,6 +31,24 @@ def table(rows):
     writer.writerows(rows)
     out.seek(0)
     return csv.DictReader(out)
+
+
+class OpeningWageTests(unittest.TestCase):
+    def test_opening_calculates_both_measures_and_needs_every_price_and_pay_rate(self):
+        staples = ['Butter, 454 grams', 'White bread, 675 grams', 'Eggs, 1 dozen', 'Milk, 4 litres']
+        products = [{'name': name, 'regions': {'CA': [2.50, 3]}} for name in staples]
+        snapshot = {'months': ['2022-10', '2026-10'], 'products': products}
+        rates = {'2022-10': 20, '2026-10': 30}
+        wages = {'areas': {'CA': {'median': {'rates': rates}}}}
+        sample = opening_wage_example(snapshot, wages)
+        self.assertIn('6.0 min less', sample)
+        self.assertIn('$2.00 more', sample)
+        self.assertIn('$10.00 at $20.00/hour', sample)
+        rates['2022-10'] = None
+        self.assertEqual(opening_wage_example(snapshot, wages), '')
+        rates['2022-10'] = 20
+        products[1]['regions']['CA'][1] = None
+        self.assertEqual(opening_wage_example(snapshot, wages), '')
 
 
 class NormalizationTests(unittest.TestCase):

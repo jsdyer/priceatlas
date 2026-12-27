@@ -11,16 +11,29 @@
 <script defer src="/assets/tool-metrics.js" referrerpolicy="no-referrer"></script>
 <script type="module" src="./work.mjs"></script></head>
 <body data-tool-id="priceatlas">
-<header class="dark"><nav class="wrap" aria-label="Main"><a id="chart-link" href="../">← Canadian Price Atlas</a><a href="../receipt-time-machine/" id="till-link">Receipt time machine</a><a href="#notes">Sources</a></nav></header>
-<main class="wrap" id="work">
-<h1>How long do you work for groceries?</h1>
-<p>A higher grocery bill can take less time to earn if wages rise faster. Try the same shopping list in two months, before taxes.</p>
-<p id="load" role="status">Loading prices and wages…</p>
+<header class="dark"><nav class="wrap" aria-label="Main"><a id="chart-link" href="../">← Price Atlas</a><a href="../receipt-time-machine/" id="till-link">Receipt time machine</a><a href="#notes">Sources</a></nav></header>
+<main class="wrap" id="work" data-no-coolcode-discovery>
+<h1>Groceries in dollars or minutes</h1>
+<!-- work-example -->
+<p id="load" role="status"></p>
+<noscript>Enable JavaScript to change the basket, place or months. <a href="https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1810024501">Statistics Canada prices</a> · <a href="https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1410006301">Wages</a></noscript>
 <div id="view" hidden>
 <p id="notice" role="status"></p>
 <div class="entry">
+<section class="clock" aria-label="Compare grocery costs">
+  <p id="place-name"></p>
+  <a id="contents" href="#list"></a>
+  <div id="measure" role="group" aria-label="Compare by">
+    <button type="button" id="show-time" aria-pressed="true">Minutes of work</button>
+    <button type="button" id="show-bill" aria-pressed="false">Grocery bill</button>
+  </div>
+  <div id="results" aria-live="polite" aria-atomic="true">
+    <h2 id="delta"></h2><div id="bars"></div>
+    <p id="why"></p>
+  </div>
+</section>
 <div class="settings">
-<label>Grocery prices<select id="place"></select></label>
+<label>Where you shop<select id="place"></select></label>
 <label>Hourly pay<select id="basis"><option value="median">Median employee wage</option><option value="average">Average employee wage</option><option value="custom">Enter my pay</option></select></label>
 <label>First month<select id="a"></select></label>
 <label>Second month<select id="b"></select></label>
@@ -28,11 +41,9 @@
 <label hidden>Second wage ($/h)<input type="number" inputmode="decimal" step=".01" min=".01" id="rate-b"></label>
 </div>
 <p id="scope"></p>
-<section class="clock" aria-label="Work time" aria-live="polite" aria-atomic="true">
-<div id="bars"></div><h2 id="delta"></h2><p id="why"></p>
-</section>
+
 </div>
-<section class="list"><h2>Shopping list</h2>
+<section class="list" id="list"><h2>Shopping list</h2>
 <div class="options"><select id="item" aria-label="Grocery package"></select><button id="single">Just this item</button><button id="add">Add one</button><button id="starter">Staples</button></div>
 <div id="lines"></div>
 </section>
@@ -43,5 +54,6 @@
 <p>Minutes = full basket cost ÷ hourly pay × 60. Each month uses the same packages and quantities. One missing price leaves the whole month blank. Prices are averages and the mix of purchases can change. Time differences use unrounded values.</p>
 <p>Hourly wages cover full-time and part-time employees aged 15 and older, all industries, before deductions, without seasonal adjustment. The median is the midpoint. The average is the mean. These figures describe workers in each month and cannot show how any one person’s pay changed. Entered wages stay in this tab and are excluded from links.</p>
 <p>Statistics Canada · <a href="https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1810024501">Monthly retail prices</a> · <a href="https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1410006301">Employee wages, monthly</a>.</p>
-<p id="credit"></p></section>
+<p id="credit"></p>
+<p data-coolcode-commitments>No CoolCode account · No ads · <a href="/about/#our-commitments">How CoolCode works</a></p></section>
 </div></main></body></html>

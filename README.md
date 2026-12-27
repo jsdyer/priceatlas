@@ -1,6 +1,8 @@
 # Canadian Price Atlas
 
 <!-- coolcode:guide -->
+Try Minutes of work. Milk, eggs, butter and white bread cost $1.25 more in Canada in October 2026 than in October 2022, yet took 3.2 fewer minutes to earn at the median hourly wage before taxes. Switch between Grocery bill and Minutes of work, then try your province or change the shopping list.
+
 Choose a grocery price and open Price a meal. Enter how much you need per portion, what you have on hand and any local price. Compare the value of the ingredients used with the full packs you need to buy.
 
 Open Compare two flyer deals. Read two cropped specials or type their terms. For 450 g of cheese, one 500 g pack at $5.49 beats two 400 g packs for $8 by $2.51 at checkout. Change the target to 550 g to see the winner flip. Check how each deal compares with 12 months of local averages.
@@ -25,7 +27,6 @@ Compare weekly food costs for four. In March 2026, Iqaluit’s estimate was $591
 Compare federal Nutrition North subsidies for a shipment to two of 124 communities, then check separately dated Nunavut shelf prices. Try the grocery checkout. Drag a box of cereal over the scanner or tap it, then compare your receipt with another place or a year earlier. When a price is missing, compare subtotals for the packages priced on both sides. Look up individual staples in the grocery price guides. Each guide gives the monthly average for its published package and a conversion you can compare with a flyer. Compare all ten provinces and Canada, plus Whitehorse and Yellowknife where monthly prices are published. The northern series cover those cities only. In the Nunavut archive, compare a dozen eggs in Iqaluit and the territory each March from 2013 to 2018. Choose a price for its source cell. Separately, compare March 2018 and March 2025 shelf prices for 24 packages across 25 communities, three regions and the territory. The bureau treats 2025 as a new baseline. The gap shows two observations and cannot measure annual inflation. See which packages have the largest price differences between two places. Add package quantities to a basket and compare exact endpoint months. Ring up the same basket in two places, scrub through the monthly receipt and see which item accounts for the largest line difference. Missing prices remain missing, and CSV exports retain Statistics Canada vector identifiers.
 
 Set From and Through to the same month to rank the selected areas by price. Step through adjacent months with the arrows or open the history ending in that month. On a history chart, inspect any month and choose Compare this month by area.
-Compare the same shopping list in minutes of paid work. Choose a provincial median or average, or enter your own gross hourly rates for both months.
 Open Check my flyer in the basket or try a staple guide. A hypothetical $6.49 for 400 g of block cheese works out to $8.11 for 500 g, $0.70 above British Columbia’s October 2026 monthly average. Send the average alone or add your offer to check whole packs in Basket Math.
 <!-- /coolcode:guide -->
 
@@ -274,6 +275,8 @@ The Grocery Watch basket guide lists factual product types and reference quantit
 
 
 ## Minutes of work
+
+The [opening comparison](https://coolcode.ca/priceatlas/work-time/) uses the Canadian prices of 4 L of milk, a dozen eggs, 454 g of butter and 675 g of white bread in October 2022 and October 2026. The basket rose from $19.84 to $21.09. The median hourly wage rose from $27.88 to $32.00. At those rates the same groceries took 42.7 minutes and 39.5 minutes to earn, respectively. Changing the measure updates the chart and its share link. The worked example applies only to a fresh visit. A receipt or price-chart link keeps its own months and items.
 
 [Compare a Canadian basket](https://coolcode.ca/priceatlas/work-time/?area=CA&a=2018-10&b=2026-10) or open the link beside the main price chart for its selected product, first area and date range. From Receipt time machine, use Minutes of work to carry the complete basket, quantities, both places and selected months. Without a starting date the comparison opens a year before the receipt month, or at the earliest available month. The second area returns with the receipt. The Canadian Price Atlas link restores the shopping list, quantities, dates and comparison areas. Invalid or partial lists are rejected together. Try [two cartons of eggs and a loaf in Ontario and BC](https://coolcode.ca/priceatlas/receipt-time-machine/?left=ON&right=BC&month=2020-06&basket=v1353834290:2,v1353834326:1). All published packages can be added. The comparison divides the sum of the same packages in cents by gross hourly pay in dollars and multiplies by 0.6. Missing prices or pay leave a gap. No tax, benefit or household adjustment is implied.
 

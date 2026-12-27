@@ -243,6 +243,35 @@ def version_assets(stage):
     return version
 
 
+def opening_wage_example(snapshot, wages):
+    """A dated comparison that's readable before any scripts or data downloads."""
+    staples = ["Eggs, 1 dozen", "White bread, 675 grams", "Milk, 4 litres", "Butter, 454 grams"]
+    items = {p["name"]: p["regions"]["CA"] for p in snapshot["products"] if p["name"] in staples}
+    rates = wages["areas"]["CA"]["median"]["rates"]
+    rows = []
+    for month in ["2022-10", "2026-10"]:
+        if len(items) != len(staples) or month not in snapshot["months"] or not rates.get(month):
+            return ""
+        i = snapshot["months"].index(month)
+        if any(series[i] is None for series in items.values()):
+            return ""
+        cents = sum(round(series[i] * 100) for series in items.values())
+        rows.append((month, cents, rates[month], cents * .6 / rates[month]))
+    delta = rows[1][3] - rows[0][3]
+    change = rows[1][1] - rows[0][1]
+    headline = (f'{abs(delta):.1f} min {"less" if delta < 0 else "more"} in Oct 2026'
+                if abs(delta) >= .05 else 'Within 0.05 min')
+    price = f'${abs(change)/100:.2f} {"less" if change < 0 else "more"}' if change else 'the same'
+    output = ['<section class="clock" id="sample" data-first="2022-10" data-last="2026-10">',
+              '<small>Canada · Example at median pay before taxes</small>',
+              '<p>Butter, eggs, milk and white bread</p>',
+              f'<h2>{headline}</h2>']
+    for key, total, rate, minutes in rows:
+        output.append(f'<p><b>Oct {key[:4]} · {minutes:.1f} min</b><br>${total/100:.2f} at ${rate:.2f}/hour</p>')
+    output.append(f'<p>The same basket cost {price} in Oct 2026.</p></section>')
+    return "".join(output)
+
+
 def opening_chart(snapshot, product):
     """Draw the default 36-month view before the full comparison data loads."""
     months = snapshot["months"][-36:]
@@ -351,6 +380,9 @@ def main():
         snapshot["price_guides"] = write_guides(staging, snapshot, [*survey_urls, "https://coolcode.ca/priceatlas/mealreceipt/", "https://coolcode.ca/priceatlas/flyer-deals/", "https://coolcode.ca/priceatlas/shrinkflation/", write_wages(staging, not args.input), write_watch(staging, refresh=not args.input), write_north(staging), write_weekly_basket(staging), write_receipt(staging, snapshot)])
         (staging / "snapshot.json").write_text(json.dumps(snapshot, separators=(",", ":")), encoding="utf-8")
         (staging / "quick.json").write_text(json.dumps(quick_prices(snapshot), separators=(",", ":")), encoding="utf-8")
+        work = staging / "work-time/index.html"
+        example = opening_wage_example(snapshot, json.loads((work.parent / "hourly.json").read_text()))
+        work.write_text(work.read_text().replace("<!-- work-example -->", example))
         write_default_overview(staging, snapshot)
         build_mealreceipt(staging)
         version_assets(staging)

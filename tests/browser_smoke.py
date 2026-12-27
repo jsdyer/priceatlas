@@ -760,8 +760,24 @@ def main():
                 base = f'http://127.0.0.1:{server.server_port}/priceatlas/'
                 plain = browser.new_context(java_script_enabled=False, viewport={'width': 320, 'height': 640})
                 reader = plain.new_page()
+                reader.goto(base+'work-time/')
+                expect(reader.locator('#sample')).to_contain_text('3.2 min less')
+                assert reader.evaluate('document.documentElement.scrollWidth <= innerWidth')
                 page.goto(base+'work-time/')
                 page.wait_for_selector('#bars meter')
+                expect(page.locator('#delta')).to_contain_text('3.2 min less')
+                expect(page.locator('#bars strong')).to_have_text(['42.7 min', '39.5 min'])
+                assert page.locator('#show-time').get_attribute('data-coolcode-action') is None
+                page.click('#show-bill')
+                expect(page.locator('#delta')).to_contain_text('$1.25 more')
+                expect(page.locator('#bars strong')).to_have_text(['$19.84', '$21.09'])
+                expect(page.locator('#show-bill')).to_have_attribute('aria-pressed', 'true')
+                assert page.locator('#show-bill').get_attribute('data-coolcode-action') is None
+                assert page.locator('#show-time').get_attribute('data-coolcode-action') == ''
+                page.reload()
+                expect(page.locator('#delta')).to_contain_text('$1.25 more')
+                page.click('#show-time')
+                expect(page.locator('#delta')).to_contain_text('3.2 min less')
                 page.select_option('#basis','custom')
                 page.fill('#rate-a','26.05')
                 page.fill('#rate-b','29.15')
