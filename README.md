@@ -1,6 +1,8 @@
 # Canadian Price Atlas
 
 <!-- coolcode:guide -->
+Play Cart Flip. Take one item out of both shopping carts to switch which province costs less. Check the six prices, pick a province or open the same basket on the monthly chart.
+
 Choose eggs and open Eggs in 1914. One dozen averaged 35.7¢ in the urban price table that year. Move the shopping date, add a pound of butter or return to the modern chart for eggs. The two series have different coverage. In the 1927 game, can you afford two extras after the weekly bills?
 
 Try Minutes of work. Milk, eggs, butter and white bread cost $1.25 more in Canada in October 2026 than in October 2022, yet took 3.2 fewer minutes to earn at the median hourly wage before taxes. Switch between Grocery bill and Minutes of work, then try your province or change the shopping list.
@@ -45,6 +47,12 @@ For a new cross-link, check the product ID and name against `snapshot.json`, the
 [Open Meal Receipt](https://coolcode.ca/priceatlas/mealreceipt/). Its source, backup data, documentation and tests live in [merged/mealreceipt](merged/mealreceipt/). The main build runs that project’s build and publishes its output under `/priceatlas/mealreceipt/`, keeping the `mealreceipt` metrics ID. Its original source was [jsdyer/mealreceipt at a1fef3c033](https://github.com/jsdyer/mealreceipt/tree/a1fef3c033f7978a4414e6875b2cf4854e17ec27).
 
 Run `node --test tests/*.test.mjs` and `python3 -m unittest discover -s tests` in both directories. After the main build, run `python3 tests/browser_smoke.py` in each. The parent test checks the handoff and the nested test covers the backup data.
+
+## [Cart Flip](https://coolcode.ca/priceatlas/cart-flip/)
+
+[Play the October 2026 round](https://coolcode.ca/priceatlas/cart-flip/#basket=BC-NS-2026-10&view=play) or [check the answer](https://coolcode.ca/priceatlas/cart-flip/#basket=BC-NS-2026-10&view=answer). Taking out 1 kg of apples cuts the B.C. basket from $25.01 to $20.59 and Nova Scotia’s from $25.94 to $20.54. Try the other five rows to check that only one changes the order. Copy link keeps the chosen pair, month and item. The timeline opens the full six-item basket.
+
+The regular build writes the six Table 18-10-0245-01 series directly into the game, so playing does not wait for the full price history. In `scripts/cart_flip.py`, GOODS pairs the six vector IDs with checked package labels and icons. PROVINCES selects provincial series. In `web/cart-flip/model.mjs` the same integer-cent receipt function as the main comparison tests every province pair and month. Play requires all twelve prices and exactly one strict reversal. This is a selection of close examples. It cannot rank general living costs. To swap a product, change its config and matching SVG symbol, review the dated opening example, then run the regular build and tests below.
 
 ## Start with a shopping list
 

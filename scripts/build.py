@@ -8,6 +8,7 @@ from northern_basket import publish as write_weekly_basket
 from nunavut_guides import write_nunavut
 from wages import publish as write_wages
 from receipt import write_receipt
+from cart_flip import write_cart_flip
 from price_audit import review_price_rows
 import argparse
 from collections import defaultdict
@@ -231,7 +232,7 @@ def version_assets(stage):
     # Version imports and config fetches together, so an updated app never imports
     # a still-fresh cached module from the previous release.
     references = re.compile(r"([\"'])((?:\.\./|\./)[^\"'?]+)\1")
-    for path in [*stage.glob("mealreceipt/*.html"), *stage.glob("mealreceipt/*.mjs"), *stage.glob("flyer-deals/*.html"), *stage.glob("flyer-deals/*.mjs"), *stage.glob("shrinkflation/*.html"), *stage.glob("shrinkflation/*.mjs"), *stage.glob("work-time/*.html"), *stage.glob("work-time/*.mjs"), *stage.glob("grocery-watch/*.html"), *stage.glob("grocery-watch/*.mjs"), *stage.glob("nutrition-north/*.html"), *stage.glob("northern-food-basket/*.html"), *stage.glob("northern-food-basket/*.mjs"), stage / "index.html", *stage.glob("*.mjs"), *stage.glob("receipt-time-machine/*.mjs"), stage / "receipt-time-machine/index.html"]:
+    for path in [*stage.glob("cart-flip/*.html"), *stage.glob("cart-flip/*.mjs"), *stage.glob("mealreceipt/*.html"), *stage.glob("mealreceipt/*.mjs"), *stage.glob("flyer-deals/*.html"), *stage.glob("flyer-deals/*.mjs"), *stage.glob("shrinkflation/*.html"), *stage.glob("shrinkflation/*.mjs"), *stage.glob("work-time/*.html"), *stage.glob("work-time/*.mjs"), *stage.glob("grocery-watch/*.html"), *stage.glob("grocery-watch/*.mjs"), *stage.glob("nutrition-north/*.html"), *stage.glob("northern-food-basket/*.html"), *stage.glob("northern-food-basket/*.mjs"), stage / "index.html", *stage.glob("*.mjs"), *stage.glob("receipt-time-machine/*.mjs"), stage / "receipt-time-machine/index.html"]:
         path.write_text(references.sub(lambda match: local_reference(match, path.parent), path.read_text(encoding="utf-8")), encoding="utf-8")
     # Generated staple pages use site-root asset links. Keep the embedded
     # package history and its reader on the same version as the main chart.
@@ -393,7 +394,7 @@ def main():
         survey_urls = write_nunavut(staging)
         sections = [url for name in ("mealreceipt", "yesterdaysgroceries")
                     for url in build_section(staging, name)]
-        snapshot["price_guides"] = write_guides(staging, snapshot, [*survey_urls, *sections, "https://coolcode.ca/priceatlas/flyer-deals/", "https://coolcode.ca/priceatlas/shrinkflation/", write_wages(staging, not args.input), write_watch(staging, refresh=not args.input), write_north(staging), write_weekly_basket(staging), write_receipt(staging, snapshot)])
+        snapshot["price_guides"] = write_guides(staging, snapshot, [*survey_urls, *sections, write_cart_flip(staging, snapshot), "https://coolcode.ca/priceatlas/flyer-deals/", "https://coolcode.ca/priceatlas/shrinkflation/", write_wages(staging, not args.input), write_watch(staging, refresh=not args.input), write_north(staging), write_weekly_basket(staging), write_receipt(staging, snapshot)])
         (staging / "snapshot.json").write_text(json.dumps(snapshot, separators=(",", ":")), encoding="utf-8")
         (staging / "quick.json").write_text(json.dumps(quick_prices(snapshot), separators=(",", ":")), encoding="utf-8")
         work = staging / "work-time/index.html"

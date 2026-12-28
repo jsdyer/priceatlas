@@ -652,6 +652,40 @@ def check_checkout(page, base, snapshot, screenshots):
     check_eggs('a','BC',-1,1)
 
 
+def check_cart_flip(page, base, screenshots):
+    page.set_viewport_size({'width':320,'height':568})
+    page.goto(base+'cart-flip/')
+    picks=page.locator('#cart-picks button')
+    expect(picks).to_have_count(3)
+    assert picks.last.evaluate("el => el.getBoundingClientRect().bottom <= innerHeight")
+    assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
+    expect(page.locator('#gap')).to_contain_text('93¢ more')
+    page.screenshot(path=screenshots/'cart-play.png')
+    picks.first.click()
+    expect(page.locator('#gap')).to_contain_text('$1.24 more')
+    page.reload()
+    expect(page.locator('#instruction')).to_contain_text('eggs')
+    picks.nth(1).press('Enter')
+    expect(page.locator('#gap')).to_contain_text('5¢ less')
+    assert page.url.endswith('#basket=BC-NS-2026-10&view=answer')
+    page.screenshot(path=screenshots/'cart-flip.png')
+    page.reload()
+    expect(page.locator('#right strong')).to_have_text('$20.54')
+    page.click('#peek')
+    page.locator('tbody tr button').first.click()
+    expect(page.locator('#gap')).to_contain_text('93¢ more')
+    page.click('#next')
+    assert 'view=play' in page.url and 'BC-NS-2026-10' not in page.url
+    page.select_option('#area','ON')
+    assert 'ON' in page.locator('#match').input_value()
+    page.goto(base+'cart-flip/#basket=BC-NS-2026-10&view=answer')
+    page.click('#cart-open')
+    expect(page.locator('#basket-timeline')).to_contain_text('BC $20.59 / NS $20.54')
+    page.goto(base)
+    expect(page.locator('#cart-flip')).to_have_attribute('href','./cart-flip/')
+
+
+
 def main():
     snapshot = json.loads((ROOT / 'dist/snapshot.json').read_text())
     published = [code for code, area in snapshot['coverage'].items() if area['status'] == 'published']
@@ -672,6 +706,7 @@ def main():
                 page.route('**/assets/tool-metrics.js', lambda route: route.fulfill(body=''))
                 page.route('**/assets/tool-finder.js', lambda route: route.fulfill(body=''))
                 home = f'http://127.0.0.1:{server.server_port}/priceatlas/'
+                check_cart_flip(page, home, screenshots)
                 for width in (320,1200):
                     page.set_viewport_size({"width":width,"height":900})
                     check_historical_groceries(page, home)
