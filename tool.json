@@ -1,7 +1,7 @@
 {
   "id": "priceatlas",
   "title": "Canadian Grocery Price Comparison",
-  "description": "Compare grocery prices, flyer deals and package sizes across Canada. Price a meal with pantry supplies and see what you’ll pay for whole packs.",
+  "description": "Compare grocery prices and flyer deals across Canada, price a meal or build a historical grocery receipt. Try stretching $22 through a week in 1927.",
   "category": "money",
   "tags": [
     "statcan",
@@ -48,7 +48,11 @@
     "pantry",
     "leftovers",
     "food prices",
-    "pack sizes"
+    "pack sizes",
+    "Yesterday’s Groceries",
+    "historical prices",
+    "1927 household budget",
+    "guess the year"
   ],
   "icon": "shopping-basket",
   "url": "/priceatlas/",
@@ -57,7 +61,7 @@
   "access": "browser",
   "data_info": {
     "mode": "snapshot",
-    "detail": "Statistics Canada monthly retail prices for Canada, ten provinces, Whitehorse and Yellowknife. Work time uses monthly national or provincial employee wages. The Nunavut archive covers ten communities in March 2013 and 25 each March from 2014 to 2018. March 2025 starts a new baseline. Nutrition North weekly basket estimates cover March 2025 to March 2026 with a March 2011 reference. Shipment subsidies are separate. Separate charts show dated GroceryPulse baskets and the weekly Vynn Canadian Grocery Price Index. Meal Receipt uses the same monthly prices with a dated backup. Pantry amounts and price overrides stay in your tab.",
+    "detail": "Statistics Canada monthly retail prices for Canada, ten provinces, Whitehorse and Yellowknife. Work time uses monthly national or provincial employee wages. The Nunavut archive covers ten communities in March 2013 and 25 each March from 2014 to 2018. March 2025 starts a new baseline. Nutrition North weekly basket estimates cover March 2025 to March 2026 with a March 2011 reference. Shipment subsidies are separate. Separate charts show dated GroceryPulse baskets and the weekly Vynn Canadian Grocery Price Index. Meal Receipt uses the same monthly prices with a dated backup. Pantry amounts and price overrides stay in your tab. Yesterday’s Groceries uses historical urban prices, Canada Year Book tables, a discontinued retail survey and annual all-items CPI.",
     "cadence": "Weekly"
   },
   "result_directory": {

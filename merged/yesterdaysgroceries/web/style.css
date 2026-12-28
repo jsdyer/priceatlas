@@ -1,0 +1,277 @@
+:root {
+  --bg: #f9edcd;
+  --paper: #fffaf0;
+  --ink: #34251c;
+  --muted: #625243;
+  --link: #8e2e20;
+  --line: #b7a380;
+  --accent: #983528;
+  --on: white;
+  --track: #e9d4b1;
+  --focus: #126653;
+  --rad: 4px;
+}
+body {
+  border-top: 12px solid transparent;
+  border-image: repeating-linear-gradient(
+      90deg,
+      #a53524 0 28px,
+      #fffcdf 28px 56px
+    )
+    12;
+}
+h1,
+h2 {
+  font-family: Georgia, serif;
+}
+h1 {
+  color: #912b1b;
+  font-style: italic;
+}
+.kicker {
+  color: #185749;
+}
+.product {
+  display: flex;
+  gap: 0.4rem;
+  align-items: center;
+  padding: 0.55rem 0;
+  border-bottom: 1px dashed #b7a380;
+}
+.product b,
+.line small {
+  display: block;
+}
+.product button {
+  min-width: 44px;
+  font-size: 1.22rem;
+  padding: 0.2rem;
+}
+.product output {
+  min-width: 1.6rem;
+  text-align: center;
+  font-weight: bold;
+}
+#products {
+  max-height: 33rem;
+  overflow: auto;
+  padding: 0.28rem;
+}
+#slider {
+  width: 100%;
+  accent-color: #1b634c;
+}
+.till {
+  background: #326253;
+  padding: 1.2rem;
+  border-radius: 7px;
+}
+#receipt {
+  position: relative;
+  background: #fffdf4;
+  color: #272521;
+  box-shadow: 0 6px 13px #14362a88;
+  font:
+    1rem/1.45 ui-monospace,
+    monospace;
+  padding: clamp(1rem, 3vw, 2rem);
+  margin: 0 auto 1.5rem;
+  max-width: 29rem;
+}
+#receipt:after {
+  position: absolute;
+  content: "";
+  height: 10px;
+  left: 0;
+  right: 0;
+  bottom: -9px;
+  background:
+    linear-gradient(135deg, #fffdf4 50%, transparent 51%) 0 0/16px 10px repeat-x,
+    linear-gradient(225deg, #fffdf4 50%, transparent 51%) 0 0/16px 10px repeat-x;
+}
+.stamp,
+.centre,
+#receipt h2 {
+  text-align: center;
+}
+.stamp {
+  letter-spacing: 0.16em;
+}
+.centre {
+  font-size: 0.86rem;
+}
+.fine {
+  font-size: 0.72rem;
+  margin: 0;
+}
+#receipt h2 {
+  font:
+    700 1.55rem/1.25 ui-monospace,
+    monospace;
+  margin: 0.5rem 0;
+}
+.line {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.6rem;
+  padding: 0.55rem 0;
+}
+.line small {
+  font-size: 0.8rem;
+}
+.total {
+  border-top: 2px dashed;
+  font-size: 1.24rem;
+  margin: 0.8rem 0;
+}
+.barcode {
+  width: 55%;
+  height: 32px;
+  margin: 1rem auto 0.6rem;
+  background: repeating-linear-gradient(
+    90deg,
+    #26261f 0 2px,
+    transparent 2px 4px,
+    #26261f 4px 5px,
+    transparent 5px 8px,
+    #26261f 8px 12px,
+    transparent 12px 16px,
+    #26261f 16px 17px,
+    transparent 17px 19px
+  );
+}
+#timeline {
+  display: flex;
+  height: 9rem;
+  border-bottom: 1px solid;
+  align-items: stretch;
+}
+#timeline button {
+  display: flex;
+  align-items: end;
+  padding: 0;
+  flex: 1;
+  border: 0;
+  background: transparent;
+  border-radius: 0;
+}
+#timeline i {
+  width: 100%;
+  background: #ba5338;
+}
+#timeline button:hover i,
+#timeline button[aria-pressed="true"] i {
+  background: #145a48;
+}
+#timeline button[aria-pressed="true"] {
+  outline: 2px solid #145a48;
+}
+.ends {
+  justify-content: space-between;
+}
+.tabs button {
+  border-radius: 2rem;
+  padding-inline: 1.1rem;
+}
+@media (max-width: 740px) {
+  .till {
+    padding: 0.75rem;
+  }
+  #products {
+    max-height: 17rem;
+  }
+  #timeline {
+    height: 6rem;
+  }
+}
+@media print {
+  #controls,
+  #game,
+  #trail,
+  .tabs,
+  #sources,
+  main > nav,
+  .barcode {
+    display: none;
+  }
+  .till {
+    padding: 0;
+  }
+  #receipt:after {
+    display: none;
+  }
+}
+.jump {
+  display: none;
+}
+@media (max-width: 740px) {
+  .jump {
+    display: block;
+    font-weight: bold;
+  }
+  .playing .till {
+    grid-row: 1;
+  }
+  .tabs {
+    gap: 0.4rem;
+  }
+  .tabs button {
+    padding-inline: 0.7rem;
+    font-size: 0.93rem;
+  }
+  .playing .till {
+    padding: 0.48rem;
+  }
+  .playing #receipt {
+    margin-bottom: 0.5rem;
+  }
+  .playing .line {
+    padding: 0.25rem 0;
+  }
+}
+
+.grocer { max-width:1030px; padding-bottom:2rem }
+.grocer h1 { font-size:clamp(2rem,5.5vw,3.8rem); text-wrap:balance }
+.grocer .intro p { font-size:1.15rem }
+.checkout { display:grid; grid-template-columns:1.2fr 1fr; align-items:start; gap:clamp(1rem,4vw,3rem) }
+.bill { background:#fffcf4; box-shadow:0 5px 15px #4c35151c; border-block:4px double #805439; padding:clamp(.6rem,2vw,1.7rem) }
+.bill h2 { margin:0; text-align:center }
+.bill table { width:100%; border-collapse:collapse }
+.bill caption,.bill p { font-size:.88rem; margin:.5rem 0; color:var(--muted) }
+.bill :is(td,th) { text-align:right; border-bottom:1px dashed var(--line); padding:.65rem .25rem }
+.bill th:first-child { text-align:left }
+.bill small { display:block; font-weight:400 }
+.bill td { font:600 clamp(.8rem,2vw,1rem) monospace; white-space:nowrap }
+.bill tfoot { border-top:2px solid var(--ink) }
+.reopen { display:block; padding:.8rem; margin-top:1rem; background:#185749; color:white; font-weight:650; text-align:center }
+.grocer .formula { border-block:1px solid #a48c5f; padding:.7rem 0; font-weight:750; color:#7e2316 }
+.ledger ul { padding:0; list-style:none; columns:2; column-gap:2.5rem }
+.ledger li { display:grid; grid-template-columns:5.5rem 1fr 4rem; align-items:center; break-inside:avoid; padding:.38rem 0 }
+.ledger b { text-align:right }
+.ledger span { background:#e9d4b1 }
+.ledger i { display:block; height:.75rem; background:#185749 }
+@media(max-width:830px) { .checkout { grid-template-columns:1fr } .ledger ul {columns:1} }
+@media(max-width:430px) { .bill :is(th,td) {font-size:.8rem; padding:.6rem .15rem} .bill small {font-size:.75rem} }
+@media print { .reopen,#archive {display:none} .checkout {display:block} .bill {break-inside:avoid} }
+
+.current-charts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+  margin-block: .85rem;
+  padding-block: .85rem;
+  border-block: 1px dashed var(--line);
+}
+.current-charts :is(b, small) { width: 100% }
+.current-charts a {
+  border: 1px solid var(--line);
+  border-radius: var(--rad);
+  padding: .45rem .6rem;
+  font-weight: 650;
+}
+@media (max-width: 530px) {
+  main .intro { padding-block: .65rem }
+  main .intro h1 { font-size: 1.95rem }
+  main .intro p { font-size: .96rem }
+}
+@media print { .current-charts { display: none } }

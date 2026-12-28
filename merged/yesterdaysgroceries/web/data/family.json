@@ -1,0 +1,460 @@
+{
+  "title": "The family budget · 1913 and 1920–1927",
+  "detail": "Canada Year Book 1927/28 • 60 cities. Selected food prices only. Compare years within this table. CPI starts in 1914.",
+  "source": "https://www65.statcan.gc.ca/acyb02/1927/acyb02_19270793008-eng.htm",
+  "items": {
+    "bread": [
+      "White bread",
+      "lb"
+    ],
+    "eggs": [
+      "Fresh eggs",
+      "dozen"
+    ],
+    "tea": [
+      "Black tea",
+      "lb"
+    ],
+    "milk": [
+      "Milk",
+      "quart"
+    ],
+    "steak": [
+      "Sirloin",
+      "lb"
+    ],
+    "butter": [
+      "Creamery butter",
+      "lb"
+    ],
+    "coffee": [
+      "Coffee",
+      "lb"
+    ],
+    "cheese": [
+      "Aged cheese",
+      "lb"
+    ],
+    "potatoes": [
+      "Potatoes",
+      "peck"
+    ],
+    "flour": [
+      "Flour",
+      "lb"
+    ],
+    "sugar": [
+      "Granulated sugar",
+      "lb"
+    ],
+    "bacon": [
+      "Bacon",
+      "lb"
+    ]
+  },
+  "rows": {
+    "bread": "Bread, plain white",
+    "eggs": "Eggs, fresh",
+    "tea": "Tea, black",
+    "milk": "Milk",
+    "steak": "Beef, sirloin steak",
+    "butter": "Butter, creamery",
+    "coffee": "Coffee",
+    "cheese": "Cheese, old",
+    "potatoes": "Potatoes",
+    "flour": "Flour, family",
+    "sugar": "Sugar, granulated",
+    "bacon": "Bacon, breakfast"
+  },
+  "budget": {
+    "1913": {
+      "food": 7337,
+      "total": 14024,
+      "monthlyRent": 19000
+    },
+    "1920": {
+      "food": 15990,
+      "total": 25908,
+      "monthlyRent": 24800
+    },
+    "1921": {
+      "food": 12100,
+      "total": 22706,
+      "monthlyRent": 27080
+    },
+    "1922": {
+      "food": 10394,
+      "total": 20877,
+      "monthlyRent": 27740
+    },
+    "1923": {
+      "food": 10525,
+      "total": 21068,
+      "monthlyRent": 27860
+    },
+    "1924": {
+      "food": 10313,
+      "total": 20693,
+      "monthlyRent": 27790
+    },
+    "1925": {
+      "food": 10813,
+      "total": 21063,
+      "monthlyRent": 27540
+    },
+    "1926": {
+      "food": 11211,
+      "total": 21471,
+      "monthlyRent": 27480
+    },
+    "1927": {
+      "food": 11001,
+      "total": 21201,
+      "monthlyRent": 27440
+    }
+  },
+  "periods": {
+    "1913": {
+      "bread": [
+        41
+      ],
+      "eggs": [
+        337
+      ],
+      "tea": [
+        356
+      ],
+      "milk": [
+        86
+      ],
+      "steak": [
+        222
+      ],
+      "butter": [
+        339
+      ],
+      "coffee": [
+        376
+      ],
+      "cheese": [
+        205
+      ],
+      "potatoes": [
+        150
+      ],
+      "flour": [
+        32
+      ],
+      "sugar": [
+        59
+      ],
+      "bacon": [
+        247
+      ]
+    },
+    "1920": {
+      "bread": [
+        93
+      ],
+      "eggs": [
+        709
+      ],
+      "tea": [
+        644
+      ],
+      "milk": [
+        151
+      ],
+      "steak": [
+        380
+      ],
+      "butter": [
+        696
+      ],
+      "coffee": [
+        608
+      ],
+      "cheese": [
+        406
+      ],
+      "potatoes": [
+        658
+      ],
+      "flour": [
+        79
+      ],
+      "sugar": [
+        197
+      ],
+      "bacon": [
+        559
+      ]
+    },
+    "1921": {
+      "bread": [
+        81
+      ],
+      "eggs": [
+        529
+      ],
+      "tea": [
+        556
+      ],
+      "milk": [
+        139
+      ],
+      "steak": [
+        332
+      ],
+      "butter": [
+        519
+      ],
+      "coffee": [
+        560
+      ],
+      "cheese": [
+        369
+      ],
+      "potatoes": [
+        283
+      ],
+      "flour": [
+        52
+      ],
+      "sugar": [
+        114
+      ],
+      "bacon": [
+        497
+      ]
+    },
+    "1922": {
+      "bread": [
+        69
+      ],
+      "eggs": [
+        447
+      ],
+      "tea": [
+        560
+      ],
+      "milk": [
+        121
+      ],
+      "steak": [
+        292
+      ],
+      "butter": [
+        440
+      ],
+      "coffee": [
+        535
+      ],
+      "cheese": [
+        303
+      ],
+      "potatoes": [
+        235
+      ],
+      "flour": [
+        47
+      ],
+      "sugar": [
+        87
+      ],
+      "bacon": [
+        412
+      ]
+    },
+    "1923": {
+      "bread": [
+        67
+      ],
+      "eggs": [
+        442
+      ],
+      "tea": [
+        656
+      ],
+      "milk": [
+        117
+      ],
+      "steak": [
+        283
+      ],
+      "butter": [
+        451
+      ],
+      "coffee": [
+        589
+      ],
+      "cheese": [
+        326
+      ],
+      "potatoes": [
+        252
+      ],
+      "flour": [
+        44
+      ],
+      "sugar": [
+        117
+      ],
+      "bacon": [
+        394
+      ]
+    },
+    "1924": {
+      "bread": [
+        69
+      ],
+      "eggs": [
+        439
+      ],
+      "tea": [
+        700
+      ],
+      "milk": [
+        121
+      ],
+      "steak": [
+        280
+      ],
+      "butter": [
+        435
+      ],
+      "coffee": [
+        550
+      ],
+      "cheese": [
+        301
+      ],
+      "potatoes": [
+        270
+      ],
+      "flour": [
+        45
+      ],
+      "sugar": [
+        109
+      ],
+      "bacon": [
+        337
+      ]
+    },
+    "1925": {
+      "bread": [
+        78
+      ],
+      "eggs": [
+        486
+      ],
+      "tea": [
+        714
+      ],
+      "milk": [
+        119
+      ],
+      "steak": [
+        285
+      ],
+      "butter": [
+        439
+      ],
+      "coffee": [
+        604
+      ],
+      "cheese": [
+        312
+      ],
+      "potatoes": [
+        276
+      ],
+      "flour": [
+        57
+      ],
+      "sugar": [
+        85
+      ],
+      "bacon": [
+        385
+      ]
+    },
+    "1926": {
+      "bread": [
+        76
+      ],
+      "eggs": [
+        466
+      ],
+      "tea": [
+        719
+      ],
+      "milk": [
+        118
+      ],
+      "steak": [
+        294
+      ],
+      "butter": [
+        448
+      ],
+      "coffee": [
+        612
+      ],
+      "cheese": [
+        318
+      ],
+      "potatoes": [
+        436
+      ],
+      "flour": [
+        53
+      ],
+      "sugar": [
+        79
+      ],
+      "bacon": [
+        431
+      ]
+    },
+    "1927": {
+      "bread": [
+        77
+      ],
+      "eggs": [
+        487
+      ],
+      "tea": [
+        716
+      ],
+      "milk": [
+        119
+      ],
+      "steak": [
+        308
+      ],
+      "butter": [
+        463
+      ],
+      "coffee": [
+        612
+      ],
+      "cheese": [
+        310
+      ],
+      "potatoes": [
+        317
+      ],
+      "flour": [
+        53
+      ],
+      "sugar": [
+        83
+      ],
+      "bacon": [
+        393
+      ]
+    }
+  }
+}

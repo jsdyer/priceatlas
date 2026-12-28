@@ -341,18 +341,32 @@ def write_default_overview(stage, snapshot):
 
 
 
-def build_mealreceipt(stage):
-    """Build the nested application without copying tests or source into the site."""
-    source = ROOT / "merged" / "mealreceipt"
+def build_section(stage, slug):
+    """Publish only the built application. Keep the original counter and all subpaths."""
+    source = ROOT / "merged" / slug
     subprocess.run([sys.executable, "scripts/build.py"], cwd=source, check=True)
-    target = stage / "mealreceipt"
+    target = stage / slug
     shutil.copytree(source / "dist", target, ignore=shutil.ignore_patterns(".nojekyll"))
-    for page in target.rglob("*.html"):
+    base = f"https://coolcode.ca/priceatlas/{slug}/"
+    urls = []
+    for page in sorted(target.rglob("*.html")):
         text = page.read_text(encoding="utf-8")
-        text = text.replace("https://coolcode.ca/mealreceipt/", "https://coolcode.ca/priceatlas/mealreceipt/")
-        text = text.replace("https://github.com/jsdyer/mealreceipt", "https://github.com/jsdyer/priceatlas/tree/main/merged/mealreceipt")
-        text = text.replace("/report/?tool=mealreceipt", "/report/?tool=priceatlas")
+        text = text.replace(f"https://coolcode.ca/{slug}/", base)
+        original = f"https://github.com/jsdyer/{slug}"
+        for view in ("tree", "blob"):
+            text = text.replace(f"{original}/{view}/main/", f"https://github.com/jsdyer/priceatlas/{view}/main/merged/{slug}/")
+        text = text.replace(original, f"https://github.com/jsdyer/priceatlas/tree/main/merged/{slug}")
+        text = text.replace(f"/report/?tool={slug}", "/report/?tool=priceatlas")
         page.write_text(text, encoding="utf-8")
+        path = page.relative_to(target).as_posix().removesuffix("index.html")
+        if (f'rel="canonical" href="{base}{path}"' not in text
+                or f'data-tool-id="{slug}"' not in text
+                or text.count('src="/assets/tool-metrics.js"') != 1):
+            raise ValueError(f"Check section canonical URL and counter for {slug}/{path}")
+        urls.append(base + path)
+    if base not in urls:
+        raise ValueError(f"Missing landing page for {slug}")
+    return urls
 
 
 def main():
@@ -377,14 +391,15 @@ def main():
         staging = Path(temporary) / "dist"
         shutil.copytree(ROOT / "web", staging)
         survey_urls = write_nunavut(staging)
-        snapshot["price_guides"] = write_guides(staging, snapshot, [*survey_urls, "https://coolcode.ca/priceatlas/mealreceipt/", "https://coolcode.ca/priceatlas/flyer-deals/", "https://coolcode.ca/priceatlas/shrinkflation/", write_wages(staging, not args.input), write_watch(staging, refresh=not args.input), write_north(staging), write_weekly_basket(staging), write_receipt(staging, snapshot)])
+        sections = [url for name in ("mealreceipt", "yesterdaysgroceries")
+                    for url in build_section(staging, name)]
+        snapshot["price_guides"] = write_guides(staging, snapshot, [*survey_urls, *sections, "https://coolcode.ca/priceatlas/flyer-deals/", "https://coolcode.ca/priceatlas/shrinkflation/", write_wages(staging, not args.input), write_watch(staging, refresh=not args.input), write_north(staging), write_weekly_basket(staging), write_receipt(staging, snapshot)])
         (staging / "snapshot.json").write_text(json.dumps(snapshot, separators=(",", ":")), encoding="utf-8")
         (staging / "quick.json").write_text(json.dumps(quick_prices(snapshot), separators=(",", ":")), encoding="utf-8")
         work = staging / "work-time/index.html"
         example = opening_wage_example(snapshot, json.loads((work.parent / "hourly.json").read_text()))
         work.write_text(work.read_text().replace("<!-- work-example -->", example))
         write_default_overview(staging, snapshot)
-        build_mealreceipt(staging)
         version_assets(staging)
         (staging / ".nojekyll").touch()
         if root.exists():

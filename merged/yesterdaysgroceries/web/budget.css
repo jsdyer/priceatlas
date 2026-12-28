@@ -1,0 +1,143 @@
+/* A market stall above an itemized bill. Keep the balance beside the shelf. */
+#budgetBoard {
+  --shop:#124d42;
+  --butter:#ffdb87;
+  --brick:#ac452e;
+  --leaf:#246d5e;
+}
+.shopfront {
+  display:flex;
+  align-items:center;
+  gap:1rem;
+  justify-content:space-between;
+  background:var(--shop);
+  color:#fffdf4;
+  padding:clamp(1rem,2.3vw,2rem);
+  border-radius:6px 6px 0 0;
+  border-bottom:8px solid #dfa84b;
+}
+.shopfront .eyebrow {color:var(--butter)}
+.shopfront h2 {font:italic 700 clamp(1.7rem,3.4vw,2.8rem)/1.14 Georgia,serif;margin:.28rem 0 .5rem}
+.shopfront p {margin:0;max-width:72ch}
+.shopfront label {flex-shrink:0;min-width:8rem}
+.shopfront select {font-size:1.08rem;font-weight:700}
+.shopfront select:focus-visible {outline-color:var(--butter)}
+.market {display:grid;grid-template-columns:minmax(0,1.7fr) minmax(19rem,1fr);background:#eddbb4;border:1px solid #a2895f;border-top:0}
+.aisle,.account {padding:clamp(.8rem,2vw,1.4rem);min-width:0}
+#wallet {
+  position:sticky; top:0; z-index:1;
+  padding:.75rem 1rem;
+  color:#fff7da;
+  background:#34251c;
+  box-shadow:0 3px 5px #56391622;
+  border-radius:5px;
+}
+#budgetBoard {scroll-margin-top:.4rem}
+#wallet.broke {background:#8b2d23}
+.register,.buttons,.budgetLegend {display:flex;align-items:center;justify-content:space-between;gap:.5rem}
+.register {font:700 clamp(1.3rem,3vw,1.8rem)/1.1 ui-monospace,monospace}
+#stamp {letter-spacing:.1em;color:var(--butter)}
+.cashMeter {height:.42rem;background:#ffedbc50;border-radius:.35rem;margin:.45rem 0;overflow:hidden}
+.cashMeter i {display:block;background:var(--butter);height:100%}
+#verdict {font-size:.92rem;line-height:1.3}
+#budgetShelf {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.65rem;padding:1rem 0}
+.grocery {
+  position:relative;display:grid;justify-items:center;align-content:start;
+  background:#fff9ea;border:2px solid #c7ad7c;padding:.3rem;line-height:1.24;
+  box-shadow:0 3px #b0915d;
+  scroll-margin-top:9rem;
+}
+.packet {display:block;height:3.5rem;width:100%;background-position:center;background-size:contain;background-repeat:no-repeat}
+.grocery strong {font:700 1rem/1.2 Georgia,serif;display:flex;align-items:center;min-height:2.4em;margin-top:.15rem}
+.grocery small {font-weight:500;font-size:.8rem}
+.grocery b {font:700 1.2rem/1.4 ui-monospace,monospace;color:#8e291d}
+.grocery:hover {background:#fff4c6;color:var(--ink);border-color:#927130}
+.grocery[aria-pressed=true] {background:#def1d7;border-color:var(--shop);color:var(--shop);box-shadow:0 3px var(--shop)}
+.grocery[aria-pressed=true]::after {
+  content:"✓";position:absolute;top:-.25rem;right:-.2rem;display:grid;
+  place-items:center;width:1.55rem;height:1.55rem;border-radius:50%;background:var(--shop);color:white;
+}
+#roundCount {font-size:.9rem}
+#budgetHint {padding:.6rem 0;margin:0}
+.account {background:#d7bb83}
+.stub {
+  padding:1rem;
+  background:repeating-linear-gradient(135deg,#fdf9ec 0 8px,#fffdf3 8px 16px);
+  box-shadow:0 5px 0 #ba9c62;
+  font: .94rem/1.4 ui-monospace,monospace;
+  border-block:4px double #8e7953;
+}
+.stub h3 {text-align:center;font-size:1.5rem;font-family:Georgia,serif;margin-top:.5rem}
+.stub .line {gap:.25rem}
+.stub .sub {margin:.8rem 0 0; font: .9rem/1.4 system-ui,sans-serif}
+.stub .subtotal {border-top:1px dashed #573c28}
+#picked {font-size:.85rem;padding-bottom:.4rem}
+#reprice,.account>a {display:block;font: 600 .94rem/1.4 system-ui,sans-serif;margin-top:1rem;color:#6d2117}
+.parts {display:block;overflow:hidden;height:.85rem;background:var(--brick);border-radius:2px}
+.parts i {display:block;height:100%;background:var(--leaf)}
+.dot {display:inline-block;width:.75rem;height:.75rem;border-radius:2px;background:var(--brick);margin-right:.3rem}
+.dot.food {background:var(--leaf)}
+.rules {margin-top:1rem;font-size:.9rem}
+.rules summary {font-weight:700;margin-bottom:.4rem}
+.budgetLegend {justify-content:flex-start;gap:.4rem 1rem;flex-wrap:wrap;font-weight:600;font-size:.88rem}
+#historyWeek {margin:.6rem 0}
+#historyWeek button {
+  display:grid;grid-template-columns:3rem 1fr 4.5rem 7.3rem;align-items:center;gap:.5rem;
+  padding:.4rem;width:100%;text-align:left;border-color:transparent;border-bottom:1px dashed var(--line);
+}
+#historyWeek button b {text-align:right}
+#historyWeek .extent {position:relative}
+#historyWeek .extent::after {content:"";position:absolute;left:var(--cashLine);top:-.45rem;bottom:-.45rem;border-left:2px dashed #301f0f;box-shadow:1px 0 #fff9e5}
+#historyWeek .shortfall,#historyWeek .surplus {text-align:right;font-size:.9rem}
+#historyWeek .shortfall {color:#922a19}
+#historyWeek .surplus {color:#185949}
+#historyWeek button:is(:hover,[aria-pressed=true]) {color:var(--shop);background:#f7ebc9;border-color:#987546}
+#historyWeek button[aria-pressed=true] {box-shadow:inset 3px 0 var(--shop)}
+@media(prefers-reduced-motion:no-preference) {
+  .cashMeter i {transition:width .25s ease-out}
+  .packet {transition:transform .2s ease-out}
+  .grocery[aria-pressed=true] .packet {transform:translateY(-.16rem) rotate(-7deg)}
+}
+@media(max-width:910px){
+  .market {grid-template-columns:1fr}
+  .shopfront {display:block}
+  .shopfront label {margin-top:.6rem;display:flex;align-items:center;gap:1rem}
+}
+@media(max-width:600px){
+  #historyWeek button {grid-template-columns:2.6rem 1fr 4.8rem;gap:.2rem .35rem;padding:.36rem .35rem}
+  #historyWeek .extent,#historyWeek strong {grid-row:span 2}
+  #historyWeek .shortfall,#historyWeek .surplus {grid-column:3;font-size:.78rem}
+  #budgetShelf {grid-template-columns:repeat(3,minmax(0,1fr));gap:.5rem}
+  .aisle,.account {padding:.55rem}
+  .grocery {padding:.2rem}
+  .grocery strong {font-size:.92rem}
+  .grocery b {font-size:1.05rem}
+  .packet {height:2.65rem}
+  #wallet {padding:.6rem}
+  #verdict,.buttons button {font-size:.86rem}
+  .buttons button {padding:.5rem}
+  .shopfront p {font-size:.94rem}
+  .buttons b {flex:1 0 100%}
+  .stub {padding:.7rem}
+}
+@media(max-width:365px){
+  .grocery strong {font-size:.84rem}
+  .buttons button {padding:.35rem;font-size:.8rem}
+  .stub {font-size:.85rem}
+}
+@media print {
+  .market {display:block}
+  .shopfront label,#budgetShelf,.buttons,.historyPanel,.rules,#reprice,.account>a {display:none}
+  #wallet {position:static}
+  .cashMeter,.stub .parts {display:none}
+}
+
+#archiveCheck summary {font:700 clamp(1.12rem,2.2vw,1.5rem)/1.3 Georgia,serif;color:var(--shop)}
+#archiveCheck[open] summary {margin-bottom:.75rem}
+.archiveGrid {table-layout:fixed;max-width:52rem;margin:.8rem 0 1rem}
+.archiveGrid th {font-size:inherit}
+.archiveGrid th:first-child {width:36%}
+.archiveGrid td {font-weight:700;--bar:calc(var(--price) * 100% / 56);--ink-bar:var(--brick)}
+.archiveGrid td:last-child {--ink-bar:var(--leaf)}
+.archiveGrid td::after {content:"";display:block;height:.52rem;margin-top:.2rem;background:linear-gradient(90deg, var(--ink-bar) var(--bar), var(--track) var(--bar))}
+@media(max-width:600px){.archiveGrid{font-size:.84rem}.archiveGrid :is(th,td){padding:.58rem .18rem}}

@@ -1,6 +1,8 @@
 # Canadian Price Atlas
 
 <!-- coolcode:guide -->
+Choose eggs and open Eggs in 1914. One dozen averaged 35.7¢ in the urban price table that year. Move the shopping date, add a pound of butter or return to the modern chart for eggs. The two series have different coverage. In the 1927 game, can you afford two extras after the weekly bills?
+
 Try Minutes of work. Milk, eggs, butter and white bread cost $1.25 more in Canada in October 2026 than in October 2022, yet took 3.2 fewer minutes to earn at the median hourly wage before taxes. Switch between Grocery bill and Minutes of work, then try your province or change the shopping list.
 
 Choose a grocery price and open Price a meal. Enter how much you need per portion, what you have on hand and any local price. Compare the value of the ingredients used with the full packs you need to buy.
@@ -29,6 +31,14 @@ Compare federal Nutrition North subsidies for a shipment to two of 124 communiti
 Set From and Through to the same month to rank the selected areas by price. Step through adjacent months with the arrows or open the history ending in that month. On a history chart, inspect any month and choose Compare this month by area.
 Open Check my flyer in the basket or try a staple guide. A hypothetical $6.49 for 400 g of block cheese works out to $8.11 for 500 g, $0.70 above British Columbia’s October 2026 monthly average. Send the average alone or add your offer to check whole packs in Basket Math.
 <!-- /coolcode:guide -->
+
+## Yesterday’s Groceries
+
+[Open the archive](https://coolcode.ca/priceatlas/yesterdaysgroceries/) or [play the 1927 budget game](https://coolcode.ca/priceatlas/yesterdaysgroceries/#budget=1927). The [source, tests and data refresh instructions](merged/yesterdaysgroceries/) came from [the historical project at 7f45c87](https://github.com/jsdyer/yesterdaysgroceries/tree/7f45c8741dbc6cdc737c625a10887b0f7023c54e). The original Git history and credits remain available there.
+
+Run the checks in the section README, then build Price Atlas and run its normal browser suite. The weekly Pages workflow builds the archive offline alongside Meal Receipt, publishes its four printable comparisons in the same sitemap and retains the `yesterdaysgroceries` measurement ID. The previous path redirects to the section, including receipt paths, query strings and saved selections. The historical tables stay fixed during normal price refreshes.
+
+For a new cross-link, check the product ID and name against `snapshot.json`, then check the shelf, item, unit and both observations against the saved historical tables. Update `merged/yesterdaysgroceries/web/connections.mjs` and its tests. A link opens one documented package or one modern product. It carries no shopper data and never joins the surveys into a price series.
 
 ## Meal Receipt
 

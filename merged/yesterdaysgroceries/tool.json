@@ -1,0 +1,28 @@
+{
+  "id": "yesterdaysgroceries",
+  "title": "Yesterday’s Groceries",
+  "description": "Shop at historical Canadian prices. Print a receipt, guess the year or see how far $22 goes in the 1927 household budget game.",
+  "category": "money",
+  "tags": [
+    "groceries",
+    "Canada",
+    "inflation",
+    "food",
+    "history",
+    "receipts",
+    "quiz",
+    "prices",
+    "household budget",
+    "1927",
+    "game"
+  ],
+  "icon": "wallet",
+  "url": "/yesterdaysgroceries/",
+  "source": "https://github.com/jsdyer/yesterdaysgroceries",
+  "hosting": "project",
+  "access": "browser",
+  "data_info": {
+    "mode": "reference",
+    "detail": "Canada Year Book family budgets, Statistics Canada grocery prices and annual all-items CPI."
+  }
+}

@@ -25,6 +25,37 @@ class QuietHandler(SimpleHTTPRequestHandler):
         pass
 
 
+def check_historical_groceries(page, home):
+    section = home + "yesterdaysgroceries/"
+    page.goto(home+"?product=v1353834290&areas=CA,BC#plot")
+    jump = page.locator("#archive-link")
+    expect(jump).to_have_text("Eggs in 1914")
+    jump.focus()
+    page.keyboard.press("Enter")
+    expect(page.locator("#period")).to_have_value("1914")
+    expect(page.get_by_text("Data files on GitHub", exact=True)).to_have_attribute(
+        "href", "https://github.com/jsdyer/priceatlas/tree/main/merged/yesterdaysgroceries/web/data")
+    expect(page.locator("#receipt")).to_contain_text("35.7¢")
+    assert page.locator("body").get_attribute("data-tool-id") == "yesterdaysgroceries"
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    page.locator(".current-charts a").click()
+    expect(page.locator("#product")).to_have_value("v1353834290")
+    query = parse_qs(urlsplit(page.url).query)
+    assert query['areas'] == ['CA'] and query['product'] == ['v1353834290']
+    assert 'via' not in query and 'q' not in query
+
+    page.goto(section+"receipts/1935-vs-2008/")
+    expect(page.locator(".intro")).to_contain_text("$55.04")
+    expect(page.locator('link[rel="canonical"]')).to_have_attribute(
+        "href", "https://coolcode.ca/priceatlas/yesterdaysgroceries/receipts/1935-vs-2008/")
+    page.locator(".reopen").first.click()
+    expect(page.locator("#receipt")).to_contain_text("$3.15")
+    page.goto(section+"?via=check&k=1&k=2#budget=1924&check=oats")
+    expect(page.locator("#budgetYear")).to_have_value("1924")
+    assert page.locator("#archiveCheck").evaluate("node => node.open")
+    assert urlsplit(page.url).query == "via=check&k=1&k=2"
+
+
 def check_meal(page, home):
     page.goto(home+'?product=v1353834290&areas=CA,BC&from=2024-01&through=2024-06&month=2024-04#plot')
     expect(page.locator('#meal-link')).to_contain_text('British Columbia')
@@ -643,6 +674,7 @@ def main():
                 home = f'http://127.0.0.1:{server.server_port}/priceatlas/'
                 for width in (320,1200):
                     page.set_viewport_size({"width":width,"height":900})
+                    check_historical_groceries(page, home)
                     check_meal(page, home)
                     check_pack_choice(page, home)
                     check_market(page, home)

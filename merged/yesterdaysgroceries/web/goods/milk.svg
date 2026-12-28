@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 78">
+<ellipse cx="50" cy="70" rx="38" ry="4" fill="#663514" opacity=".16"/>
+<g stroke="#4d2e1a" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round">
+<path fill="#fffcdf" d="M39 11H61V25C62 31 72 34 72 42V64C72 73 28 73 28 64V42C28 34 38 31 39 25Z"/>
+<path fill="#ca4527" d="M35 14V6Q50 3 65 6V14Z"/>
+<path fill="none" d="M37 33Q50 36 63 33" stroke="#6e99a5"/>
+<ellipse fill="#1a6983" cx="50" cy="51" rx="17" ry="12"/>
+<text fill="#fff" stroke="none" font-size="10" font-family="Georgia,serif" font-weight="bold" x="50" y="54" text-anchor="middle">MILK</text>
+</g></svg>

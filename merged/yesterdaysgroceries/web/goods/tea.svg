@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 78">
+<ellipse cx="50" cy="70" rx="38" ry="4" fill="#663514" opacity=".16"/>
+<g stroke="#4d2e1a" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round">
+<path fill="#116551" d="M23 12H77V63C77 74 23 74 23 63Z"/>
+<ellipse fill="#b7d792" cx="50" cy="12" rx="27" ry="7"/>
+<path fill="none" stroke="#b7d792" d="M26 22Q50 28 74 22M26 60Q50 67 74 60"/>
+<path fill="#fff2ce" d="M23 29Q50 35 77 29V54Q50 62 23 54Z"/>
+<path fill="#187951" d="M49 40Q39 41 40 33Q48 34 49 40M51 40Q54 32 61 34Q59 40 51 40" stroke="none"/>
+<text x="50" y="52" text-anchor="middle" font-family="Georgia,serif" font-size="14" font-weight="bold" fill="#116551" stroke="none">TEA</text>
+</g></svg>

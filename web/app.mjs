@@ -1,3 +1,4 @@
+import {historicalReceipt} from './yesterdaysgroceries/connections.mjs';
 import {mealPackage} from './mealreceipt/model.mjs';
 import {renderMarketList} from './market-list.mjs';
 import {renderMovers} from './market-year.mjs';
@@ -264,6 +265,9 @@ function render() {
   const indexes = data.months.map((_, n) => n).filter(n => data.months[n] >= min && data.months[n] <= max);
   renderPriceCheck(data,product,areas,badRange?null:max,choosePack);
   refreshTools(areas, product, badRange);
+  const archive = historicalReceipt(product?.id);
+  get('archive-link').href = archive?.href ?? './yesterdaysgroceries/';
+  get('archive-link').textContent = archive?.label ?? 'Historical receipts';
   get('meal-link').hidden=true;
   get('work-link').hidden=true;
   get('year-link').hidden=get('year-changes').hidden=badRange;

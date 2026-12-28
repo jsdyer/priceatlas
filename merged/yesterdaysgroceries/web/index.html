@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en-CA" data-theme="custom"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="{{DESCRIPTION}}"><meta name="referrer" content="no-referrer">
+<title>Historical Canadian grocery prices and guess-the-year game · CoolCode</title>
+<link rel="icon" href="./mark.svg" type="image/svg+xml"><link rel="stylesheet" href="./common.css"><link rel="stylesheet" href="./style.css"><link rel="stylesheet" href="./budget.css">
+<script type="module" src="./app.mjs"></script>{{VISIT_COUNTER}}
+</head><body data-tool-id="{{TOOL_ID}}">
+<a class="skip" href="#main">Skip to content</a>
+<header><a href="../"><img src="./mark.svg" width="33" height="33" alt="">← Price Atlas</a><nav><a href="#sources">Sources &amp; method</a> &nbsp; <a href="{{SOURCE_URL}}">GitHub ↗</a></nav></header>
+<main id="main"><div class="intro"><div class="kicker">Price Atlas &nbsp; ✳ &nbsp; Historical prices</div><h1>{{TITLE}}</h1><p>How much did your groceries cost? Pick two dates to compare your basket.</p>{{COMMITMENTS}}</div>
+<p id="loading" role="status">Loading the collection…</p><noscript>Enable JavaScript for the interactive controls. The sources and worked example are below.</noscript>
+<div id="work" hidden><div class="row tabs"><button id="shop">Build a basket</button><button id="play">Guess the year</button><button id="budgetTab">1927 budget game</button></div>
+<section id="budgetBoard" class="gap" hidden aria-labelledby="weeklyTitle">
+  <div class="shopfront">
+    <div>
+      <div class="eyebrow">The household budget game · 60 Canadian cities</div>
+      <h2 id="weeklyTitle">Can you stretch <span id="purse"></span> through the week?</h2>
+      <p>At average prices, the Year Book’s weekly budget costs <b id="baseCost"></b>. You have <b id="leftStart"></b> for extras. Pick <strong>two different groceries</strong> to spend as much as you can without going over.</p>
+    </div>
+    <label>Play a year<select id="budgetYear"></select></label>
+  </div>
+  <div class="market">
+    <div class="aisle">
+      <div id="wallet" role="status" aria-atomic="true">
+        <div class="register"><strong id="tally"></strong><b id="stamp"></b></div>
+        <div class="cashMeter" aria-hidden="true"><i id="spent"></i></div>
+        <div id="verdict"></div>
+      </div>
+      <div id="budgetShelf" role="group" aria-label="Pick two different extras"></div>
+      <div class="row buttons">
+        <button id="undoBudget">Clear picks</button><button id="hintBudget">Hint</button>
+        <button id="nextBudget" class="primary"></button><b id="roundCount"></b>
+      </div>
+      <p id="budgetHint" hidden role="status"></p>
+    </div>
+    <aside class="account">
+      <div class="stub">
+        <div class="stamp">✳ &nbsp; HOUSEHOLD &nbsp; ✳</div>
+        <h3>One week in <span id="weekYear"></span></h3>
+        <div class="parts" aria-hidden="true"><i id="foodPart"></i></div>
+        <div class="line"><span><i class="dot food"></i>Food</span><b id="weekFood"></b></div>
+        <div class="line"><span><i class="dot"></i>Rent, fuel &amp; lighting</span><b id="weekOther"></b></div>
+        <div class="line subtotal"><strong>Published total</strong><b id="weekBase"></b></div>
+        <div class="line"><span>Game extras</span><b id="weekExtras"></b></div>
+        <div id="picked"></div>
+        <div class="line subtotal"><strong>Your week</strong><b id="weekTotal"></b></div>
+        <a id="reprice" hidden>Put my extras in the receipt builder →</a>
+        <p class="sub">Monthly rent alone was <b id="monthRent"></b>. Rent is already in the weekly total.</p>
+      </div>
+      <a id="budgetSource"></a>
+      <a id="budgetCpi">What is the weekly budget worth today? →</a>
+      <details class="rules"><summary>How to play &amp; check the figures</summary>
+        <p>One star for a pair you can afford. Two for getting within 5¢ of the best affordable pair. Three for matching it. Tap a ticked item to remove it or tap another to replace the first. You can try as often as you like.</p>
+        <p>CoolCode chose the cash and the game extras. The Year Book gives average prices and a standard family budget. These figures don’t describe a particular family’s wages or every expense.</p>
+        <p>For the selected year, subtract “All foods, weekly budget” from “Grand total, weekly budget” for combined rent, fuel and lighting. The published monthly rent is separate context. The food lines give prices per unit. The standard basket may use different quantities.</p>
+        <p>We score in tenths of a cent, the precision of the table. The receipt builder rounds to cents. Imperial measures apply. A peck is two imperial gallons.</p>
+      </details>
+    </aside>
+  </div>
+  <details class="panel gap" id="archiveCheck">
+    <summary>Did a pound of oats really cost 56¢ in 1924?</summary>
+    <p>Look at the same rows in two versions of Table 8. The online figure for rolled oats is ten times the one on the printed page. For prunes, the printed prices are higher.</p>
+    <table class="archiveGrid" aria-label="Prices in cents per pound in two versions of Table 8">
+      <thead><tr>
+        <th scope="col">Price per lb</th>
+        <th scope="col"><a href="https://www65.statcan.gc.ca/acyb02/1927/acyb02_19270793008-eng.htm">Online table</a></th>
+        <th scope="col"><a href="https://www66.statcan.gc.ca/eng/1927-28/192708360794_p.%20794.pdf">Printed p. 794 (PDF)</a></th>
+      </tr></thead>
+      <tbody>
+        <tr><th scope="row">1924 · Rolled oats</th><td style="--price:56">56.0¢</td><td style="--price:5.6">5.6¢</td></tr>
+        <tr><th scope="row">1926 · Prunes</th><td style="--price:1.6">1.6¢</td><td style="--price:15.8">15.8¢</td></tr>
+        <tr><th scope="row">1927 · Prunes</th><td style="--price:1.5">1.5¢</td><td style="--price:14.8">14.8¢</td></tr>
+      </tbody>
+    </table>
+    <p class="sub">Canada Year Book 1927/28 · All bars start at zero and use 56¢ as the maximum. The two versions disagree on these prices. We left both foods out of the game and kept the published weekly totals intact.</p>
+    <p class="sub">The game uses the online edition for the selected groceries. To check the printed edition, start on <a href="https://www66.statcan.gc.ca/eng/1927-28/192708350793_p.%20793.pdf">page 793 (PDF)</a> and continue on page 794.</p>
+  </details>
+  <section class="panel gap historyPanel">
+    <h2>How far would $22 go in other years?</h2>
+    <p>The same $22 covered the published week in 1927. In 1920, it fell $3.91 short. Pick a bar to play that year with its own game allowance.</p>
+    <div class="budgetLegend"><span><i class="dot food"></i>Food</span><span><i class="dot"></i>Rent, fuel &amp; lighting</span><span>Weekly CAD · 60 cities</span><span>Dashed line = $22</span></div>
+    <div id="historyWeek"></div>
+    <small>Canada Year Book 1927/28 · Only years in this table are shown. The bars exclude your game extras.</small>
+  </section>
+</section>
+
+<div id="original" class="split gap"><section id="controls" class="panel"><label>Choose a price collection<select id="shelf"></select></label>
+<div class="controls gap"><label>Shopping date<select id="period"></select></label><label>Compare with<select id="compare"></select></label></div>
+<a class="jump" id="jump" href="#receipt">View receipt</a><input id="slider" type="range" min="0" aria-label="Move shopping date"><p id="description" class="sub"></p>
+<div class="row"><h2 class="grow">On the shelves</h2><button id="clear">Empty basket</button><button id="reset">Usual basket</button></div>
+<label id="filterlabel">Find a grocery<input type="search" id="filter" placeholder="Try coffee, eggs or apples"></label><div id="products"></div></section>
+<section id="game" class="panel" hidden><div class="eyebrow">The mystery receipt</div><h2>When did we go shopping?</h2><p id="hint"></p><p>Choose a year using the prices on the receipt. The game draws a real price period and offers three other years from the same collection.</p><div id="choices" class="row"></div><p id="answer" class="gap" role="status"></p><p id="score"></p><div class="row"><button id="again" class="primary">New receipt</button><button id="use" hidden>Shop this date</button></div></section>
+<div class="till"><section id="receipt" aria-live="polite"></section><div id="comparebox" class="panel gap"></div></div></div>
+<section id="trail" class="panel gap"><h2>What your basket cost over time</h2><p id="caption"></p><div id="timeline"></div><div class="row ends" id="ends"></div></section>
+<div class="actions"><button id="share">Copy link to this view</button><button id="print">Print</button><span id="shared" role="status"></span></div></div>
+<!-- common-use-links -->
+<!-- receipt-list -->
+<section id="sources"><h2>Sources and method</h2><p>These are reconstructed receipts in Canadian dollars. Each line uses a published average multiplied by the package count you chose. We add unrounded prices, then round totals to cents. Printed line amounts can differ by a cent in total. There is no added tax, discount or delivery charge. Select an item on the receipt for its source.</p>
+<p>The corner grocer uses the Dominion Bureau of Statistics’ <a href="https://publications.gc.ca/site/eng/9.843684/publication.html">Urban Retail Food Prices, 1914–59</a> and the annual columns of Table 10 in <a href="https://publications.gc.ca/site/eng/9.822624/publication.html">Prices and Price Indexes</a> through 1970. The <a href="/pantryprices/">Pantry Prices</a> project transcribed these figures. Use the PDF page in each link and the year printed on the receipt.</p>
+<p>The supermarket uses the discontinued national survey in <a href="https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1810000201">Statistics Canada table 18-10-0002-01</a>. The Year Book pairs ten packages from <a href="https://www150.statcan.gc.ca/n1/pub/11-402-x/2011000/chap/prices-prix/prices-prix02-eng.htm">Table 25.b</a>. One of each cost $3.15 in 1935 and $55.04 in 2008. The collections have different units and methods. Compare within one collection.</p>
+<p>The <a href="#budget=1927">household budget game</a> and Family budget shelf use one table of <a href="https://www65.statcan.gc.ca/acyb02/1927/acyb02_19270793008-eng.htm">family budgets across 60 Canadian cities</a> in the Canada Year Book 1927/28. Its nine columns cover 1913 and 1920–27. For 1927, the $21.201 weekly total includes $11.001 for food. The $22 allowance and two extra purchases are game choices. Prices from this edition stay separate from later series.</p>
+<p>Purchasing power uses the Canadian annual all-items <a href="https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1810000501">CPI, vector v41693271</a>. An adjusted amount estimates general buying power. Actual shelf prices can change differently. Guess the year awards one point per correct year. Scores last for this visit. The two-year collection is excluded from the game.</p>
+<p>Adapted from Statistics Canada under its <a href="https://www.statcan.gc.ca/en/reference/licence">Open Licence</a>. CoolCode prepared the receipts independently.</p>
+<p>Selections stay in this tab. A copied link includes your selection after the #. CoolCode counts aggregate visits. Source links open the publisher’s site.</p></section>
+<nav class="row gap" aria-label="Related tools"><a href="/pantryprices/">Compare provincial prices in Pantry Prices</a><a href="/retrocomputerstore/">Shop for a vintage computer</a></nav></main>
+<footer><span>By Jeffrey Dyer · <a href="https://coolcode.ca/">CoolCode.ca</a></span><a href="{{SOURCE_URL}}/tree/main/web/data">Data files on GitHub</a>{{ISSUE_LINK}}</footer></body></html>

@@ -37,6 +37,11 @@ jobs:
         run: |
           python3 -m unittest discover -s tests -v
           node --test tests/*.test.mjs
+      - name: Test the historical grocery collections
+        working-directory: merged/yesterdaysgroceries
+        run: |
+          python3 -m unittest discover -s tests -v
+          node --test tests/*.test.mjs
       - uses: actions/configure-pages@v5
       - name: Compare Nutrition North rates with the reviewed map
         run: python3 scripts/north.py
@@ -55,6 +60,9 @@ jobs:
         run: CHROMIUM_PATH="$(command -v google-chrome)" python3 tests/browser_smoke.py
       - name: Check Meal Receipt with its local backup
         working-directory: merged/mealreceipt
+        run: CHROMIUM_PATH="$(command -v google-chrome)" python3 tests/browser_smoke.py
+      - name: Check historical receipts and the household budget game
+        working-directory: merged/yesterdaysgroceries
         run: CHROMIUM_PATH="$(command -v google-chrome)" python3 tests/browser_smoke.py
       - name: Save browser screenshots
         if: always()
