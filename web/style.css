@@ -120,13 +120,36 @@ noscript { display: block; margin-bottom: 1rem; }
 .overview dd { font-size: .83rem; }
 
 
-.price-guide { max-width: 52rem; }
-.price-guide h1 { font-size: clamp(2.2rem, 6vw, 3.7rem); line-height: 1.04; margin: .6rem 0 1rem; }
-.price-guide section { margin: 1.8rem 0; }
+.guide-nav nav { max-width:52rem; padding-block:.5rem; }
+@media(max-width:24rem) {
+  .guide-nav .brand, .guide-nav nav {font-size:.8rem}
+  .guide-nav .mini-basket {width:24px;height:24px;margin-right:.25rem}
+}
+.price-guide { max-width:52rem; padding-block:clamp(1rem, 3vw, 2rem); }
+.price-guide h1 { font-size:clamp(1.7rem, 5vw, 2.5rem); line-height:1.1; margin:0 0 .75rem; text-wrap:balance; }
+.price-guide section { margin:1.2rem 0; scroll-margin-top:4rem; }
+.price-guide .guide-links a { padding-block:.4rem; font-weight:600; }
+.guide-list {padding:0;list-style:none}
+.guide-list li {display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:.8rem;border-top:1px solid var(--line);padding-block:.3rem}
+.guide-list a {padding:.45rem 0}
+.guide-list strong {font-variant-numeric:tabular-nums;color:var(--accent)}
+.guide-list a:last-child {font-size:.9rem;color:var(--muted)}
 .price-guide h2 { font-size: clamp(1.35rem, 3vw, 1.8rem); }
-.guide-answer { display: flex; align-items: baseline; flex-wrap: wrap; gap: .45rem; margin: .75rem 0; }
-.guide-answer strong { font-size: 2.2rem; }
-.guide-card { background: var(--white); border-left: .3rem solid var(--accent); padding: 1.2rem; }
+.guide-answer { display:flex; align-items:baseline; flex-wrap:wrap; gap:.3rem 1.2rem; margin:.5rem 0; }
+.guide-answer span {display:inline-block}
+.guide-answer strong { font-size:2.25rem; line-height:1.15; color:var(--accent); }
+.guide-answer span + span strong {font-size:1.25rem;color:var(--ink)}
+.guide-meta {color:var(--muted);font-size:.9rem;margin:.35rem 0}
+.guide-card { background:var(--white); border-left:.3rem solid var(--accent); padding:clamp(.7rem, 3vw, 1.2rem); }
+.price-guide .guide-card {margin-top:.75rem}
+#shelf .size-presets {display:flex;gap:.5rem;margin-top:.5rem}
+#shelf .size-presets button {min-height:36px;padding:.3rem .75rem;border-radius:2rem}
+#shelf .shelf-fields {display:grid;grid-template-columns:1.5fr 1fr minmax(4.8rem,1fr);gap:.4rem;margin-top:.65rem}
+#shelf .shelf-fields label {font-size:.85rem;font-weight:600}
+#shelf .shelf-fields :is(input,select) {font-size:1rem;padding:.35rem;min-height:44px}
+#shelf .shelf-result {margin:.65rem 0 0;font-weight:600}
+#shelf .check-history {margin-top:0;padding-top:.25rem;font-size:.9rem;background:#e6f1df}
+#shelf > details > summary {font-weight:600;cursor:pointer;padding:.3rem 0}
 .guide-card p:last-child { margin-bottom: 0; }
 .guide-areas { display: flex; flex-wrap: wrap; padding: 0; gap: .45rem 1.1rem; list-style: none; }
 .price-guide th, .price-guide td { padding: .45rem .5rem; }

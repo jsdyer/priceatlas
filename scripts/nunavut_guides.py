@@ -163,20 +163,20 @@ def write_history(stage, revised):
                         f'<small>{escape(unit)}</small></th>{edition_cells(a,b)}</tr>')
         local = (slug(name)+"/" if new["type"] == "community" else "?a="+name+"&amp;b=Nunavut#compare")
         same_year = prefix + "../" + ("" if territorial else local)
-        body = f"""<p>Nunavut Food Price Survey · Free to use · No account or ads</p>
-<h1>{escape(title)}</h1>
-<p><a href="{prefix}#places">Compare 25 communities</a> · {archive_link(prefix+"../",name)} · <a href="#packages">See all 24 packages</a> · <a href="#sources">Sources and CSV</a></p>
-<div class="guide-card edition-summary"><h2>Published 24-item basket</h2>{bars}
-<strong>Gap in Canadian dollars &nbsp; {difference(y,x)}</strong></div>
+        body = f"""<h1>{escape(name)} grocery prices</h1>
+<div class="guide-card edition-summary"><h2>24-item basket · CAD</h2>{bars}
+<strong>Difference &nbsp; {difference(y,x)}</strong></div>
 {warning}
-<p><strong>March 2025 starts a new baseline.</strong> The bureau standardized package conversions and added verification checks. Some prices were estimated. Read these figures as two snapshots. They cannot tell us the annual inflation rate or what happened in between.{alias}</p>
-<p>Each gap is the March 2025 figure minus the March 2018 figure. Select a bar to open its workbook or <a href="{same_year}">compare places in 2025</a>.</p>
+<p><strong>March 2025 starts a new baseline.</strong> The bureau standardized package conversions and added checks. Some prices were estimated. The gap between these two surveys cannot measure annual inflation.{alias}</p>
+<p><a href="{prefix}#places">Compare 25 communities</a> · <a href="#packages">See all 24 packages</a> · <a href="#sources">Sources and CSV</a></p>
+<p>{archive_link(prefix+"../",name)} · <a href="{same_year}">Compare places in 2025</a></p>
 {history_directory(revised, pairs, notes) if territorial else ''}
 <section id="packages"><h2>{escape(name)} · prices by package</h2>
 <p>Choose a package to check it across Nunavut. We match the item and listed size in both surveys. Brands and available sizes could vary.</p>
 {history_table("Item and size", "".join(rows))}
 </section>
 <section id="sources"><h2>Sources and CSV</h2>
+<p>Each gap is the March 2025 figure minus the March 2018 figure. Select a bar to open its workbook.</p>
 <p>{link(prefix+EXPORT, 'Download both surveys with gaps and source notes (CSV)')}</p>
 <p>Nunavummit Kiglisiniartiit (Nunavut Bureau of Statistics) reports regular shelf prices. The published totals come from the summary sheets. Individual prices are rounded to cents before subtraction and may not add to those totals.</p>
 <ul><li>{link(earlier['source'], 'September 2018 workbook')} · Food Basket Comparisons, 2018 column. For items use {sheet}, {escape(old['sourceLabel'])}, Mar-2018.</li>
@@ -263,16 +263,27 @@ def write_nunavut(stage):
         weekly = "/priceatlas/northern-food-basket/" + ("?a="+slug(community) if community else "")
         history = link(prefix+HISTORY+(slug(community)+"/" if community else ""), "Compare March 2018 and March 2025")
         total_note = escape(discrepancy(first, 2025))
-        body = (f'<p>Nunavummit Kiglisiniartiit · March 2025 survey · Free to use · No account or ads</p><h1>{escape(title)}</h1><p>{history} · {archive_link(prefix,a)} · <a href="#compare">Compare two places in 2025</a></p><p>{escape(desc)} {total_note}</p>{context}<p>Some prices were estimated. {browse} · <a href="#survey-source">Source and CSV</a></p><p><a href="{subsidy}">How much does Nutrition North pay per kilogram here?</a> Compare air and seasonal shipping subsidies separately from these survey prices. <a href="{weekly}">Compare a week of groceries for four</a> using the federal food basket.</p>'
-                '<section id="compare"><h2>Compare two survey areas in 2025</h2>'+controls+summary+
-                '<p id="survey-warning" hidden class="edition-warning"></p>'+
-                '<div id="gaps" hidden><h3>Largest price differences by package</h3><p id="gap-note"></p><ol></ol></div>'
+        heading = f"{community} grocery prices" if community else "Nunavut Food Price Survey"
+        basket = places[community]["basket"] if community else territory
+        gap_note = (f'{comparison} the Nunavut figure of {price(territory)}.' if community else
+                    f'From {price(places[lowest]["basket"])} in {lowest} to {price(ceiling)} in {highest}.')
+        body = (f'<h1>{escape(heading)}</h1>'
+                f'<p class="guide-answer"><strong>{price(basket)}</strong> 24-item basket</p>'
+                f'<p class="guide-meta">March 2025 · CAD · Some prices estimated</p>'
+                f'<p>{escape(gap_note)} {total_note}</p>'
+                f'<div class="guide-links"><a href="#compare">Compare two places in 2025</a>{browse}</div>'
+                '<section id="compare"><h2>Compare places</h2>'+controls+summary+
+                '<p id="survey-warning" hidden class="edition-warning"></p>'
+                + context
+                + f'<p>{history} · {archive_link(prefix,a)} · <a href="#survey-source">Source and CSV</a></p>'
+                + '<div id="gaps" hidden><h3>Largest price differences by package</h3><p id="gap-note"></p><ol></ol></div>'
                 '<h3>All surveyed items</h3>'
                 '<p>All prices are in Canadian dollars. The difference column subtracts the second price from the first.</p>'
                 '<div class="survey-table" role="region" tabindex="0" aria-label="Prices by item and survey area"><table><thead><tr><th scope="col">Item and published size</th>'
                 f'<th scope="col" id="survey-first">{escape(a)}</th><th scope="col" id="survey-second">{escape(b)}</th>'
                 '<th scope="col">Difference</th></tr></thead><tbody id="survey-items">'+rows+'</tbody></table></div></section>'
                 + (f'<p>{link("../","All 25 Nunavut communities and basket totals")}</p>' if community else directory)
+                +f'<p><a href="{subsidy}">How much does Nutrition North pay per kilogram here?</a> Compare air and seasonal shipping subsidies separately from these survey prices. <a href="{weekly}">Compare a week of groceries for four</a> using the federal food basket.</p>'
                 +'<section id="survey-source"><h2>About the survey</h2><p>Nunavummit Kiglisiniartiit collected regular shelf prices in March 2025. '
                 'The revised workbook reports average prices for the listed packages, including size adjustments. '
                 'Its notes say some unavailable community prices were estimated. These are published survey estimates. '

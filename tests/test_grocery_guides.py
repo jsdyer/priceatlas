@@ -40,7 +40,9 @@ class GroceryGuidesTest(unittest.TestCase):
             self.assertIn("October 2026 average was $1.21 higher (7.6%)", page)
             self.assertIn('<strong>$7.72</strong> per lb', page)
             self.assertIn('data-package="1000.00000"', page)
-            self.assertIn('value="453.59237" selected', page)
+            self.assertIn('value="1000" selected>kg', page)
+            self.assertIn('value="453.59237">lb', page)
+            self.assertIn('data-size="1" data-unit="453.59237">1 lb', page)
             self.assertEqual(page.count('class="month-bar"'), 3)
 
     def test_dated_package_conversion_and_actual_same_month(self):
@@ -78,6 +80,22 @@ class GroceryGuidesTest(unittest.TestCase):
             base = Path(temp)
             self.assertEqual(write_guides(base, self.snapshot), {})
             self.assertFalse((base / "sitemap.xml").exists())
+
+    def test_guides_start_with_published_size_and_offer_conversions(self):
+        product = self.snapshot["products"][0]
+        product["name"] = "Butter, 454 grams"
+        with TemporaryDirectory() as temp:
+            base = Path(temp)
+            write_guides(base, self.snapshot)
+            directory = (base / "records/index.html").read_text()
+            self.assertIn('href="/priceatlas/records/butter/">Butter, 454 grams</a><strong>$5.00', directory)
+            self.assertIn('href="#butter"', directory)
+            page = (base / "records/butter/index.html").read_text()
+            self.assertIn('data-size="454" data-unit="1">454 g', page)
+            self.assertIn('data-size="100" data-unit="1">100 g', page)
+            self.assertLess(page.index('$5.00</strong> for 454 grams'), page.index('id="shelf"'))
+            self.assertIn('id="places"', page)
+            self.assertIn('id="months"', page)
 
     def test_cent_rounding(self):
         self.assertEqual(amount("1.005"), "$1.01")

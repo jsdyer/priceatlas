@@ -19,28 +19,34 @@ function selectMatch(option) {
   get('search').setAttribute('aria-activedescendant', option.id);
 }
 
-export function showMatches() {
+function showMatches(preview) {
   closeMatches();
   const search = get('search');
   const options = get('product').options;
   get('show-product').disabled = !options.length;
   if (!search.value.trim() || !options.length || document.activeElement !== search) return;
   const rows = Array.from(options).slice(0, 6).map((o,i) => {
-    const row = element('li', o.textContent);
+    const row = element('li');
+    row.append(element('span', o.textContent));
+    if (preview) {
+      const price = preview.price(o.value);
+      row.append(element('strong', price ?? 'No price'));
+    }
     row.id = 'match-' + i;
     row.dataset.id = o.value;
     row.setAttribute('role','option');
     return row;
   });
   get('matches').replaceChildren(...rows);
-  get('found').textContent = options.length === 1 ? '1 matching product'
-    : options.length + ' matches' + (options.length > 6 ? ' · More in Product and size' : '');
+  const count = options.length === 1 ? '1 match' : options.length + ' matches';
+  const total = options.length > 6 ? 'See all ' + options.length + ' in Product and size' : count;
+  get('found').textContent = preview ? preview.label + ' · ' + total : total;
   get('suggestions').hidden = false;
   search.setAttribute('aria-expanded', 'true');
   selectMatch(rows.find(row => row.dataset.id === get('product').value) || rows[0]);
 }
 
-function setupFinder(data, setupProducts, render) {
+function setupFinder(data, setupProducts, render, matchPrices) {
   const search = get('search');
   function choose(id, focusChart) {
     if (!id) return;
@@ -61,7 +67,14 @@ function setupFinder(data, setupProducts, render) {
   get('matches').addEventListener('mousedown', e => e.preventDefault());
   get('matches').addEventListener('click', e => choose(e.target.closest('[data-id]')?.dataset.id, true));
   get('show-product').addEventListener('click', pick);
-  search.addEventListener('focus', showMatches);
+  search.addEventListener('input', () => {
+    const previous = get('product').value;
+    // Rank the new query from scratch, keeping the current item when the text is cleared.
+    setupProducts(search.value.trim() ? undefined : previous);
+    render({sameProduct: previous === get('product').value});
+    showMatches(matchPrices());
+  });
+  search.addEventListener('focus', () => showMatches(matchPrices()));
   document.addEventListener('pointerdown', e => {
     if (!lookup.contains(e.target)) closeMatches();
   });
@@ -79,7 +92,7 @@ function setupFinder(data, setupProducts, render) {
       pick();
     }
     if (['ArrowDown','ArrowUp'].includes(e.key)) {
-      if (get('suggestions').hidden) showMatches();
+      if (get('suggestions').hidden) showMatches(matchPrices());
       if (get('suggestions').hidden) return;
       e.preventDefault();
       const rows = Array.from(get('matches').children);
@@ -163,8 +176,8 @@ export function refreshTools(areas, product, badRange) {
   }
 }
 
-export function setupMarket(data, boxes, setupProducts, render) {
-  setupFinder(data, setupProducts, render);
+export function setupMarket(data, boxes, setupProducts, render, matchPrices) {
+  setupFinder(data, setupProducts, render, matchPrices);
   setupPlaces(data, boxes, render);
   for (const [id, direction] of [['inspect-before',-1],['inspect-after',1]]) {
     get(id).onclick = () => {

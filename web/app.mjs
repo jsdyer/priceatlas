@@ -2,7 +2,7 @@ import {historicalReceipt} from './yesterdaysgroceries/connections.mjs';
 import {mealPackage} from './mealreceipt/model.mjs';
 import {renderMarketList} from './market-list.mjs';
 import {renderMovers} from './market-year.mjs';
-import {setupMarket, refreshTools, showMatches, moveNotice} from './market.mjs';
+import {setupMarket, refreshTools, moveNotice} from './market.mjs';
 import {showTimeline} from './basket-timeline.mjs';
 import {searchProducts} from './product-search.mjs';
 import {renderPriceCheck} from './price-check.mjs';
@@ -252,7 +252,39 @@ get('year-area').addEventListener('change',()=>{
   renderYear();
 });
 
-function render() {
+function describeOptions(areas, indexes, badRange) {
+  // Describe exact common months, including gaps inside an area's published range.
+  const choices = new Map(data.products.map(row=>[row.id,row]));
+  let complete=0;
+  for (const option of fields.product.options) {
+    const row=choices.get(option.value);
+    const shared=areas.length && !badRange ? sharedIndexes(row,areas,indexes).length : 0;
+    if (shared && shared===indexes.length) complete++;
+    option.textContent=row.name+(!areas.length || badRange ? '' : !shared ? ' · No shared month' :
+      shared<indexes.length ? ' · '+shared+'/'+indexes.length+' months' : '');
+  }
+  get('product-stock').textContent=areas.length && !badRange ?
+    complete+' of '+fields.product.options.length+' listed products have prices in every selected area '+
+    (indexes.length === 1 ? 'this month.' : 'for all '+indexes.length+' selected months.')+
+    ' The menu flags partial or missing coverage.' : 'Choose areas and dates to see coverage.';
+}
+
+// Search always quotes the named package, even if the chart uses an index or unit prices.
+function matchPrices() {
+  const area = focusArea(areaBoxes.filter(box => box.checked).map(box => box.value));
+  const i = data.months.indexOf(inspectedMonth);
+  if (!area || i < 0 || fields.from.value > inspectedMonth || fields.through.value < inspectedMonth ||
+      !validMonth(fields.from.value) || !validMonth(fields.through.value)) return;
+  return {
+    label: data.groups[area] + ' · ' + dateLabel(inspectedMonth, inspectedMonth) + ' · CAD',
+    price(id) {
+      const value = data.products.find(row => row.id === id)?.regions[area]?.[i];
+      return Number.isFinite(value) ? fmt(value) : null;
+    }
+  };
+}
+
+function render({sameProduct = false} = {}) {
   const product = data.products.find(row => row.id === fields.product.value);
   const areas = areaBoxes.filter(box => box.checked).map(box => box.value);
   const compare = get('comparison');
@@ -263,6 +295,9 @@ function render() {
   const badRange = !validMonth(min) || !validMonth(max) || min > max ||
     min < data.months[0] || max > data.months.at(-1);
   const indexes = data.months.map((_, n) => n).filter(n => data.months[n] >= min && data.months[n] <= max);
+  describeOptions(areas, indexes, badRange);
+  // Narrowing the matches without changing the selected item leaves the chart and basket intact.
+  if (sameProduct && product) return;
   renderPriceCheck(data,product,areas,badRange?null:max,choosePack);
   refreshTools(areas, product, badRange);
   const archive = historicalReceipt(product?.id);
@@ -281,20 +316,6 @@ function render() {
     if (preferred && menu.value!==preferred) menu.value=preferred;
     renderYear();
   }
-  // Describe exact common months, including gaps inside an area's published range.
-  const choices = new Map(data.products.map(row=>[row.id,row]));
-  let complete=0;
-  for (const option of fields.product.options) {
-    const row=choices.get(option.value);
-    const shared=areas.length && !badRange ? sharedIndexes(row,areas,indexes).length : 0;
-    if (shared && shared===indexes.length) complete++;
-    option.textContent=row.name+(!areas.length || badRange ? '' : !shared ? ' · No shared month' :
-      shared<indexes.length ? ' · '+shared+'/'+indexes.length+' months' : '');
-  }
-  get('product-stock').textContent=areas.length && !badRange ?
-    complete+' of '+fields.product.options.length+' listed products have prices in every selected area '+
-    (indexes.length === 1 ? 'this month.' : 'for all '+indexes.length+' selected months.')+
-    ' The menu flags partial or missing coverage.' : 'Choose areas and dates to see coverage.';
   const covered = product && indexes.some(index => areas.some(code => Number.isFinite(product.regions[code][index])));
   updateHistory(product, areas, min, max, covered, badRange);
   updateRangeButtons();
@@ -579,12 +600,6 @@ get('compare-month').addEventListener('click', () => {
   setView(inspectedMonth, inspectedMonth, true);
 });
 
-fields.search.addEventListener('input', () => {
-  // Previously the first partial match stayed selected as the query became more specific.
-  setupProducts(fields.search.value.trim() ? undefined : fields.product.value);
-  render();
-  showMatches();
-});
 get('comparison').addEventListener('change', event => {
   if (event.target.value === 'custom') {
     render();
@@ -646,7 +661,7 @@ async function load() {
     get('link-warning').hidden=!warnings.length;
     get('link-warning').textContent=warnings.join(' ');
     setupAreas(areas);
-    setupMarket(data, areaBoxes, setupProducts, render);
+    setupMarket(data, areaBoxes, setupProducts, render, matchPrices);
     const requestedProduct=query.get('product');
     setupProducts(requestedProduct ?? data.products.find(row => row.name === 'Eggs, 1 dozen')?.id);
     if (requestedProduct!==null && fields.product.value!==requestedProduct) fields.product.selectedIndex=-1;
@@ -666,6 +681,7 @@ async function load() {
     }
     get('controls').hidden = false;
     get('product-pickers').hidden = false;
+    get('range-presets').hidden = false;
     render();
     const initial = get('opening-observation');
     if (initial) initial.hidden = true;

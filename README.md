@@ -34,6 +34,12 @@ Set From and Through to the same month to rank the selected areas by price. Step
 Open Check my flyer in the basket or try a staple guide. A hypothetical $6.49 for 400 g of block cheese works out to $8.11 for 500 g, $0.70 above British Columbia’s October 2026 monthly average. Send the average alone or add your offer to check whole packs in Basket Math.
 <!-- /coolcode:guide -->
 
+## Quick grocery lookup
+
+Choose a staple or search by product and package size. Each match shows the published package price for the inspected month. The preview follows the selected province or city when there is only one alongside Canada. Otherwise it uses the first selected area. The chart keeps its own unit or index setting.
+
+The [grocery guides](https://coolcode.ca/priceatlas/records/) show national prices and link to local records. Start a shelf check with the published package or tap another size. The optional Basket Math transfer uses the same tab and keeps typed prices out of the URL.
+
 ## Yesterday’s Groceries
 
 [Open the archive](https://coolcode.ca/priceatlas/yesterdaysgroceries/) or [play the 1927 budget game](https://coolcode.ca/priceatlas/yesterdaysgroceries/#budget=1927). The [source, tests and data refresh instructions](merged/yesterdaysgroceries/) came from [the historical project at 7f45c87](https://github.com/jsdyer/yesterdaysgroceries/tree/7f45c8741dbc6cdc737c625a10887b0f7023c54e). The original Git history and credits remain available there.

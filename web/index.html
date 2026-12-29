@@ -10,6 +10,7 @@
   <link rel="icon" href="./basket.png">
   <meta property="og:image" content="https://coolcode.ca/priceatlas/basket.webp">
   <meta property="og:image:alt" content="Canadian Price Atlas grocery basket">
+  <link rel="preload" href="./snapshot.json" as="fetch" crossorigin>
   <link rel="preload" href="./fonts/bricolage-800.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="./style.css">
   <link rel="stylesheet" href="./checkout.css">
@@ -46,14 +47,14 @@
       <div class="price-intro">
         <div class="market-intro">
           <img class="groceries" src="./market-basket.webp" alt="" width="960" height="565" fetchpriority="high">
-          <h1 id="price-heading">Compare <span>grocery</span> <span>price history</span> <strong>across Canada</strong></h1>
+          <h1 id="price-heading"><span>Grocery prices</span> <strong>in Canada</strong></h1>
         </div>
         <p class="price-caption">Monthly averages in CAD · <a href="#sale-prices">Sales included</a></p>
         <div id="product-pickers" hidden>
           <div class="product-lookup">
             <label for="search">Find a product</label>
             <div class="search-input"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><circle cx="10" cy="10" r="7.5"/><path d="m15 15 7 7"/></svg>
-            <input id="search" type="search" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="matches" autocomplete="off" placeholder="Try milk, bread or eggs" enterkeyhint="search">
+            <input id="search" type="search" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="matches" autocomplete="off" placeholder="Search groceries" enterkeyhint="search">
             <button id="show-product" type="button" aria-label="Show selected product">→</button></div>
             <div id="suggestions" hidden><small id="found" role="status"></small><ul id="matches" role="listbox" aria-label="Matching products"></ul></div>
           </div>
@@ -64,12 +65,6 @@
             <button id="pick-areas" type="button" aria-haspopup="dialog">Choose areas</button>
             <select id="comparison"></select>
             <span id="place-brief" aria-hidden="true"></span>
-          </div>
-          <div class="range-presets" aria-label="Quick date ranges" role="group">
-          <button type="button" data-months="12">1 year</button>
-          <button type="button" data-months="36">3 years</button>
-          <button type="button" data-months="60">5 years</button>
-            <a href="#filters">Dates &amp; units ↓</a>
           </div>
         </div>
       </div>
@@ -116,6 +111,12 @@
             <a href="#price-check" id="jump-packs">Compare pack sizes</a>
           </div>
         </article>
+        <div id="range-presets" class="range-presets" hidden aria-label="Quick date ranges" role="group">
+          <button type="button" data-months="12">1 year</button>
+          <button type="button" data-months="36">3 years</button>
+          <button type="button" data-months="60">5 years</button>
+          <a href="#filters">Dates &amp; units ↓</a>
+        </div>
         <div id="history-range" hidden>
           <span id="history-span" class="support"></span>
           <button type="button" id="back-history" title="Restore the earlier dates and keep the current product and areas" hidden></button>
@@ -196,7 +197,7 @@
           <div id="areas"></div>
         </fieldset>
         <div class="quick" aria-label="Quick date ranges">
-          <button type="button" data-months="0">All table dates</button>
+            <button type="button" data-months="0">All table dates</button>
           <a href="#explore">Return to price chart ↑</a>
         </div>
       </div>

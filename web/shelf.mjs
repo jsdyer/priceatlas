@@ -1,4 +1,4 @@
-import {compareOffer, explain, transfer} from './flyer.mjs';
+import {compareOffer, explain, money, transfer} from './flyer.mjs';
 import {priceWindow, showHistory} from './price-history.mjs';
 const historyPanel = document.querySelector('#shelf-history');
 const pairs = JSON.parse(historyPanel?.dataset.history || '[]');
@@ -15,7 +15,19 @@ const base = {
 };
 const ref = {product,area,month,base};
 const history = priceWindow(pairs.map(pair=>pair[0]),pairs.map(pair=>pair[1]),month);
+const presets = panel.querySelectorAll('[data-size]');
+for (const button of presets) {
+  button.addEventListener('click', () => {
+    size.value = button.dataset.size;
+    unit.value = button.dataset.unit;
+    compare();
+  });
+}
 function compare() {
+  for (const button of presets) {
+    const active = Number(size.value) === Number(button.dataset.size) && unit.value === button.dataset.unit;
+    button.setAttribute('aria-pressed', String(active));
+  }
   let quantity = size.value;
   let selected = unit.selectedOptions[0].text;
   if (base.unit==='each') {
@@ -36,7 +48,9 @@ function compare() {
     if (answer.error) historyPanel.replaceChildren();
     else showHistory(historyPanel,history,base,draft,true);
   }
-  result.textContent = explain(answer,panel.dataset.basis);
+  result.textContent = answer.error || answer.offer
+    ? explain(answer, panel.dataset.basis)
+    : 'Average for this size · ' + money(answer.benchmark);
   send.disabled = !answer.offer;
   return answer.offer;
 }

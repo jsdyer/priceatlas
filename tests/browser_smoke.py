@@ -748,7 +748,7 @@ def main():
                 assert page.locator('.market-name img').evaluate('el => el.naturalWidth > 0')
                 page.goto(home)
                 page.locator('#plot').wait_for(state='visible')
-                assert page.locator('h1').inner_text() == 'Compare grocery price history across Canada'
+                assert page.locator('h1').inner_text() == 'Grocery prices in Canada'
                 assert page.locator('#overview-product').inner_text() == 'Eggs, 1 dozen'
                 assert page.locator('#overview-values dt').all_text_contents() == [snapshot['groups'][code] for code in snapshot['groups'] if code in {'CA', 'BC', 'NS'}]
                 for width, height in ((1280, 800), (360, 780)):
@@ -893,6 +893,15 @@ def main():
                 expect(page.locator('#flyer-total')).to_contain_text('$8.11 equivalent')
                 assert '6.49' not in page.url and not page.evaluate("sessionStorage.getItem('coolcode:basketmath:priceatlas:v1')")
                 expect(flyer.locator('.check-history').nth(1)).to_be_empty()
+                page.goto(base+'records/butter/')
+                expect(page.locator('#size')).to_have_value('454')
+                expect(page.locator('#size-unit')).to_have_value('1')
+                page.fill('#shelf-price', '4.50')
+                expect(page.locator('#shelf-result')).to_contain_text('$4.50 for 454 grams')
+                page.get_by_role('button', name='100 g', exact=True).click()
+                expect(page.locator('#size')).to_have_value('100')
+                expect(page.locator('#shelf-price')).to_have_value('4.50')
+                assert '4.50' not in page.url
                 page.goto(base+'records/ground-beef/ontario/')
                 page.set_viewport_size({'width':320,'height':740})
                 expect(page.locator('#shelf')).to_be_visible()
